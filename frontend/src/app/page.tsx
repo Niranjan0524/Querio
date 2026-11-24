@@ -1,5 +1,5 @@
 import { ThemeToggle } from "@/components/theme-toggle";
-import { PracticeSections } from "@/features/practice/practice-sections";
+import { SqlPlayground } from "@/features/practice/sql-playground";
 
 export default function HomePage() {
   return (
@@ -10,7 +10,7 @@ export default function HomePage() {
           <span>querio</span>
         </a>
         <div className="topbar-actions">
-          <a className="nav-note" href="#questions">Browse questions</a>
+          <a className="nav-note" href="/practice">Browse questions</a>
           <ThemeToggle />
         </div>
       </nav>
@@ -19,10 +19,9 @@ export default function HomePage() {
           <p className="eyebrow"><span className="status-dot" aria-hidden="true" /> Built for your next interview</p>
           <h1 id="welcome-title">Make SQL<br /><span>second nature.</span></h1>
           <p className="intro">
-            A focused place to practice interview-style SQL with a real relational
-            database. Your query workspace is coming together.
+            Practice interview-style SQL against realistic relational datasets. Start with a sample query or choose a topic and solve a challenge.
           </p>
-          <a className="primary-link" href="#practice">
+            <a className="primary-link" href="#practice">
             Try a sample query <span aria-hidden="true">↘</span>
           </a>
           <p className="privacy-note"><span aria-hidden="true">✳</span> Browser-first practice. Your work stays yours.</p>
@@ -49,7 +48,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <PracticeSections />
+      <section className="practice-section" id="practice" aria-labelledby="practice-title">
+        <div className="practice-heading">
+          <div><p className="eyebrow">Try it out</p><h2 id="practice-title">Run a sample query.</h2></div>
+          <p>Explore the browser based SQLite workspace, then choose a topic when you are ready for a challenge.</p>
+        </div>
+        <SqlPlayground activeQuestion={null} />
+      </section>
+
+      <section className="home-practice-cta" aria-labelledby="practice-topics-title">
+        <div><p className="eyebrow">Ready for a challenge?</p><h2 id="practice-topics-title">Practice SQL, topic by topic.</h2><p>Choose from 156 interview style prompts and check your answer as you go.</p></div>
+        <a className="primary-link" href="/practice">Practice by topic <span aria-hidden="true">↗</span></a>
+      </section>
 
       <section className="dataset-strip" id="dataset" aria-label="Practice dataset overview">
         <div className="dataset-heading">

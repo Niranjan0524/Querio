@@ -50,7 +50,8 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const [tablePreview, setTablePreview] = useState<TablePreviewMessage | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
-  const [query, setQuery] = useState(INITIAL_QUERY);
+  const [query, setQuery] = useState(activeQuestion ? "" : INITIAL_QUERY);
+  const [hintOpen, setHintOpen] = useState(false);
   const [output, setOutput] = useState<QueryOutput | null>(null);
   const [running, setRunning] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -61,6 +62,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
     setQuery("");
     setOutput(null);
     setChecking(false);
+    setHintOpen(false);
 
     if (activeQueryIdRef.current !== null) {
       workerRef.current?.terminate();
@@ -241,10 +243,16 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const result = output?.type === "query_result" ? output :
     answerCheck?.candidate ?? answerCheckError?.candidate ?? null;
   const queryError = output?.type === "query_error" ? output : null;
+  const questionPrompt = activeQuestion?.prompt_html
+    .replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, " ")
+    .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"')
+    .replace(/&#39;|&#x27;/gi, "'").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ").trim();
 
   return (
-    <div className="practice-workspace">
+    <div className={`practice-workspace ${activeQuestion ? "ide-workspace" : "sample-workspace"}`}>
       {manifest && (
+        <div className={activeQuestion ? "ide-database-panel" : ""}>
         <DatabaseBrowser
           groups={manifest.database.table_groups}
           selectedTable={selectedTable}
@@ -253,6 +261,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
           error={previewError}
           onSelectTable={selectTable}
         />
+        </div>
       )}
       <div className="playground-card">
       <div className="playground-toolbar">
@@ -264,13 +273,6 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
               engineState === "error" ? "Engine unavailable" : "Loading browser database…"}
         </div>
       </div>
-      {activeQuestion && (
-        <div className="active-problem-banner">
-          <span className="active-problem-label">Practicing</span>
-          <strong>{activeQuestion.title}</strong>
-          <span className="active-problem-topic">{activeQuestion.topic}</span>
-        </div>
-      )}
       <label className="sql-label" htmlFor="sql-query">Your SQL query</label>
       <textarea
         id="sql-query"
@@ -339,6 +341,19 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         ) : null}
       </div>
       </div>
+      {activeQuestion && (
+        <aside className="ide-question-panel" aria-label="Question details">
+          <div className="ide-question-card">
+            <span className="detail-label">Your challenge</span>
+            <p className="ide-question-prompt">{questionPrompt}</p>
+            <button className="hint-toggle ide-hint-toggle" aria-expanded={hintOpen} onClick={() => setHintOpen((open) => !open)} type="button">
+              <span aria-hidden="true">✳</span>{hintOpen ? "Hide hint" : "Get a hint"}<span className="hint-chevron">{hintOpen ? "−" : "+"}</span>
+            </button>
+            {hintOpen && <p className="hint-content">{activeQuestion.hint}</p>}
+          </div>
+          <div className="ide-side-note"><span className="detail-label">How it works</span><p>Write one SQL statement, run it to inspect your output, then check it against the expected result.</p><span className="ide-local-note"><i /> Runs privately in your browser</span></div>
+        </aside>
+      )}
     </div>
   );
 }
