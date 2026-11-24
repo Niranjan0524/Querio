@@ -4,6 +4,7 @@ node_modules/
 # Next.js
 .next/
 out/
+.turbo/
 
 # Go
 /bin/
@@ -28,6 +29,7 @@ pnpm-debug.log*
 
 # Coverage and test output
 coverage/
+*.tsbuildinfo
 
 # Editors and operating systems
 .vscode/
@@ -37,3 +39,6 @@ Thumbs.db
 
 # Local data and Docker volumes
 data/
+.work/
+*.sqlite-shm
+*.sqlite-wal
