@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SqlPlayground } from "@/features/practice/sql-playground";
 
 export default function HomePage() {
   return (
@@ -21,8 +22,8 @@ export default function HomePage() {
             A focused place to practice interview-style SQL with a real relational
             database. Your query workspace is coming together.
           </p>
-          <a className="primary-link" href="#dataset">
-            Meet your practice dataset <span aria-hidden="true">↘</span>
+          <a className="primary-link" href="#practice">
+            Try a sample query <span aria-hidden="true">↘</span>
           </a>
           <p className="privacy-note"><span aria-hidden="true">✳</span> Browser-first practice. Your work stays yours.</p>
         </div>
@@ -46,6 +47,17 @@ export default function HomePage() {
           </div>
           <div className="floating-note"><span>↗</span> Learn by doing</div>
         </div>
+      </section>
+
+      <section className="practice-section" id="practice" aria-labelledby="practice-title">
+        <div className="practice-heading">
+          <div>
+            <p className="eyebrow">Your first query</p>
+            <h2 id="practice-title">Try it right here.</h2>
+          </div>
+          <p>SQLite runs inside an isolated browser worker. Your query and results stay on this device.</p>
+        </div>
+        <SqlPlayground />
       </section>
 
       <section className="dataset-strip" id="dataset" aria-label="Practice dataset overview">

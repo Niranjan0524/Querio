@@ -35,7 +35,7 @@ go run ./cmd/api
 
 The frontend is available at `http://localhost:3000`. The API health endpoint is `http://localhost:8080/healthz`. Set the `API_ADDR` environment variable before starting the API to customize its listening address; `backend/.env.example` documents the default.
 
-Starting the frontend in development or building it prepares the versioned dataset, question bank, license, and manifest under `frontend/public/datasets/` from the canonical files in `datasets/sql-practice-lab/`.
+Starting the frontend in development or building it prepares the versioned dataset, question bank, source license, and manifest under `frontend/public/datasets/`, and the pinned sql.js WebAssembly engine and license under `frontend/public/wasm/`. These public assets are generated from the canonical dataset files and installed package.
 
 ## Current state
 

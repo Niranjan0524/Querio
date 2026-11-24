@@ -5,6 +5,7 @@ import path from "node:path";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const sourceDirectory = path.join(repositoryRoot, "datasets", "sql-practice-lab");
+const frontendDirectory = path.join(repositoryRoot, "frontend");
 const outputDirectory = path.join(
   repositoryRoot,
   "frontend",
@@ -17,13 +18,28 @@ const outputDirectory = path.join(
 const databasePath = path.join(sourceDirectory, "practice.sqlite");
 const questionsPath = path.join(sourceDirectory, "reference-questions.json");
 const licensePath = path.join(sourceDirectory, "LICENSE");
-const [database, questionsFile, license] = await Promise.all([
+const sqlJsPackagePath = path.join(frontendDirectory, "node_modules", "sql.js", "package.json");
+const sqlJsLicensePath = path.join(frontendDirectory, "node_modules", "sql.js", "LICENSE");
+const [database, questionsFile, license, sqlJsPackageFile] = await Promise.all([
   readFile(databasePath),
   readFile(questionsPath, "utf8"),
   readFile(licensePath),
+  readFile(sqlJsPackagePath, "utf8"),
 ]);
 
 const questionBank = JSON.parse(questionsFile);
+const sqlJsPackage = JSON.parse(sqlJsPackageFile);
+const wasmUrl = `/wasm/sql.js/${sqlJsPackage.version}/sql-wasm.wasm`;
+const wasmOutputPath = path.join(
+  frontendDirectory,
+  "public",
+  "wasm",
+  "sql.js",
+  sqlJsPackage.version,
+  "sql-wasm.wasm",
+);
+const wasmSourcePath = path.join(frontendDirectory, "node_modules", "sql.js", "dist", "sql-wasm.wasm");
+const wasmLicenseOutputPath = path.join(path.dirname(wasmOutputPath), "LICENSE");
 if (questionBank.question_count !== questionBank.questions?.length) {
   throw new Error("Question count in reference-questions.json does not match its contents.");
 }
@@ -63,6 +79,12 @@ const manifest = {
     count: questionBank.question_count,
     source_revision: source.revision,
   },
+  runtime: {
+    engine: "sql.js",
+    engine_version: sqlJsPackage.version,
+    wasm_url: wasmUrl,
+    license_url: `${path.posix.dirname(wasmUrl)}/LICENSE`,
+  },
   source: {
     repository: source.repository,
     revision: source.revision,
@@ -72,10 +94,13 @@ const manifest = {
 };
 
 await mkdir(outputDirectory, { recursive: true });
+await mkdir(path.dirname(wasmOutputPath), { recursive: true });
 await Promise.all([
   copyFile(databasePath, path.join(outputDirectory, "practice.sqlite")),
   copyFile(questionsPath, path.join(outputDirectory, "reference-questions.json")),
   copyFile(licensePath, path.join(outputDirectory, "LICENSE")),
+  copyFile(wasmSourcePath, wasmOutputPath),
+  copyFile(sqlJsLicensePath, wasmLicenseOutputPath),
   writeFile(path.join(outputDirectory, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`),
 ]);
 

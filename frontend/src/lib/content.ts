@@ -21,6 +21,12 @@ export interface DatasetManifest {
     count: number;
     source_revision: string;
   };
+  runtime: {
+    engine: "sql.js";
+    engine_version: string;
+    wasm_url: string;
+    license_url: string;
+  };
   source: {
     repository: string;
     revision: string;
