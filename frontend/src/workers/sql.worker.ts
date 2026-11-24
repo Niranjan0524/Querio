@@ -25,7 +25,19 @@ function post(message: SqlWorkerResponse) {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "The query could not be completed.";
+  if (error instanceof Error) return error.message;
+  if (typeof error === "string" && error.trim()) return error;
+  if (error !== null && typeof error === "object") {
+    const message = Reflect.get(error, "message");
+    if (typeof message === "string" && message.trim()) return message;
+    try {
+      const serialized = JSON.stringify(error);
+      if (serialized && serialized !== "{}") return serialized;
+    } catch {
+      // Fall through to a safe generic message if the thrown object is circular.
+    }
+  }
+  return "The query could not be completed.";
 }
 
 async function initialize(request: InitializeWorkerRequest) {
@@ -135,21 +147,21 @@ function execute(request: ExecuteQueryRequest) {
     const first = statements.next();
     if (first.done) throw new Error("Enter one SQL statement to run.");
     statement = first.value;
-    const second = statements.next();
-    if (!second.done) {
-      second.value.free();
-      throw new Error("Run one SQL statement at a time.");
-    }
-
     const columns = statement.getColumnNames();
     const rows: Array<Array<string | number | null>> = [];
     let serializedChars = 0;
     let truncated = false;
+    let acceptMoreRows = true;
 
     while (statement.step()) {
+      if (!acceptMoreRows) {
+        truncated = true;
+        continue;
+      }
       if (rows.length >= MAX_RESULT_ROWS) {
         truncated = true;
-        break;
+        acceptMoreRows = false;
+        continue;
       }
 
       const normalizedRow = statement.get().map(normalizeCell);
@@ -157,12 +169,22 @@ function execute(request: ExecuteQueryRequest) {
       const rowChars = JSON.stringify(row).length;
       if (serializedChars + rowChars > MAX_RESULT_CHARS) {
         truncated = true;
-        break;
+        acceptMoreRows = false;
+        continue;
       }
 
       rows.push(row);
       serializedChars += rowChars;
       truncated ||= normalizedRow.some((cell) => cell.truncated);
+    }
+
+    // sql.js closes the current statement when the iterator advances, so
+    // finish reading the first statement before checking for a second one.
+    statement = null;
+    const second = statements.next();
+    if (!second.done) {
+      second.value.free();
+      throw new Error("Run one SQL statement at a time.");
     }
 
     post({
