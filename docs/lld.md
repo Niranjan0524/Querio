@@ -180,7 +180,7 @@ erDiagram
 
 ## 5. Content publishing and dataset versioning
 
-- The imported source artifact is `datasets/sql-practice-lab/practice.sqlite`; its provenance and MIT license are documented beside it. It has 15 tables in two logical groups. Treat it as source material until the product selects the initial group(s).
+- The imported source artifacts are `datasets/sql-practice-lab/practice.sqlite` and `datasets/sql-practice-lab/reference-questions.json`; provenance and the MIT license are documented beside them. The reference file contains 156 source questions with prompts, hints, reference SQL, topic labels, and checking flags, but no difficulty labels. Treat both as source material until the product selects the initial group(s) and validates each question against the modified dataset and shipped SQLite engine. The original curated 60–100 question bank remains a separate content deliverable.
 - Store dataset licensing/source metadata and an immutable version/checksum in `DATASET_VERSIONS`.
 - Build the SQLite dataset artifact from the selected source data and publish it as a versioned static asset.
 - A problem references one dataset version. Never silently replace the file behind an existing version; publish a new version and update problems deliberately.

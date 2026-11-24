@@ -1,0 +1,2350 @@
+{
+  "source": {
+    "repository": "https://github.com/ebiisharifi/sql-practice-lab",
+    "revision": "304c63a372bba32cf10de63c43771263443a3773",
+    "license": "MIT"
+  },
+  "question_count": 156,
+  "questions": [
+    {
+      "id": "sql-practice-lab-001",
+      "source_index": 1,
+      "topic": "Basics and filtering",
+      "title": "Toronto prime customers",
+      "prompt_html": "Return the <code>name</code> and <code>credit_score</code> of customers in Toronto with a credit score above 700, highest score first.",
+      "hint": "WHERE with two conditions joined by AND, then ORDER BY ... DESC.",
+      "solution_sql": "SELECT name, credit_score\nFROM customers\nWHERE city = 'Toronto' AND credit_score > 700\nORDER BY credit_score DESC;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-002",
+      "source_index": 2,
+      "topic": "Basics and filtering",
+      "title": "Distinct cities",
+      "prompt_html": "List each city that appears in the customers table exactly once (no duplicates).",
+      "hint": "One keyword does all the work here.",
+      "solution_sql": "SELECT DISTINCT city FROM customers;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-003",
+      "source_index": 3,
+      "topic": "Basics and filtering",
+      "title": "Large spring travel transactions",
+      "prompt_html": "Return all columns of transactions in the <code>travel</code> or <code>entertainment</code> categories with an amount over $200, between 2026-03-01 and 2026-05-31 inclusive.",
+      "hint": "IN for the category list, BETWEEN for the dates.",
+      "solution_sql": "SELECT *\nFROM transactions\nWHERE merchant_category IN ('travel','entertainment')\n  AND amount > 200\n  AND transaction_date BETWEEN '2026-03-01' AND '2026-05-31';",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-004",
+      "source_index": 4,
+      "topic": "Aggregates",
+      "title": "Portfolio snapshot",
+      "prompt_html": "In one query on the accounts table, return: total number of accounts, number of distinct customers with an account, and the average credit limit of <code>credit_card</code> accounts only (alias it <code>avg_card_limit</code>).",
+      "hint": "COUNT(*), COUNT(DISTINCT ...), and AVG over a CASE WHEN (or a conditional trick).",
+      "solution_sql": "SELECT COUNT(*) AS total_accounts,\n       COUNT(DISTINCT customer_id) AS customers_with_accounts,\n       AVG(CASE WHEN product_type = 'credit_card' THEN credit_limit END) AS avg_card_limit\nFROM accounts;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-005",
+      "source_index": 5,
+      "topic": "Aggregates",
+      "title": "NULL-aware counting",
+      "prompt_html": "From customers, return the number of customers with a known credit score (alias <code>scored</code>) and the number missing one (alias <code>unscored</code>).",
+      "hint": "COUNT(column) skips NULLs. For the missing ones, COUNT(*) minus COUNT(column) or SUM(CASE WHEN ... IS NULL ...).",
+      "solution_sql": "SELECT COUNT(credit_score) AS scored,\n       COUNT(*) - COUNT(credit_score) AS unscored\nFROM customers;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-006",
+      "source_index": 6,
+      "topic": "GROUP BY and HAVING",
+      "title": "Accounts per product",
+      "prompt_html": "Count how many accounts exist for each <code>product_type</code>.",
+      "hint": "GROUP BY the product type; COUNT(*) per group.",
+      "solution_sql": "SELECT product_type, COUNT(*) AS num_accounts\nFROM accounts\nGROUP BY product_type;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-007",
+      "source_index": 7,
+      "topic": "GROUP BY and HAVING",
+      "title": "High-average categories",
+      "prompt_html": "Return each <code>merchant_category</code> and its average transaction amount, but only categories whose average exceeds $150, sorted from highest to lowest average.",
+      "hint": "The filter is on an aggregate, so it cannot go in WHERE.",
+      "solution_sql": "SELECT merchant_category, AVG(amount) AS avg_amount\nFROM transactions\nGROUP BY merchant_category\nHAVING AVG(amount) > 150\nORDER BY avg_amount DESC;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-008",
+      "source_index": 8,
+      "topic": "GROUP BY and HAVING",
+      "title": "Monthly volume in 2026",
+      "prompt_html": "Show each month of 2026 as <code>YYYY-MM</code> with its total transaction amount, in chronological order.",
+      "hint": "DATE_FORMAT(transaction_date, '%Y-%m') makes the bucket; group and order by it.",
+      "solution_sql": "SELECT DATE_FORMAT(transaction_date, '%Y-%m') AS txn_month,\n       SUM(amount) AS monthly_volume\nFROM transactions\nWHERE YEAR(transaction_date) = 2026\nGROUP BY txn_month\nORDER BY txn_month;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-009",
+      "source_index": 9,
+      "topic": "Joins",
+      "title": "Multi-account customers",
+      "prompt_html": "Return the names of customers who hold more than 2 accounts, with their account count.",
+      "hint": "JOIN customers to accounts, GROUP BY the customer, filter the count in HAVING.",
+      "solution_sql": "SELECT c.name, COUNT(a.account_id) AS num_accounts\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(a.account_id) > 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-010",
+      "source_index": 10,
+      "topic": "Joins",
+      "title": "The anti-join: silent accounts",
+      "prompt_html": "Return the <code>account_id</code> of every account that has never had a single transaction.",
+      "hint": "LEFT JOIN transactions, then keep the rows where the right side is NULL.",
+      "solution_sql": "SELECT a.account_id\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nWHERE t.transaction_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-011",
+      "source_index": 11,
+      "topic": "Joins",
+      "title": "Customers with no accounts at all",
+      "prompt_html": "Return the names of customers who do not have any account.",
+      "hint": "Same anti-join pattern, one table earlier in the chain.",
+      "solution_sql": "SELECT c.name\nFROM customers c\nLEFT JOIN accounts a ON a.customer_id = c.customer_id\nWHERE a.account_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-012",
+      "source_index": 12,
+      "topic": "Joins",
+      "title": "Top 5 spenders (3-table chain)",
+      "prompt_html": "Return the top 5 customers by total transaction amount across all their accounts: <code>name</code> and total spend, highest first.",
+      "hint": "customers -> accounts -> transactions, GROUP BY customer, ORDER BY the sum DESC, LIMIT 5.",
+      "solution_sql": "SELECT c.name, SUM(t.amount) AS total_spend\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN transactions t ON t.account_id = a.account_id\nGROUP BY c.customer_id, c.name\nORDER BY total_spend DESC\nLIMIT 5;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-013",
+      "source_index": 13,
+      "topic": "CASE WHEN",
+      "title": "Credit bands",
+      "prompt_html": "Bucket customers into bands - <code>Prime</code> (750+), <code>Near-prime</code> (650-749), <code>Unscored</code> (NULL score), <code>Subprime</code> (everything else) - and count customers per band.",
+      "hint": "CASE WHEN checks run top-down; test IS NULL before the numeric comparisons or put it in its own branch.",
+      "solution_sql": "SELECT CASE WHEN credit_score >= 750 THEN 'Prime'\n            WHEN credit_score >= 650 THEN 'Near-prime'\n            WHEN credit_score IS NULL THEN 'Unscored'\n            ELSE 'Subprime' END AS band,\n       COUNT(*) AS num_customers\nFROM customers\nGROUP BY band;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-014",
+      "source_index": 14,
+      "topic": "CASE WHEN",
+      "title": "Share of active accounts",
+      "prompt_html": "Return one number: the percentage of all accounts with status <code>active</code>, rounded to 1 decimal place, aliased <code>pct_active</code>.",
+      "hint": "SUM(CASE WHEN ... THEN 1 ELSE 0 END) over COUNT(*). Multiply by 100.0 to avoid integer division.",
+      "solution_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END)\n           / COUNT(*), 1) AS pct_active\nFROM accounts;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-015",
+      "source_index": 15,
+      "topic": "CASE WHEN",
+      "title": "Pivot: March vs April spend",
+      "prompt_html": "For each <code>merchant_category</code>, return two columns in one row: total spend in March 2026 (<code>mar_spend</code>) and in April 2026 (<code>apr_spend</code>).",
+      "hint": "Two SUM(CASE WHEN MONTH(...) = x THEN amount ELSE 0 END) columns - a manual pivot.",
+      "solution_sql": "SELECT merchant_category,\n       SUM(CASE WHEN MONTH(transaction_date) = 3 THEN amount ELSE 0 END) AS mar_spend,\n       SUM(CASE WHEN MONTH(transaction_date) = 4 THEN amount ELSE 0 END) AS apr_spend\nFROM transactions\nWHERE YEAR(transaction_date) = 2026\nGROUP BY merchant_category;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-016",
+      "source_index": 16,
+      "topic": "Dates",
+      "title": "Recency per customer",
+      "prompt_html": "For each customer who has transactions, return their <code>customer_id</code> and most recent transaction date (alias <code>last_txn</code>).",
+      "hint": "Join accounts to transactions and take MAX of the date per customer.",
+      "solution_sql": "SELECT a.customer_id, MAX(t.transaction_date) AS last_txn\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.customer_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-017",
+      "source_index": 17,
+      "topic": "Dates",
+      "title": "Days on book",
+      "prompt_html": "Return each customer's <code>name</code> and the number of days between their signup date and 2026-07-01 (alias <code>days_on_book</code>).",
+      "hint": "DATEDIFF('2026-07-01', signup_date).",
+      "solution_sql": "SELECT name, DATEDIFF('2026-07-01', signup_date) AS days_on_book\nFROM customers;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-018",
+      "source_index": 18,
+      "topic": "Subqueries and CTEs",
+      "title": "Above-average transactions",
+      "prompt_html": "Return the <code>transaction_id</code> and <code>amount</code> of every transaction larger than the overall average amount.",
+      "hint": "A scalar subquery in the WHERE clause.",
+      "solution_sql": "SELECT transaction_id, amount\nFROM transactions\nWHERE amount > (SELECT AVG(amount) FROM transactions);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-019",
+      "source_index": 19,
+      "topic": "Subqueries and CTEs",
+      "title": "Average customer, not average transaction",
+      "prompt_html": "Return one number, <code>avg_customer_spend</code>: the average of each customer's total spend. (This is different from AVG(amount) - say out loud why.)",
+      "hint": "First aggregate to one row per customer (derived table or CTE), then average that column.",
+      "solution_sql": "WITH per_cust AS (\n  SELECT a.customer_id, SUM(t.amount) AS total_spend\n  FROM accounts a\n  JOIN transactions t ON t.account_id = a.account_id\n  GROUP BY a.customer_id\n)\nSELECT AVG(total_spend) AS avg_customer_spend\nFROM per_cust;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-020",
+      "source_index": 20,
+      "topic": "Subqueries and CTEs",
+      "title": "Duplicate transaction detection",
+      "prompt_html": "Find potential duplicates: <code>account_id</code>, <code>transaction_date</code>, <code>amount</code> combinations appearing more than once, with a count.",
+      "hint": "GROUP BY all three columns; HAVING COUNT(*) > 1.",
+      "solution_sql": "SELECT account_id, transaction_date, amount, COUNT(*) AS occurrences\nFROM transactions\nGROUP BY account_id, transaction_date, amount\nHAVING COUNT(*) > 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-021",
+      "source_index": 21,
+      "topic": "Window functions",
+      "title": "Largest transaction per account",
+      "prompt_html": "Return each account's single largest transaction: <code>account_id</code>, <code>transaction_date</code>, <code>amount</code>. If two tie, either is accepted - use ROW_NUMBER.",
+      "hint": "ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY amount DESC) in a subquery, then filter rn = 1 outside.",
+      "solution_sql": "SELECT account_id, transaction_date, amount\nFROM (\n  SELECT t.*, ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY amount DESC, transaction_id) AS rn\n  FROM transactions t\n) x\nWHERE rn = 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": true,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-022",
+      "source_index": 22,
+      "topic": "Window functions",
+      "title": "Running total for account 101",
+      "prompt_html": "For account 101, return each transaction's date, amount, and a running cumulative total (<code>running_total</code>) ordered by date.",
+      "hint": "SUM(amount) OVER (ORDER BY transaction_date) after filtering to the account.",
+      "solution_sql": "SELECT transaction_date, amount,\n       SUM(amount) OVER (ORDER BY transaction_date, transaction_id) AS running_total\nFROM transactions\nWHERE account_id = 101\nORDER BY transaction_date;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": true,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-023",
+      "source_index": 23,
+      "topic": "Window functions",
+      "title": "Second-highest credit limit",
+      "prompt_html": "Return the second-highest distinct <code>credit_limit</code> among credit_card accounts. Any of the three classic approaches is fine.",
+      "hint": "MAX below MAX, or ORDER BY DESC LIMIT 1 OFFSET 1 on distinct values, or DENSE_RANK = 2.",
+      "solution_sql": "SELECT MAX(credit_limit) AS second_highest\nFROM accounts\nWHERE product_type = 'credit_card'\n  AND credit_limit < (SELECT MAX(credit_limit) FROM accounts WHERE product_type = 'credit_card');",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-024",
+      "source_index": 24,
+      "topic": "Reported real-interview questions",
+      "title": "T1: Cash received each day",
+      "prompt_html": "Using the <code>payments</code> table: how much do we receive in cash payments (total dollars) each day? Return the date and total, in date order. <em>Reported from a real bank data-analyst interview.</em>",
+      "hint": "Filter method = 'cash' in WHERE, group by the date.",
+      "solution_sql": "SELECT payment_date, SUM(amount) AS total_cash\nFROM payments\nWHERE method = 'cash'\nGROUP BY payment_date\nORDER BY payment_date;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-025",
+      "source_index": 25,
+      "topic": "Reported real-interview questions",
+      "title": "T2: More cash than electronic",
+      "prompt_html": "Identify all customers (<code>customer_id</code>) who have more payment dollars in cash than electronically. <em>Reported real question.</em>",
+      "hint": "Conditional aggregation: build both totals with SUM(CASE WHEN ...) and compare them in HAVING.",
+      "solution_sql": "SELECT customer_id\nFROM payments\nGROUP BY customer_id\nHAVING SUM(CASE WHEN method = 'cash' THEN amount ELSE 0 END)\n     > SUM(CASE WHEN method = 'electronic' THEN amount ELSE 0 END);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-026",
+      "source_index": 26,
+      "topic": "Reported real-interview questions",
+      "title": "T3: $10,000 cash in any two days",
+      "prompt_html": "Identify all customers who made over $10,000 in cash payments during any two consecutive calendar days. <em>Reported real question - the hardest one. A single day over $10,000 also qualifies.</em>",
+      "hint": "Step 1: collapse to daily cash totals per customer (CTE). Step 2: self-join each anchor day to itself and the next day; sum and filter with HAVING > 10000.",
+      "solution_sql": "WITH daily AS (\n  SELECT customer_id, payment_date, SUM(amount) AS day_cash\n  FROM payments\n  WHERE method = 'cash'\n  GROUP BY customer_id, payment_date\n)\nSELECT DISTINCT d1.customer_id\nFROM daily d1\nJOIN daily d2\n  ON d2.customer_id = d1.customer_id\n AND d2.payment_date IN (d1.payment_date, DATE_ADD(d1.payment_date, INTERVAL 1 DAY))\nGROUP BY d1.customer_id, d1.payment_date\nHAVING SUM(d2.day_cash) > 10000;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-027",
+      "source_index": 27,
+      "topic": "Core interview patterns",
+      "title": "R1: Top 3 categories per customer",
+      "prompt_html": "For each customer with transactions, return their top 3 merchant categories by total spend: <code>customer_id</code>, <code>merchant_category</code>, total spend. Break spend ties alphabetically by category. <em>\"Top 3 merchants by spend for each customer\" is a documented real-interview question.</em>",
+      "hint": "Aggregate per customer per category first (CTE), then ROW_NUMBER() OVER (PARTITION BY customer ORDER BY spend DESC, category), filter rn <= 3 outside.",
+      "solution_sql": "WITH cat AS (\n  SELECT a.customer_id, t.merchant_category, SUM(t.amount) AS spend\n  FROM accounts a\n  JOIN transactions t ON t.account_id = a.account_id\n  GROUP BY a.customer_id, t.merchant_category\n)\nSELECT customer_id, merchant_category, spend\nFROM (\n  SELECT cat.*, ROW_NUMBER() OVER (PARTITION BY customer_id\n                                   ORDER BY spend DESC, merchant_category) AS rn\n  FROM cat\n) x\nWHERE rn <= 3;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-028",
+      "source_index": 28,
+      "topic": "Core interview patterns",
+      "title": "R2: Inactive in the last 30 days",
+      "prompt_html": "Using 2026-06-30 as \"today\": return the <code>customer_id</code> and <code>name</code> of customers who have at least one account but made no transactions in the last 30 days (i.e. after 2026-05-31). <em>\"Users with no transactions in the last 30 days\" is a documented real-interview question.</em>",
+      "hint": "LEFT JOIN transactions with the date condition inside the ON clause (not WHERE), then HAVING COUNT of transactions = 0. Or NOT EXISTS.",
+      "solution_sql": "SELECT c.customer_id, c.name\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nLEFT JOIN transactions t ON t.account_id = a.account_id\n                        AND t.transaction_date > '2026-05-31'\nGROUP BY c.customer_id, c.name\nHAVING COUNT(t.transaction_id) = 0;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-029",
+      "source_index": 29,
+      "topic": "Core interview patterns",
+      "title": "R3: Funnel - click-through rate per product",
+      "prompt_html": "Using <code>clicks</code> and <code>applications</code>: for each product, compute CTR = unique users who applied after clicking / unique users who clicked. Return <code>product_name</code> and <code>ctr</code> rounded to 2 decimals. Note: one user applied without clicking - they must not count. <em>This CTR question is a documented real-interview SQL question.</em>",
+      "hint": "Start FROM clicks, LEFT JOIN applications on user AND product. COUNT(DISTINCT) both sides. The join direction handles the no-click applicant automatically.",
+      "solution_sql": "SELECT c.product_name,\n       ROUND(1.0 * COUNT(DISTINCT ap.user_id) / COUNT(DISTINCT c.user_id), 2) AS ctr\nFROM clicks c\nLEFT JOIN applications ap ON ap.user_id = c.user_id\n                         AND ap.product_id = c.product_id\nGROUP BY c.product_id, c.product_name;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-030",
+      "source_index": 30,
+      "topic": "Core interview patterns",
+      "title": "R4: Month-over-month growth",
+      "prompt_html": "Return each 2026 month (<code>YYYY-MM</code>), its total transaction amount rounded to 2 decimals, and the percent change versus the prior month rounded to 1 decimal (NULL for the first month), in chronological order. <em>LAG-based trend analysis is a staple of this round.</em>",
+      "hint": "CTE of monthly totals, then LAG(total) OVER (ORDER BY month) and (cur - prev) / prev * 100.",
+      "solution_sql": "WITH monthly AS (\n  SELECT DATE_FORMAT(transaction_date, '%Y-%m') AS m, SUM(amount) AS total\n  FROM transactions\n  GROUP BY m\n)\nSELECT m, ROUND(total, 2) AS total,\n       ROUND(100.0 * (total - LAG(total) OVER (ORDER BY m))\n             / LAG(total) OVER (ORDER BY m), 1) AS mom_pct\nFROM monthly\nORDER BY m;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-031",
+      "source_index": 31,
+      "topic": "Core interview patterns",
+      "title": "R5: 3-month rolling average",
+      "prompt_html": "Return each 2026 month and the rolling average of monthly transaction totals over that month and the two before it, rounded to 2 decimals, in order. <em>\"Rolling averages with window functions\" is a documented real-interview question.</em>",
+      "hint": "AVG(total) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) on a monthly CTE.",
+      "solution_sql": "WITH monthly AS (\n  SELECT DATE_FORMAT(transaction_date, '%Y-%m') AS m, SUM(amount) AS total\n  FROM transactions\n  GROUP BY m\n)\nSELECT m,\n       ROUND(AVG(total) OVER (ORDER BY m\n             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS rolling_avg_3m\nFROM monthly\nORDER BY m;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-032",
+      "source_index": 32,
+      "topic": "Core interview patterns",
+      "title": "R6: Top segments with a size floor",
+      "prompt_html": "Return the top 2 product types by average credit limit, considering only product types with at least 3 accounts. Return <code>product_type</code> and the average limit. <em>Modeled on the documented \"top 3 departments with at least 10 employees by average salary\" question.</em>",
+      "hint": "GROUP BY, HAVING COUNT(*) >= 3, ORDER BY AVG(...) DESC, LIMIT 2 - all four clauses in one query.",
+      "solution_sql": "SELECT product_type, AVG(credit_limit) AS avg_limit\nFROM accounts\nGROUP BY product_type\nHAVING COUNT(*) >= 3\nORDER BY avg_limit DESC\nLIMIT 2;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-033",
+      "source_index": 33,
+      "topic": "Core interview patterns",
+      "title": "R7: Signup cohorts and 2026 activity",
+      "prompt_html": "For each signup-year cohort, return the cohort year, the number of customers, and how many of them made at least one transaction in 2026 (<code>active_2026</code>), in year order. <em>Cohort analysis shows up constantly in analytics interviews.</em>",
+      "hint": "LEFT JOIN down to transactions with YEAR(t.date) = 2026 inside the ON clause; COUNT(DISTINCT CASE WHEN t.id IS NOT NULL THEN c.id END).",
+      "solution_sql": "SELECT YEAR(c.signup_date) AS cohort_year,\n       COUNT(DISTINCT c.customer_id) AS customers,\n       COUNT(DISTINCT CASE WHEN t.transaction_id IS NOT NULL\n                           THEN c.customer_id END) AS active_2026\nFROM customers c\nLEFT JOIN accounts a ON a.customer_id = c.customer_id\nLEFT JOIN transactions t ON t.account_id = a.account_id\n                        AND YEAR(t.transaction_date) = 2026\nGROUP BY cohort_year\nORDER BY cohort_year;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-034",
+      "source_index": 34,
+      "topic": "Core interview patterns",
+      "title": "R8: Share of total spend",
+      "prompt_html": "Return each customer's <code>name</code>, total spend rounded to 2 decimals, and their percent of all customers' spend rounded to 1 decimal (<code>pct_of_total</code>), highest spender first. <em>Percent-of-total with a window over an aggregate is a favorite senior-level pattern.</em>",
+      "hint": "Aggregate per customer in a CTE, then divide by SUM(total) OVER () - an empty OVER () spans everything.",
+      "solution_sql": "WITH per_cust AS (\n  SELECT c.name, SUM(t.amount) AS total\n  FROM customers c\n  JOIN accounts a ON a.customer_id = c.customer_id\n  JOIN transactions t ON t.account_id = a.account_id\n  GROUP BY c.customer_id, c.name\n)\nSELECT name, ROUND(total, 2) AS total,\n       ROUND(100.0 * total / SUM(total) OVER (), 1) AS pct_of_total\nFROM per_cust\nORDER BY total DESC;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-035",
+      "source_index": 35,
+      "topic": "Core interview patterns",
+      "title": "R9: Clean the duplicates",
+      "prompt_html": "Return the <code>transaction_id</code> of the extra duplicate rows that should be removed - for each (account_id, transaction_date, amount) group that appears more than once, keep the lowest transaction_id and return the rest. <em>Interviewers explicitly reward calling out NULL and duplicate handling.</em>",
+      "hint": "ROW_NUMBER() OVER (PARTITION BY the natural key ORDER BY transaction_id); rows with rn > 1 are the extras.",
+      "solution_sql": "SELECT transaction_id\nFROM (\n  SELECT transaction_id,\n         ROW_NUMBER() OVER (PARTITION BY account_id, transaction_date, amount\n                            ORDER BY transaction_id) AS rn\n  FROM transactions\n) x\nWHERE rn > 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-036",
+      "source_index": 36,
+      "topic": "Core interview patterns",
+      "title": "R10: Challenge - 3+ consecutive active months",
+      "prompt_html": "Return the <code>customer_id</code> of customers who had transactions in at least 3 consecutive calendar months. <em>This is the classic \"gaps and islands\" pattern - the hardest thing likely to appear; even a clearly narrated partial attempt scores well.</em>",
+      "hint": "Turn each active month into a number (YEAR*12 + MONTH), dedupe per customer, then month_number minus ROW_NUMBER() is constant within a consecutive run. GROUP BY that constant, HAVING COUNT(*) >= 3.",
+      "solution_sql": "WITH months AS (\n  SELECT DISTINCT a.customer_id,\n         YEAR(t.transaction_date) * 12 + MONTH(t.transaction_date) AS mn\n  FROM accounts a\n  JOIN transactions t ON t.account_id = a.account_id\n),\nruns AS (\n  SELECT customer_id, mn,\n         mn - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY mn) AS grp\n  FROM months\n)\nSELECT DISTINCT customer_id\nFROM runs\nGROUP BY customer_id, grp\nHAVING COUNT(*) >= 3;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-037",
+      "source_index": 37,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B1: Same-city customer pairs",
+      "prompt_html": "Using a self-join, return every pair of customers who live in the same city: <code>cust1</code> (name), <code>cust2</code> (name), <code>city</code>. Each pair should appear once (no self-pairs, no reversed duplicates).",
+      "hint": "Join customers to itself on city, and require a.customer_id < b.customer_id to kill self-pairs and mirror duplicates.",
+      "solution_sql": "SELECT a.name AS cust1, b.name AS cust2, a.city\nFROM customers a\nJOIN customers b ON b.city = a.city\n               AND a.customer_id < b.customer_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-038",
+      "source_index": 38,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B2: Fully active customers",
+      "prompt_html": "Return the <code>name</code> of customers who have at least one account and whose accounts are ALL active (not a single closed one).",
+      "hint": "Group by customer; the 'none closed' condition is SUM(CASE WHEN status <> 'active' THEN 1 ELSE 0 END) = 0 in HAVING.",
+      "solution_sql": "SELECT c.name\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING SUM(CASE WHEN a.status <> 'active' THEN 1 ELSE 0 END) = 0;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-039",
+      "source_index": 39,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B3: Above the city average",
+      "prompt_html": "Return <code>account_id</code>, the owner's <code>city</code>, and <code>credit_limit</code> for accounts whose limit is strictly above the average credit limit of all accounts in that same city.",
+      "hint": "Attach AVG(credit_limit) OVER (PARTITION BY city) to every row in a subquery, then filter outside. A correlated subquery also works.",
+      "solution_sql": "SELECT account_id, city, credit_limit\nFROM (\n  SELECT a.account_id, c.city, a.credit_limit,\n         AVG(a.credit_limit) OVER (PARTITION BY c.city) AS city_avg\n  FROM accounts a\n  JOIN customers c ON c.customer_id = a.customer_id\n) x\nWHERE credit_limit > city_avg;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-040",
+      "source_index": 40,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B4: Spiky categories",
+      "prompt_html": "Return each <code>merchant_category</code> whose largest single transaction is more than 3 times its average transaction, with both numbers (max and average, average rounded to 2 decimals).",
+      "hint": "Two aggregates in one HAVING: MAX(amount) > 3 * AVG(amount).",
+      "solution_sql": "SELECT merchant_category, MAX(amount) AS max_amt,\n       ROUND(AVG(amount), 2) AS avg_amt\nFROM transactions\nGROUP BY merchant_category\nHAVING MAX(amount) > 3 * AVG(amount);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-041",
+      "source_index": 41,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B5: Account activity span",
+      "prompt_html": "For each account with transactions, return <code>account_id</code>, first transaction date, last transaction date, and the number of days between them (<code>span_days</code>).",
+      "hint": "MIN, MAX, and DATEDIFF(MAX(...), MIN(...)) in one grouped query.",
+      "solution_sql": "SELECT account_id,\n       MIN(transaction_date) AS first_txn,\n       MAX(transaction_date) AS last_txn,\n       DATEDIFF(MAX(transaction_date), MIN(transaction_date)) AS span_days\nFROM transactions\nGROUP BY account_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-042",
+      "source_index": 42,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B6: Approval rate per product",
+      "prompt_html": "From <code>applications</code> (the <code>approved</code> column is 1 or 0), return each <code>product_id</code> with its number of applications and approval rate as a percent rounded to 1 decimal.",
+      "hint": "SUM(approved) is the approved count; divide by COUNT(*) with a 100.0 multiplier.",
+      "solution_sql": "SELECT product_id, COUNT(*) AS num_apps,\n       ROUND(100.0 * SUM(approved) / COUNT(*), 1) AS approval_rate\nFROM applications\nGROUP BY product_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-043",
+      "source_index": 43,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B7: Did both A and B",
+      "prompt_html": "Return the <code>customer_id</code> of customers who have transactions in BOTH the <code>grocery</code> and <code>travel</code> categories.",
+      "hint": "Filter to the two categories, group by customer, HAVING COUNT(DISTINCT category) = 2.",
+      "solution_sql": "SELECT a.customer_id\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE t.merchant_category IN ('grocery', 'travel')\nGROUP BY a.customer_id\nHAVING COUNT(DISTINCT t.merchant_category) = 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-044",
+      "source_index": 44,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B8: Busiest day of the week",
+      "prompt_html": "Return the single day of the week (e.g. <code>Monday</code>) with the most transactions, and its count. Break ties alphabetically by day name.",
+      "hint": "DAYNAME(transaction_date), GROUP BY it, ORDER BY count DESC then day name, LIMIT 1.",
+      "solution_sql": "SELECT DAYNAME(transaction_date) AS day_name, COUNT(*) AS num_txns\nFROM transactions\nGROUP BY day_name\nORDER BY num_txns DESC, day_name\nLIMIT 1;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-045",
+      "source_index": 45,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B9: Cumulative customer growth",
+      "prompt_html": "Return each signup month (<code>YYYY-MM</code>), the number of new customers that month, and the running total of customers so far (<code>running_customers</code>), in chronological order.",
+      "hint": "Monthly counts in a CTE, then SUM(cnt) OVER (ORDER BY month) for the running total.",
+      "solution_sql": "WITH monthly AS (\n  SELECT DATE_FORMAT(signup_date, '%Y-%m') AS m, COUNT(*) AS new_customers\n  FROM customers\n  GROUP BY m\n)\nSELECT m, new_customers,\n       SUM(new_customers) OVER (ORDER BY m) AS running_customers\nFROM monthly\nORDER BY m;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-046",
+      "source_index": 46,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B10: Largest payment per method",
+      "prompt_html": "For each payment <code>method</code>, return the method, the <code>customer_id</code> who made the single largest payment, and that <code>amount</code>.",
+      "hint": "ROW_NUMBER() OVER (PARTITION BY method ORDER BY amount DESC) in a subquery; keep rn = 1.",
+      "solution_sql": "SELECT method, customer_id, amount\nFROM (\n  SELECT p.*, ROW_NUMBER() OVER (PARTITION BY method\n                                 ORDER BY amount DESC, payment_id) AS rn\n  FROM payments p\n) x\nWHERE rn = 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-047",
+      "source_index": 47,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B11: Unified activity feed (UNION)",
+      "prompt_html": "Build one activity feed for customer 1: a row per event with <code>event_type</code> ('transaction' or 'payment'), <code>event_date</code>, and <code>amount</code>. Transactions come through the accounts join; payments directly. Order by date.",
+      "hint": "Two SELECTs with matching column lists glued by UNION ALL, then one ORDER BY at the end. Literal strings make the event_type column.",
+      "solution_sql": "SELECT 'transaction' AS event_type, t.transaction_date AS event_date, t.amount\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE a.customer_id = 1\nUNION ALL\nSELECT 'payment', payment_date, amount\nFROM payments\nWHERE customer_id = 1\nORDER BY event_date;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": true,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-048",
+      "source_index": 48,
+      "topic": "Bonus drills (mixed difficulty)",
+      "title": "B12: Second-largest per account",
+      "prompt_html": "For each account with at least 2 transactions, return <code>account_id</code> and the amount of its SECOND-largest transaction. Break amount ties by lower transaction_id first.",
+      "hint": "Same ROW_NUMBER pattern as top-1, but keep rn = 2. Accounts with fewer than 2 transactions drop out naturally.",
+      "solution_sql": "SELECT account_id, amount AS second_largest\nFROM (\n  SELECT t.*, ROW_NUMBER() OVER (PARTITION BY account_id\n                                 ORDER BY amount DESC, transaction_id) AS rn\n  FROM transactions t\n) x\nWHERE rn = 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-049",
+      "source_index": 49,
+      "topic": "Servicing and risk analytics",
+      "title": "N1: Payment gap report",
+      "prompt_html": "Servicing teams track how long since each customer last paid. Using 2026-06-30 as \"today\": return <code>customer_id</code>, their latest <code>payment_date</code>, and <code>days_since</code> for customers whose most recent payment is MORE than 45 days old. <em>Days-since-last-activity reports are bread and butter in servicing analytics.</em>",
+      "hint": "Group payments by customer, take MAX(payment_date), compute DATEDIFF against 2026-06-30, filter in HAVING. A customer at exactly 45 days does not qualify.",
+      "solution_sql": "SELECT customer_id,\n       MAX(payment_date) AS last_payment,\n       DATEDIFF('2026-06-30', MAX(payment_date)) AS days_since\nFROM payments\nGROUP BY customer_id\nHAVING DATEDIFF('2026-06-30', MAX(payment_date)) > 45;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-050",
+      "source_index": 50,
+      "topic": "Servicing and risk analytics",
+      "title": "N2: KYC completeness report",
+      "prompt_html": "Build a data-quality exceptions report with columns <code>customer_id</code>, <code>name</code>, <code>issue_type</code>. One row per issue: 'missing_score' for customers with a NULL credit score, and 'no_account' for customers with no accounts. A customer with both issues appears twice. <em>KYC work is largely finding exactly these gaps.</em>",
+      "hint": "Two SELECTs with a literal issue_type column, glued with UNION ALL. The second one is the anti-join pattern.",
+      "solution_sql": "SELECT customer_id, name, 'missing_score' AS issue_type\nFROM customers\nWHERE credit_score IS NULL\nUNION ALL\nSELECT c.customer_id, c.name, 'no_account' AS issue_type\nFROM customers c\nLEFT JOIN accounts a ON a.customer_id = c.customer_id\nWHERE a.account_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-051",
+      "source_index": 51,
+      "topic": "Servicing and risk analytics",
+      "title": "N3: Payer retention March to April",
+      "prompt_html": "Of the customers who made a payment in March 2026, what percent also made a payment in April 2026? Return one number rounded to 1 decimal, aliased <code>retention_pct</code>. <em>Month-over-month retention is a core loss-mitigation and servicing metric.</em>",
+      "hint": "CTE of distinct March payers. Then 100.0 * count of those who appear among distinct April payers / count of March payers. An IN subquery inside a CASE works well.",
+      "solution_sql": "WITH mar AS (\n  SELECT DISTINCT customer_id FROM payments\n  WHERE payment_date BETWEEN '2026-03-01' AND '2026-03-31'\n),\napr AS (\n  SELECT DISTINCT customer_id FROM payments\n  WHERE payment_date BETWEEN '2026-04-01' AND '2026-04-30'\n)\nSELECT ROUND(100.0 * SUM(CASE WHEN m.customer_id IN (SELECT customer_id FROM apr)\n                              THEN 1 ELSE 0 END) / COUNT(*), 1) AS retention_pct\nFROM mar m;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-052",
+      "source_index": 52,
+      "topic": "Servicing and risk analytics",
+      "title": "N4: Exposure by account status",
+      "prompt_html": "Return each account <code>status</code>, the total <code>credit_limit</code> in that status, and its percent of all credit limit, rounded to 1 decimal (<code>pct_of_exposure</code>). <em>\"How much exposure sits in each bucket\" is the first question in any loss conversation.</em>",
+      "hint": "GROUP BY status; for the percent, divide by SUM(SUM(credit_limit)) OVER () - a window over an aggregate - or use a scalar subquery.",
+      "solution_sql": "SELECT status,\n       SUM(credit_limit) AS total_limit,\n       ROUND(100.0 * SUM(credit_limit) / SUM(SUM(credit_limit)) OVER (), 1) AS pct_of_exposure\nFROM accounts\nGROUP BY status;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-053",
+      "source_index": 53,
+      "topic": "Servicing and risk analytics",
+      "title": "N5: Payment cadence",
+      "prompt_html": "For each customer with at least 2 payments, return <code>customer_id</code> and their average number of days between consecutive payments, rounded to 1 decimal (<code>avg_gap_days</code>). <em>Payment cadence changes are an early delinquency signal.</em>",
+      "hint": "LAG(payment_date) per customer ordered by date in a CTE, DATEDIFF current vs previous, then AVG per customer (the first payment has a NULL gap and AVG skips it). HAVING COUNT filters the 1-payment customers.",
+      "solution_sql": "WITH gaps AS (\n  SELECT customer_id,\n         DATEDIFF(payment_date,\n                  LAG(payment_date) OVER (PARTITION BY customer_id\n                                          ORDER BY payment_date, payment_id)) AS gap\n  FROM payments\n)\nSELECT customer_id, ROUND(AVG(gap), 1) AS avg_gap_days\nFROM gaps\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-054",
+      "source_index": 54,
+      "topic": "Servicing and risk analytics",
+      "title": "N6: High-risk flag list",
+      "prompt_html": "Return the <code>name</code> of customers with a credit score below 650 who ALSO have at least one closed account. <em>Combining a risk attribute with a behavior attribute is the standard segmentation shape.</em>",
+      "hint": "Join customers to accounts, filter score < 650 (NULL scores fail this comparison, which is correct here) and status = closed. DISTINCT in case of multiple closed accounts.",
+      "solution_sql": "SELECT DISTINCT c.name\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nWHERE c.credit_score < 650\n  AND a.status = 'closed';",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-055",
+      "source_index": 55,
+      "topic": "Servicing and risk analytics",
+      "title": "N7: Pareto of spend",
+      "prompt_html": "Rank merchant categories by total spend (highest first) and add a running cumulative percent of all spend, rounded to 1 decimal (<code>cum_pct</code>). Return category, total spend rounded to 2 decimals, and cum_pct. <em>The \"which categories make up 80% of volume\" Pareto view is a senior-analyst staple.</em>",
+      "hint": "Aggregate per category in a CTE, then SUM(spend) OVER (ORDER BY spend DESC) / SUM(spend) OVER () - a running window divided by a full window.",
+      "solution_sql": "WITH cat AS (\n  SELECT merchant_category, SUM(amount) AS spend\n  FROM transactions\n  GROUP BY merchant_category\n)\nSELECT merchant_category, ROUND(spend, 2) AS spend,\n       ROUND(100.0 * SUM(spend) OVER (ORDER BY spend DESC)\n             / SUM(spend) OVER (), 1) AS cum_pct\nFROM cat\nORDER BY spend DESC;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-056",
+      "source_index": 56,
+      "topic": "Servicing and risk analytics",
+      "title": "N8: Cash share by month",
+      "prompt_html": "For each month (<code>YYYY-MM</code>) of payments, return the percent of payment DOLLARS that came in as cash, rounded to 1 decimal (<code>cash_pct</code>), in chronological order. <em>Payment-mix shifts are a servicing health indicator.</em>",
+      "hint": "Conditional aggregation inside a percent: SUM(CASE WHEN method = cash THEN amount ELSE 0 END) / SUM(amount), grouped by DATE_FORMAT month.",
+      "solution_sql": "SELECT DATE_FORMAT(payment_date, '%Y-%m') AS pay_month,\n       ROUND(100.0 * SUM(CASE WHEN method = 'cash' THEN amount ELSE 0 END)\n             / SUM(amount), 1) AS cash_pct\nFROM payments\nGROUP BY pay_month\nORDER BY pay_month;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-057",
+      "source_index": 57,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T1: Second highest salary",
+      "prompt_html": "Return the second highest distinct salary in <code>employees</code>, aliased <code>second_highest</code>.",
+      "hint": "MAX below MAX, or ORDER BY DESC LIMIT 1 OFFSET 1 on DISTINCT salaries.",
+      "solution_sql": "SELECT MAX(salary) AS second_highest\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-058",
+      "source_index": 58,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T2: RANK vs DENSE_RANK demo",
+      "prompt_html": "For Engineering (department_id 1), return name, salary, RANK() and DENSE_RANK() by salary descending. Notice how the 95,000 tie affects each.",
+      "hint": "Two window functions side by side, same ORDER BY.",
+      "solution_sql": "SELECT name, salary,\n       RANK()       OVER (ORDER BY salary DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk\nFROM employees\nWHERE department_id = 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": true,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-059",
+      "source_index": 59,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T3: Third highest distinct salary",
+      "prompt_html": "Return the third highest DISTINCT salary using DENSE_RANK, aliased <code>third_highest</code>.",
+      "hint": "DENSE_RANK over distinct salaries in a subquery; keep rank 3.",
+      "solution_sql": "SELECT salary AS third_highest\nFROM (\n  SELECT DISTINCT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS r\n  FROM employees\n) x\nWHERE r = 3;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-060",
+      "source_index": 60,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T4: Fifth highest with LIMIT OFFSET",
+      "prompt_html": "Return the 5th highest distinct salary using ORDER BY with LIMIT and OFFSET, aliased <code>fifth_highest</code>.",
+      "hint": "DISTINCT first, sort descending, skip 4, take 1.",
+      "solution_sql": "SELECT DISTINCT salary AS fifth_highest\nFROM employees\nORDER BY salary DESC\nLIMIT 1 OFFSET 4;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-061",
+      "source_index": 61,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T5: Second highest per department, no windows",
+      "prompt_html": "For each department_id, return the second highest DISTINCT salary WITHOUT window functions, aliased <code>second_sal</code>.",
+      "hint": "Per department: MAX(salary) below that departments MAX - a correlated subquery inside a grouped query.",
+      "solution_sql": "SELECT department_id, MAX(salary) AS second_sal\nFROM employees e\nWHERE salary < (SELECT MAX(salary) FROM employees m\n                WHERE m.department_id = e.department_id)\nGROUP BY department_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-062",
+      "source_index": 62,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T6: Top 3 products by quantity per category",
+      "prompt_html": "Using order_items and products: return each categorys top 3 products by total quantity sold: category, product_name, total_qty. Break ties alphabetically by product name.",
+      "hint": "Aggregate per product in a CTE, ROW_NUMBER partitioned by category, keep rn <= 3.",
+      "solution_sql": "WITH pq AS (\n  SELECT p.category, p.product_name, SUM(oi.quantity) AS total_qty\n  FROM order_items oi\n  JOIN products p ON p.product_id = oi.product_id\n  GROUP BY p.category, p.product_name\n)\nSELECT category, product_name, total_qty\nFROM (\n  SELECT pq.*, ROW_NUMBER() OVER (PARTITION BY category\n                                  ORDER BY total_qty DESC, product_name) AS rn\n  FROM pq\n) x\nWHERE rn <= 3;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-063",
+      "source_index": 63,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T7: Top 5 paid per department",
+      "prompt_html": "Return the top 5 highest paid employees per department: department_id, name, salary. Break salary ties by name.",
+      "hint": "ROW_NUMBER partitioned by department, rn <= 5.",
+      "solution_sql": "SELECT department_id, name, salary\nFROM (\n  SELECT e.*, ROW_NUMBER() OVER (PARTITION BY department_id\n                                 ORDER BY salary DESC, name) AS rn\n  FROM employees e\n) x\nWHERE rn <= 5;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-064",
+      "source_index": 64,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T8: Top 10 percent in department",
+      "prompt_html": "Return name, department_id, salary of employees in the top 10 percent of salary WITHIN their department (PERCENT_RANK >= 0.9).",
+      "hint": "PERCENT_RANK() OVER (PARTITION BY dept ORDER BY salary) in a subquery; filter outside.",
+      "solution_sql": "SELECT name, department_id, salary\nFROM (\n  SELECT e.*, PERCENT_RANK() OVER (PARTITION BY department_id\n                                   ORDER BY salary) AS pr\n  FROM employees e\n) x\nWHERE pr >= 0.9;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-065",
+      "source_index": 65,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T9: Top 5 percent company-wide",
+      "prompt_html": "Return name and salary of employees in the top 5 percent of salaries company-wide (PERCENT_RANK >= 0.95).",
+      "hint": "Same pattern without the PARTITION BY.",
+      "solution_sql": "SELECT name, salary\nFROM (\n  SELECT name, salary, PERCENT_RANK() OVER (ORDER BY salary) AS pr\n  FROM employees\n) x\nWHERE pr >= 0.95;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-066",
+      "source_index": 66,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T10: Second most expensive per category",
+      "prompt_html": "Return each categorys second most expensive product: category, product_name, price.",
+      "hint": "ROW_NUMBER by price descending within category; keep rn = 2.",
+      "solution_sql": "SELECT category, product_name, price\nFROM (\n  SELECT p.*, ROW_NUMBER() OVER (PARTITION BY category\n                                 ORDER BY price DESC) AS rn\n  FROM products p\n) x\nWHERE rn = 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-067",
+      "source_index": 67,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T11: Second most recent order per customer",
+      "prompt_html": "For customers with 2+ orders: return customer_id and the order_date of their SECOND most recent order. Break same-date ties by higher order_id first.",
+      "hint": "ROW_NUMBER per customer ordered by date DESC, order_id DESC; keep rn = 2.",
+      "solution_sql": "SELECT customer_id, order_date\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id\n                                 ORDER BY order_date DESC, order_id DESC) AS rn\n  FROM orders o\n) x\nWHERE rn = 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-068",
+      "source_index": 68,
+      "topic": "Top 100 - Ranking and Top-N",
+      "title": "T12: Highest paid employee per department",
+      "prompt_html": "Return department_id, name, salary of the employee(s) earning the department maximum (include both if tied).",
+      "hint": "RANK (not ROW_NUMBER) so ties both appear, or a correlated MAX comparison.",
+      "solution_sql": "SELECT department_id, name, salary\nFROM (\n  SELECT e.*, RANK() OVER (PARTITION BY department_id\n                           ORDER BY salary DESC) AS r\n  FROM employees e\n) x\nWHERE r = 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-069",
+      "source_index": 69,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T13: Earn more than their manager",
+      "prompt_html": "Return employee name, their salary, manager name, manager salary for employees earning strictly more than their manager.",
+      "hint": "Self-join employees to employees on manager_id = emp_id.",
+      "solution_sql": "SELECT e.name AS employee, e.salary,\n       m.name AS manager, m.salary AS manager_salary\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nWHERE e.salary > m.salary;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-070",
+      "source_index": 70,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T14: Same salary as their manager",
+      "prompt_html": "Return the names of employees whose salary equals their managers salary.",
+      "hint": "Same self-join, equality condition.",
+      "solution_sql": "SELECT e.name\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nWHERE e.salary = m.salary;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-071",
+      "source_index": 71,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T15: Employee and manager names",
+      "prompt_html": "Return each employees name and their managers name (employees with no manager excluded), aliased <code>employee</code> and <code>manager</code>.",
+      "hint": "Plain INNER self-join.",
+      "solution_sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-072",
+      "source_index": 72,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T16: Hired before their manager",
+      "prompt_html": "Return employee name, their hire_date, manager name, manager hire_date for employees hired BEFORE their manager.",
+      "hint": "Self-join and compare hire dates.",
+      "solution_sql": "SELECT e.name AS employee, e.hire_date,\n       m.name AS manager, m.hire_date AS manager_hire\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nWHERE e.hire_date < m.hire_date;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-073",
+      "source_index": 73,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T17: Salary gap to manager",
+      "prompt_html": "Return employee name, salary, and the difference manager_salary - employee_salary aliased <code>gap_to_manager</code> for all employees with a manager.",
+      "hint": "Self-join; subtraction in SELECT.",
+      "solution_sql": "SELECT e.name, e.salary,\n       m.salary - e.salary AS gap_to_manager\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-074",
+      "source_index": 74,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T18: Earn more than all subordinates",
+      "prompt_html": "Return the names of managers (anyone with at least one report) who earn strictly more than EVERY one of their direct reports.",
+      "hint": "Join manager to reports, group by manager, HAVING manager salary > MAX(report salary).",
+      "solution_sql": "SELECT m.name\nFROM employees m\nJOIN employees e ON e.manager_id = m.emp_id\nGROUP BY m.emp_id, m.name, m.salary\nHAVING m.salary > MAX(e.salary);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-075",
+      "source_index": 75,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T19: Same-department pairs",
+      "prompt_html": "Return every pair of employees in the same department: name_a, name_b, department_id, each pair once, no self-pairs.",
+      "hint": "Self-join on department with a.emp_id < b.emp_id.",
+      "solution_sql": "SELECT a.name AS name_a, b.name AS name_b, a.department_id\nFROM employees a\nJOIN employees b ON b.department_id = a.department_id\n               AND a.emp_id < b.emp_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-076",
+      "source_index": 76,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T20: Most direct reports",
+      "prompt_html": "Return the manager name with the most direct reports, and the count. Break ties alphabetically.",
+      "hint": "Join reports to managers, GROUP BY manager, ORDER BY count DESC LIMIT 1.",
+      "solution_sql": "SELECT m.name, COUNT(*) AS reports\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nGROUP BY m.emp_id, m.name\nORDER BY reports DESC, m.name\nLIMIT 1;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-077",
+      "source_index": 77,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T21: Managers managing no one",
+      "prompt_html": "Return the names of employees with job_title = <code>Manager</code> to whom NO other employee reports.",
+      "hint": "Anti-join: LEFT JOIN reports and keep NULLs, or NOT EXISTS.",
+      "solution_sql": "SELECT m.name\nFROM employees m\nLEFT JOIN employees e ON e.manager_id = m.emp_id\nWHERE m.job_title = 'Manager'\n  AND e.emp_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-078",
+      "source_index": 78,
+      "topic": "Top 100 - Joins and self-joins",
+      "title": "T22: Most common product pairs",
+      "prompt_html": "Using order_items: return pairs of product_ids that appear together in the same order, with how many orders they co-occur in, most frequent first (break ties by the pair ids). Each pair once (a < b).",
+      "hint": "Self-join order_items on order_id with a.product_id < b.product_id, then GROUP BY the pair.",
+      "solution_sql": "SELECT a.product_id AS prod_a, b.product_id AS prod_b, COUNT(*) AS together\nFROM order_items a\nJOIN order_items b ON b.order_id = a.order_id\n                  AND a.product_id < b.product_id\nGROUP BY a.product_id, b.product_id\nORDER BY together DESC, prod_a, prod_b;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-079",
+      "source_index": 79,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T23: Departments with no employees",
+      "prompt_html": "Return department_name of departments that have no employees.",
+      "hint": "LEFT JOIN employees, keep the NULL side.",
+      "solution_sql": "SELECT d.department_name\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nWHERE e.emp_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-080",
+      "source_index": 80,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T24: Customers with no orders",
+      "prompt_html": "Return the names of customers who have never placed an order.",
+      "hint": "LEFT JOIN orders on customer_id; IS NULL filter.",
+      "solution_sql": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-081",
+      "source_index": 81,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T25: Products never sold (LEFT JOIN)",
+      "prompt_html": "Return product_name of products with no rows in order_items, using the LEFT JOIN pattern.",
+      "hint": "LEFT JOIN order_items; WHERE item is NULL.",
+      "solution_sql": "SELECT p.product_name\nFROM products p\nLEFT JOIN order_items oi ON oi.product_id = p.product_id\nWHERE oi.item_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-082",
+      "source_index": 82,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T26: Products never sold (NOT EXISTS)",
+      "prompt_html": "Same result as the previous question, but written with NOT EXISTS instead of a LEFT JOIN.",
+      "hint": "Correlated NOT EXISTS subquery on order_items.",
+      "solution_sql": "SELECT p.product_name\nFROM products p\nWHERE NOT EXISTS (\n  SELECT 1 FROM order_items oi\n  WHERE oi.product_id = p.product_id\n);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-083",
+      "source_index": 83,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T27: Sales reps with no sales",
+      "prompt_html": "Return the names of employees with job_title <code>Sales Rep</code> who appear as rep_id on ZERO orders.",
+      "hint": "Anti-join employees (filtered to reps) against orders.rep_id.",
+      "solution_sql": "SELECT e.name\nFROM employees e\nLEFT JOIN orders o ON o.rep_id = e.emp_id\nWHERE e.job_title = 'Sales Rep'\n  AND o.order_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-084",
+      "source_index": 84,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T28: Employees with no salary history",
+      "prompt_html": "Return the names of employees with no rows in salary_history.",
+      "hint": "LEFT JOIN salary_history; IS NULL.",
+      "solution_sql": "SELECT e.name\nFROM employees e\nLEFT JOIN salary_history sh ON sh.emp_id = e.emp_id\nWHERE sh.hist_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-085",
+      "source_index": 85,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T29: Users who never logged in",
+      "prompt_html": "Return the names of customers with no rows in logins (logins.user_id matches customers.customer_id).",
+      "hint": "Anti-join customers to logins.",
+      "solution_sql": "SELECT c.name\nFROM customers c\nLEFT JOIN logins l ON l.user_id = c.customer_id\nWHERE l.login_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-086",
+      "source_index": 86,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T30: Employees with no manager",
+      "prompt_html": "Return the names of employees whose manager_id is NULL.",
+      "hint": "A simple IS NULL filter - no join needed.",
+      "solution_sql": "SELECT name\nFROM employees\nWHERE manager_id IS NULL;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-087",
+      "source_index": 87,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T31: Department headcounts including zero",
+      "prompt_html": "Return every department_name with its employee count, INCLUDING departments with zero employees, largest first then name.",
+      "hint": "LEFT JOIN and COUNT the employee key (not COUNT(*)).",
+      "solution_sql": "SELECT d.department_name, COUNT(e.emp_id) AS headcount\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nGROUP BY d.department_id, d.department_name\nORDER BY headcount DESC, d.department_name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-088",
+      "source_index": 88,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T32: Everyone plus manager, NULL-safe",
+      "prompt_html": "Return every employees name and their managers name, showing NULL for those without a manager.",
+      "hint": "LEFT self-join instead of INNER.",
+      "solution_sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.emp_id = e.manager_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-089",
+      "source_index": 89,
+      "topic": "Top 100 - Anti-joins and missing data",
+      "title": "T33: Bought once, never reordered",
+      "prompt_html": "Return customer_id and product_name for customer-product combinations purchased in EXACTLY one order.",
+      "hint": "Join orders to order_items, group by customer and product, HAVING COUNT(DISTINCT order_id) = 1.",
+      "solution_sql": "SELECT o.customer_id, p.product_name\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY o.customer_id, p.product_id, p.product_name\nHAVING COUNT(DISTINCT o.order_id) = 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-090",
+      "source_index": 90,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T34: Departments with more than 3 employees",
+      "prompt_html": "Return department_id and employee count for departments with more than 3 employees.",
+      "hint": "GROUP BY plus HAVING COUNT(*).",
+      "solution_sql": "SELECT department_id, COUNT(*) AS num_employees\nFROM employees\nGROUP BY department_id\nHAVING COUNT(*) > 3;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-091",
+      "source_index": 91,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T35: Department with highest average salary",
+      "prompt_html": "Return the department_id and average salary of the single department with the highest average salary.",
+      "hint": "GROUP BY, ORDER BY the average descending, LIMIT 1.",
+      "solution_sql": "SELECT department_id, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department_id\nORDER BY avg_salary DESC\nLIMIT 1;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-092",
+      "source_index": 92,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T36: Headcount per job title",
+      "prompt_html": "Return each job_title and how many employees hold it.",
+      "hint": "Simple GROUP BY count.",
+      "solution_sql": "SELECT job_title, COUNT(*) AS num_employees\nFROM employees\nGROUP BY job_title;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-093",
+      "source_index": 93,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T37: Biggest department",
+      "prompt_html": "Return the department_id with the most employees and the count.",
+      "hint": "GROUP BY, ORDER BY count DESC, LIMIT 1.",
+      "solution_sql": "SELECT department_id, COUNT(*) AS headcount\nFROM employees\nGROUP BY department_id\nORDER BY headcount DESC\nLIMIT 1;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-094",
+      "source_index": 94,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T38: Average salary by department and title",
+      "prompt_html": "Return department_id, job_title, and average salary for each combination.",
+      "hint": "GROUP BY two columns.",
+      "solution_sql": "SELECT department_id, job_title, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department_id, job_title;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-095",
+      "source_index": 95,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T39: Hires per year",
+      "prompt_html": "Return each hire year and the number of employees hired that year, in year order.",
+      "hint": "GROUP BY YEAR(hire_date).",
+      "solution_sql": "SELECT YEAR(hire_date) AS hire_year, COUNT(*) AS hires\nFROM employees\nGROUP BY hire_year\nORDER BY hire_year;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-096",
+      "source_index": 96,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T40: Departments beating the company average",
+      "prompt_html": "Return department_id and average salary for departments whose average exceeds the overall company average.",
+      "hint": "Scalar subquery for the overall average inside HAVING.",
+      "solution_sql": "SELECT department_id, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department_id\nHAVING AVG(salary) > (SELECT AVG(salary) FROM employees);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-097",
+      "source_index": 97,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T41: Majority earning above 70k",
+      "prompt_html": "Return department_ids where MORE than 50 percent of employees earn above 70,000.",
+      "hint": "AVG of a CASE (1/0) gives the share directly; compare in HAVING.",
+      "solution_sql": "SELECT department_id\nFROM employees\nGROUP BY department_id\nHAVING AVG(CASE WHEN salary > 70000 THEN 1.0 ELSE 0 END) > 0.5;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-098",
+      "source_index": 98,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T42: Share of workforce per department",
+      "prompt_html": "Return department_id, headcount, and its percent of all employees rounded to 1 decimal (<code>pct</code>).",
+      "hint": "Divide by a window SUM over the aggregate, or a scalar subquery COUNT.",
+      "solution_sql": "SELECT department_id, COUNT(*) AS headcount,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct\nFROM employees\nGROUP BY department_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-099",
+      "source_index": 99,
+      "topic": "Top 100 - Aggregation and HAVING",
+      "title": "T43: Revenue and orders per city",
+      "prompt_html": "Join orders to customers: return each city with total order amount and number of orders.",
+      "hint": "Two aggregates after one join, grouped by city.",
+      "solution_sql": "SELECT c.city, SUM(o.amount) AS revenue, COUNT(*) AS num_orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.city;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-100",
+      "source_index": 100,
+      "topic": "Top 100 - Conditional aggregation and pivots",
+      "title": "T44: Gender counts per department",
+      "prompt_html": "Return department_id with two columns: males and females (counts), one row per department.",
+      "hint": "Two SUM(CASE WHEN gender = ... THEN 1 ELSE 0 END) columns.",
+      "solution_sql": "SELECT department_id,\n       SUM(CASE WHEN gender = 'M' THEN 1 ELSE 0 END) AS males,\n       SUM(CASE WHEN gender = 'F' THEN 1 ELSE 0 END) AS females\nFROM employees\nGROUP BY department_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-101",
+      "source_index": 101,
+      "topic": "Top 100 - Conditional aggregation and pivots",
+      "title": "T45: Male to female ratio",
+      "prompt_html": "Return department_id and the ratio males / females rounded to 2 decimals (<code>mf_ratio</code>). Use NULLIF so a zero-female department returns NULL instead of erroring.",
+      "hint": "Divide the two conditional sums; wrap the denominator in NULLIF(x, 0).",
+      "solution_sql": "SELECT department_id,\n       ROUND(1.0 * SUM(CASE WHEN gender = 'M' THEN 1 ELSE 0 END)\n           / NULLIF(SUM(CASE WHEN gender = 'F' THEN 1 ELSE 0 END), 0), 2) AS mf_ratio\nFROM employees\nGROUP BY department_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-102",
+      "source_index": 102,
+      "topic": "Top 100 - Conditional aggregation and pivots",
+      "title": "T46: Pivot: monthly revenue per product",
+      "prompt_html": "For 2026 Jan-Mar: return product_name with three columns jan_rev, feb_rev, mar_rev = SUM(quantity * price) in each month. Products with no 2026 Q1 sales excluded (INNER joins are fine).",
+      "hint": "Three SUM(CASE WHEN MONTH(...) = m THEN oi.quantity * p.price ELSE 0 END) columns.",
+      "solution_sql": "SELECT p.product_name,\n       SUM(CASE WHEN MONTH(o.order_date) = 1 THEN oi.quantity * p.price ELSE 0 END) AS jan_rev,\n       SUM(CASE WHEN MONTH(o.order_date) = 2 THEN oi.quantity * p.price ELSE 0 END) AS feb_rev,\n       SUM(CASE WHEN MONTH(o.order_date) = 3 THEN oi.quantity * p.price ELSE 0 END) AS mar_rev\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.order_date BETWEEN '2026-01-01' AND '2026-03-31'\nGROUP BY p.product_id, p.product_name;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-103",
+      "source_index": 103,
+      "topic": "Top 100 - Conditional aggregation and pivots",
+      "title": "T47: Unpivot quarterly columns",
+      "prompt_html": "You are given this wide CTE. Unpivot it into rows (product, quarter, revenue):<br><code>WITH wide AS (SELECT \"AlphaPad\" AS product, 100 AS q1, 200 AS q2, 150 AS q3, 300 AS q4)</code>",
+      "hint": "One SELECT per quarter with a literal quarter label, glued by UNION ALL.",
+      "solution_sql": "WITH wide AS (SELECT 'AlphaPad' AS product, 100 AS q1, 200 AS q2, 150 AS q3, 300 AS q4)\nSELECT product, 'Q1' AS quarter, q1 AS revenue FROM wide\nUNION ALL SELECT product, 'Q2', q2 FROM wide\nUNION ALL SELECT product, 'Q3', q3 FROM wide\nUNION ALL SELECT product, 'Q4', q4 FROM wide;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-104",
+      "source_index": 104,
+      "topic": "Top 100 - Conditional aggregation and pivots",
+      "title": "T48: Weekend vs weekday orders",
+      "prompt_html": "Return two columns in one row: weekend_orders and weekday_orders (counts) across all orders.",
+      "hint": "DAYNAME(order_date) IN (Saturday, Sunday) inside conditional sums.",
+      "solution_sql": "SELECT SUM(CASE WHEN DAYNAME(order_date) IN ('Saturday','Sunday') THEN 1 ELSE 0 END) AS weekend_orders,\n       SUM(CASE WHEN DAYNAME(order_date) IN ('Saturday','Sunday') THEN 0 ELSE 1 END) AS weekday_orders\nFROM orders;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-105",
+      "source_index": 105,
+      "topic": "Top 100 - Conditional aggregation and pivots",
+      "title": "T49: Discounted share per month",
+      "prompt_html": "For 2026 orders: return each month (YYYY-MM) and the percent of orders with discount > 0, rounded to 1 decimal, in month order.",
+      "hint": "Conditional count over total count, grouped by DATE_FORMAT month.",
+      "solution_sql": "SELECT DATE_FORMAT(order_date, '%Y-%m') AS m,\n       ROUND(100.0 * SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct_discounted\nFROM orders\nWHERE YEAR(order_date) = 2026\nGROUP BY m\nORDER BY m;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-106",
+      "source_index": 106,
+      "topic": "Top 100 - Window functions",
+      "title": "T50: Running total of salaries by department",
+      "prompt_html": "Return department_id, name, salary, and a running total of salary within the department ordered by salary descending then name.",
+      "hint": "SUM(salary) OVER (PARTITION BY dept ORDER BY salary DESC, name).",
+      "solution_sql": "SELECT department_id, name, salary,\n       SUM(salary) OVER (PARTITION BY department_id\n                         ORDER BY salary DESC, name) AS running_total\nFROM employees;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": true,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-107",
+      "source_index": 107,
+      "topic": "Top 100 - Window functions",
+      "title": "T51: Running total of sales by date",
+      "prompt_html": "Return each order_date with that days total amount and a running cumulative total across dates, in date order.",
+      "hint": "Daily totals in a CTE, then SUM OVER (ORDER BY date).",
+      "solution_sql": "WITH daily AS (\n  SELECT order_date, SUM(amount) AS day_total\n  FROM orders GROUP BY order_date\n)\nSELECT order_date, day_total,\n       SUM(day_total) OVER (ORDER BY order_date) AS running_total\nFROM daily\nORDER BY order_date;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-108",
+      "source_index": 108,
+      "topic": "Top 100 - Window functions",
+      "title": "T52: Salary delta vs previous hire",
+      "prompt_html": "Order employees by hire_date: return name, hire_date, salary, and salary minus the previous hires salary (<code>delta_vs_prev</code>, NULL for the first).",
+      "hint": "LAG(salary) OVER (ORDER BY hire_date, emp_id).",
+      "solution_sql": "SELECT name, hire_date, salary,\n       salary - LAG(salary) OVER (ORDER BY hire_date, emp_id) AS delta_vs_prev\nFROM employees;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-109",
+      "source_index": 109,
+      "topic": "Top 100 - Window functions",
+      "title": "T53: Moving average of last 3 salaries",
+      "prompt_html": "Ordered by hire_date: return name, salary, and the average of this salary and the two hired just before, rounded to 0 decimals (<code>mov_avg_3</code>).",
+      "hint": "AVG(salary) OVER (ORDER BY hire_date, emp_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).",
+      "solution_sql": "SELECT name, salary,\n       ROUND(AVG(salary) OVER (ORDER BY hire_date, emp_id\n             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS mov_avg_3\nFROM employees;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-110",
+      "source_index": 110,
+      "topic": "Top 100 - Window functions",
+      "title": "T54: Monthly rep ranking that resets",
+      "prompt_html": "For 2026: return month (YYYY-MM), rep_id, that reps revenue, and their RANK within the month by revenue descending. The rank restarts every month.",
+      "hint": "GROUP BY month and rep; RANK() OVER (PARTITION BY month ORDER BY SUM(amount) DESC) - a window over an aggregate.",
+      "solution_sql": "SELECT DATE_FORMAT(order_date, '%Y-%m') AS m, rep_id,\n       SUM(amount) AS revenue,\n       RANK() OVER (PARTITION BY DATE_FORMAT(order_date, '%Y-%m')\n                    ORDER BY SUM(amount) DESC) AS month_rank\nFROM orders\nWHERE YEAR(order_date) = 2026\nGROUP BY m, rep_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-111",
+      "source_index": 111,
+      "topic": "Top 100 - Window functions",
+      "title": "T55: Product revenue percent change by month",
+      "prompt_html": "For product_id 9 (TrailShoes) in 2026: return month (YYYY-MM), revenue (quantity * price), and percent change vs the previous month rounded to 1 decimal (NULL for the first month), in month order.",
+      "hint": "Monthly revenue CTE, then LAG in the change formula.",
+      "solution_sql": "WITH mrev AS (\n  SELECT DATE_FORMAT(o.order_date, '%Y-%m') AS m,\n         SUM(oi.quantity * p.price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN products p ON p.product_id = oi.product_id\n  WHERE oi.product_id = 9 AND YEAR(o.order_date) = 2026\n  GROUP BY m\n)\nSELECT m, revenue,\n       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY m))\n             / LAG(revenue) OVER (ORDER BY m), 1) AS pct_change\nFROM mrev\nORDER BY m;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-112",
+      "source_index": 112,
+      "topic": "Top 100 - Window functions",
+      "title": "T56: Cumulative share of product revenue",
+      "prompt_html": "Return product_name, revenue (quantity * price summed), and cumulative percent of total revenue when products are ranked by revenue descending, rounded to 1 decimal, highest first. Break revenue ties by product name.",
+      "hint": "Per-product CTE, then running SUM OVER (ORDER BY revenue DESC) divided by SUM OVER ().",
+      "solution_sql": "WITH pr AS (\n  SELECT p.product_name, SUM(oi.quantity * p.price) AS revenue\n  FROM order_items oi\n  JOIN products p ON p.product_id = oi.product_id\n  GROUP BY p.product_id, p.product_name\n)\nSELECT product_name, revenue,\n       ROUND(100.0 * SUM(revenue) OVER (ORDER BY revenue DESC, product_name)\n             / SUM(revenue) OVER (), 1) AS cum_pct\nFROM pr\nORDER BY revenue DESC, product_name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-113",
+      "source_index": 113,
+      "topic": "Top 100 - Window functions",
+      "title": "T57: Percent rank within department",
+      "prompt_html": "Return name, department_id, salary, and PERCENT_RANK by salary within the department rounded to 2 decimals.",
+      "hint": "PERCENT_RANK() OVER (PARTITION BY department_id ORDER BY salary).",
+      "solution_sql": "SELECT name, department_id, salary,\n       ROUND(PERCENT_RANK() OVER (PARTITION BY department_id\n                                  ORDER BY salary), 2) AS pr\nFROM employees;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-114",
+      "source_index": 114,
+      "topic": "Top 100 - Window functions",
+      "title": "T58: Cumulative orders per customer",
+      "prompt_html": "Return customer_id, order_date, order_id, and a running count of that customers orders so far (<code>order_no</code>), ordered within each customer by date then order_id.",
+      "hint": "ROW_NUMBER, or COUNT(*) OVER a growing frame - ROW_NUMBER is simplest.",
+      "solution_sql": "SELECT customer_id, order_date, order_id,\n       ROW_NUMBER() OVER (PARTITION BY customer_id\n                          ORDER BY order_date, order_id) AS order_no\nFROM orders;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-115",
+      "source_index": 115,
+      "topic": "Top 100 - Window functions",
+      "title": "T59: Order amount vs previous order",
+      "prompt_html": "Per customer ordered by date then order_id: return customer_id, order_date, amount, and amount minus their previous orders amount (<code>diff_vs_prev</code>, NULL for the first).",
+      "hint": "LAG(amount) partitioned by customer.",
+      "solution_sql": "SELECT customer_id, order_date, amount,\n       amount - LAG(amount) OVER (PARTITION BY customer_id\n                                  ORDER BY order_date, order_id) AS diff_vs_prev\nFROM orders;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-116",
+      "source_index": 116,
+      "topic": "Top 100 - Window functions",
+      "title": "T60: Repeat rate month over month",
+      "prompt_html": "Using a month index YEAR*12+MONTH over 2026 orders: for each month, what percent of that months customers ALSO ordered the previous month? Return month_index and pct rounded to 1 decimal, in order.",
+      "hint": "Distinct customer-month CTE, LEFT self-join on customer and index-1, conditional count.",
+      "solution_sql": "WITH cm AS (\n  SELECT DISTINCT customer_id,\n         YEAR(order_date) * 12 + MONTH(order_date) AS mi\n  FROM orders\n  WHERE order_date >= '2026-01-01'\n)\nSELECT a.mi AS month_index,\n       ROUND(100.0 * COUNT(b.customer_id) / COUNT(*), 1) AS pct_repeat\nFROM cm a\nLEFT JOIN cm b ON b.customer_id = a.customer_id AND b.mi = a.mi - 1\nGROUP BY a.mi\nORDER BY a.mi;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-117",
+      "source_index": 117,
+      "topic": "Top 100 - Window functions",
+      "title": "T61: Latest order per customer (window)",
+      "prompt_html": "Return the FULL row (customer_id, order_id, order_date, amount) of each customers most recent order. Break same-date ties by higher order_id.",
+      "hint": "ROW_NUMBER DESC per customer; rn = 1 outside.",
+      "solution_sql": "SELECT customer_id, order_id, order_date, amount\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id\n                                 ORDER BY order_date DESC, order_id DESC) AS rn\n  FROM orders o\n) x\nWHERE rn = 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-118",
+      "source_index": 118,
+      "topic": "Top 100 - Dates and time",
+      "title": "T62: Hired in the last 6 months",
+      "prompt_html": "Using 2026-06-30 as today: return name and hire_date of employees hired in the last 6 months.",
+      "hint": "hire_date >= DATE_SUB of the fixed date.",
+      "solution_sql": "SELECT name, hire_date\nFROM employees\nWHERE hire_date >= DATE_SUB('2026-06-30', INTERVAL 6 MONTH);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-119",
+      "source_index": 119,
+      "topic": "Top 100 - Dates and time",
+      "title": "T63: First and last order per customer",
+      "prompt_html": "Return customer_id, first order_date, last order_date for every customer with orders.",
+      "hint": "MIN and MAX in one grouped query.",
+      "solution_sql": "SELECT customer_id,\n       MIN(order_date) AS first_order,\n       MAX(order_date) AS last_order\nFROM orders\nGROUP BY customer_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-120",
+      "source_index": 120,
+      "topic": "Top 100 - Dates and time",
+      "title": "T64: First order only",
+      "prompt_html": "Return customer_id and their earliest order_date (<code>first_order</code>).",
+      "hint": "MIN(order_date) per customer.",
+      "solution_sql": "SELECT customer_id, MIN(order_date) AS first_order\nFROM orders\nGROUP BY customer_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-121",
+      "source_index": 121,
+      "topic": "Top 100 - Dates and time",
+      "title": "T65: Most recent order (MAX version)",
+      "prompt_html": "Return customer_id and their latest order_date using MAX (no window functions).",
+      "hint": "MAX(order_date) per customer.",
+      "solution_sql": "SELECT customer_id, MAX(order_date) AS last_order\nFROM orders\nGROUP BY customer_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-122",
+      "source_index": 122,
+      "topic": "Top 100 - Dates and time",
+      "title": "T66: Customer activity span",
+      "prompt_html": "Return customer_id and the number of days between their first and last order (<code>span_days</code>).",
+      "hint": "DATEDIFF(MAX, MIN) grouped by customer.",
+      "solution_sql": "SELECT customer_id,\n       DATEDIFF(MAX(order_date), MIN(order_date)) AS span_days\nFROM orders\nGROUP BY customer_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-123",
+      "source_index": 123,
+      "topic": "Top 100 - Dates and time",
+      "title": "T67: Stale customers",
+      "prompt_html": "Using 2026-06-30 as today: return customer_id and last order_date of customers whose LAST order is more than a year old.",
+      "hint": "MAX date per customer, HAVING it before the fixed date minus 1 year.",
+      "solution_sql": "SELECT customer_id, MAX(order_date) AS last_order\nFROM orders\nGROUP BY customer_id\nHAVING MAX(order_date) < DATE_SUB('2026-06-30', INTERVAL 1 YEAR);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-124",
+      "source_index": 124,
+      "topic": "Top 100 - Dates and time",
+      "title": "T68: Average gap between orders",
+      "prompt_html": "For customers with 2+ orders: return customer_id and the average days between consecutive orders rounded to 1 decimal (<code>avg_gap</code>).",
+      "hint": "LAG date per customer in a CTE, DATEDIFF, then AVG (NULL first-gap is skipped automatically).",
+      "solution_sql": "WITH g AS (\n  SELECT customer_id,\n         DATEDIFF(order_date,\n                  LAG(order_date) OVER (PARTITION BY customer_id\n                                        ORDER BY order_date, order_id)) AS gap\n  FROM orders\n)\nSELECT customer_id, ROUND(AVG(gap), 1) AS avg_gap\nFROM g\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-125",
+      "source_index": 125,
+      "topic": "Top 100 - Dates and time",
+      "title": "T69: Longest gap between orders",
+      "prompt_html": "For customers with 2+ orders: return customer_id and their LONGEST gap in days between consecutive orders (<code>max_gap</code>).",
+      "hint": "Same LAG CTE; MAX instead of AVG.",
+      "solution_sql": "WITH g AS (\n  SELECT customer_id,\n         DATEDIFF(order_date,\n                  LAG(order_date) OVER (PARTITION BY customer_id\n                                        ORDER BY order_date, order_id)) AS gap\n  FROM orders\n)\nSELECT customer_id, MAX(gap) AS max_gap\nFROM g\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-126",
+      "source_index": 126,
+      "topic": "Top 100 - Dates and time",
+      "title": "T70: Days from signup to first order",
+      "prompt_html": "Join customers to orders: return each ordering customers name and the days between their signup_date and their first order (<code>days_to_first</code>).",
+      "hint": "MIN(order_date) per customer, DATEDIFF against signup_date.",
+      "solution_sql": "SELECT c.name,\n       DATEDIFF(MIN(o.order_date), c.signup_date) AS days_to_first\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name, c.signup_date;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-127",
+      "source_index": 127,
+      "topic": "Top 100 - Above-average and subqueries",
+      "title": "T71: Above company average",
+      "prompt_html": "Return name and salary of employees earning more than the company average.",
+      "hint": "Scalar subquery in WHERE.",
+      "solution_sql": "SELECT name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-128",
+      "source_index": 128,
+      "topic": "Top 100 - Above-average and subqueries",
+      "title": "T72: Above department average (correlated)",
+      "prompt_html": "Return name, department_id, salary of employees earning more than THEIR OWN departments average, using a correlated subquery.",
+      "hint": "The inner query references the outer rows department_id.",
+      "solution_sql": "SELECT e.name, e.department_id, e.salary\nFROM employees e\nWHERE e.salary > (SELECT AVG(salary) FROM employees d\n                  WHERE d.department_id = e.department_id);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-129",
+      "source_index": 129,
+      "topic": "Top 100 - Above-average and subqueries",
+      "title": "T73: Above department, below company",
+      "prompt_html": "Return name and salary of employees above their departments average but below the company average.",
+      "hint": "Two subqueries: one correlated, one scalar.",
+      "solution_sql": "SELECT e.name, e.salary\nFROM employees e\nWHERE e.salary > (SELECT AVG(salary) FROM employees d\n                  WHERE d.department_id = e.department_id)\n  AND e.salary < (SELECT AVG(salary) FROM employees);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-130",
+      "source_index": 130,
+      "topic": "Top 100 - Above-average and subqueries",
+      "title": "T74: Spent above their city average",
+      "prompt_html": "Per-customer total spend vs their citys average customer spend: return name, city, total_spend for customers strictly above their city average.",
+      "hint": "Per-customer totals CTE joined to customers, then a window AVG per city, filter outside.",
+      "solution_sql": "WITH spend AS (\n  SELECT c.customer_id, c.name, c.city, SUM(o.amount) AS total_spend\n  FROM customers c\n  JOIN orders o ON o.customer_id = c.customer_id\n  GROUP BY c.customer_id, c.name, c.city\n)\nSELECT name, city, total_spend\nFROM (\n  SELECT s.*, AVG(total_spend) OVER (PARTITION BY city) AS city_avg\n  FROM spend s\n) x\nWHERE total_spend > city_avg;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-131",
+      "source_index": 131,
+      "topic": "Top 100 - Above-average and subqueries",
+      "title": "T75: Above everyone in Finance",
+      "prompt_html": "Return name and salary of employees earning more than ALL employees in department_id 3.",
+      "hint": "Compare against the subquery MAX, or use > ALL.",
+      "solution_sql": "SELECT name, salary\nFROM employees\nWHERE salary > (SELECT MAX(salary) FROM employees\n                WHERE department_id = 3);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-132",
+      "source_index": 132,
+      "topic": "Top 100 - Above-average and subqueries",
+      "title": "T76: Within 10 percent of the department max",
+      "prompt_html": "Return name, department_id, salary of employees whose salary is at least 90 percent of their departments maximum.",
+      "hint": "Correlated MAX subquery times 0.9.",
+      "solution_sql": "SELECT e.name, e.department_id, e.salary\nFROM employees e\nWHERE e.salary >= 0.9 * (SELECT MAX(salary) FROM employees d\n                         WHERE d.department_id = e.department_id);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-133",
+      "source_index": 133,
+      "topic": "Top 100 - Above-average and subqueries",
+      "title": "T77: Average excluding the top 5 percent",
+      "prompt_html": "Return one number: the average order amount EXCLUDING the top 5 percent largest orders, rounded to 2 decimals (<code>trimmed_avg</code>).",
+      "hint": "PERCENT_RANK over amount in a subquery; average the rows with pr < 0.95.",
+      "solution_sql": "SELECT ROUND(AVG(amount), 2) AS trimmed_avg\nFROM (\n  SELECT amount, PERCENT_RANK() OVER (ORDER BY amount) AS pr\n  FROM orders\n) x\nWHERE pr < 0.95;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-134",
+      "source_index": 134,
+      "topic": "Top 100 - Membership and set logic",
+      "title": "T78: Bought from every category",
+      "prompt_html": "Return customer_ids that have purchased products from EVERY category in the products table.",
+      "hint": "Count distinct categories per customer; compare to total distinct categories via a scalar subquery in HAVING.",
+      "solution_sql": "SELECT o.customer_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.category) = (SELECT COUNT(DISTINCT category) FROM products);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-135",
+      "source_index": 135,
+      "topic": "Top 100 - Membership and set logic",
+      "title": "T79: Bought all Grocery products",
+      "prompt_html": "Return customer_ids that have purchased EVERY product in the Grocery category.",
+      "hint": "Filter to Grocery, count distinct products per customer, compare to the Grocery product count.",
+      "solution_sql": "SELECT o.customer_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE p.category = 'Grocery'\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.product_id) = (SELECT COUNT(*) FROM products WHERE category = 'Grocery');",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-136",
+      "source_index": 136,
+      "topic": "Top 100 - Membership and set logic",
+      "title": "T80: Bought both AlphaPad and BetaPhone",
+      "prompt_html": "Return customer_ids that have purchased BOTH product AlphaPad and product BetaPhone.",
+      "hint": "Filter to the two names, group by customer, HAVING COUNT(DISTINCT product) = 2.",
+      "solution_sql": "SELECT o.customer_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE p.product_name IN ('AlphaPad', 'BetaPhone')\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.product_name) = 2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-137",
+      "source_index": 137,
+      "topic": "Top 100 - Membership and set logic",
+      "title": "T81: January but not February",
+      "prompt_html": "Return customer_ids with at least one order in January 2026 but NONE in February 2026.",
+      "hint": "January set minus February set: IN plus NOT IN (or EXISTS / NOT EXISTS).",
+      "solution_sql": "SELECT DISTINCT customer_id\nFROM orders\nWHERE order_date BETWEEN '2026-01-01' AND '2026-01-31'\n  AND customer_id NOT IN (\n    SELECT customer_id FROM orders\n    WHERE order_date BETWEEN '2026-02-01' AND '2026-02-28'\n  );",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-138",
+      "source_index": 138,
+      "topic": "Top 100 - Membership and set logic",
+      "title": "T82: Ordered every month of 2026 H1",
+      "prompt_html": "Return customer_ids that placed at least one order in EVERY month from January through June 2026.",
+      "hint": "Distinct months per customer in the window must equal 6.",
+      "solution_sql": "SELECT customer_id\nFROM orders\nWHERE order_date BETWEEN '2026-01-01' AND '2026-06-30'\nGROUP BY customer_id\nHAVING COUNT(DISTINCT MONTH(order_date)) = 6;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-139",
+      "source_index": 139,
+      "topic": "Top 100 - Membership and set logic",
+      "title": "T83: Sold in every quarter of 2025",
+      "prompt_html": "Return product_names sold (via order_items) in ALL four quarters of 2025.",
+      "hint": "QUARTER(order_date) distinct count = 4 per product.",
+      "solution_sql": "SELECT p.product_name\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE YEAR(o.order_date) = 2025\nGROUP BY p.product_id, p.product_name\nHAVING COUNT(DISTINCT QUARTER(o.order_date)) = 4;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-140",
+      "source_index": 140,
+      "topic": "Top 100 - Membership and set logic",
+      "title": "T84: At least 3 categories",
+      "prompt_html": "Return customer_ids that purchased from at least 3 different categories.",
+      "hint": "COUNT(DISTINCT category) >= 3 in HAVING.",
+      "solution_sql": "SELECT o.customer_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.category) >= 3;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-141",
+      "source_index": 141,
+      "topic": "Top 100 - Membership and set logic",
+      "title": "T85: Product bought by every buyer",
+      "prompt_html": "Return product_names purchased by EVERY customer who has ever placed an order (relational division).",
+      "hint": "Distinct buyers per product must equal the count of distinct ordering customers.",
+      "solution_sql": "SELECT p.product_name\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.product_id, p.product_name\nHAVING COUNT(DISTINCT o.customer_id) = (SELECT COUNT(DISTINCT customer_id) FROM orders);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-142",
+      "source_index": 142,
+      "topic": "Top 100 - Gaps, islands and streaks",
+      "title": "T86: Longest login streak per user",
+      "prompt_html": "Return user_id and the length of their longest run of CONSECUTIVE daily logins (<code>longest_streak</code>).",
+      "hint": "Gaps-and-islands: date minus ROW_NUMBER (as a day index via DATEDIFF from a fixed date) is constant within a streak.",
+      "solution_sql": "WITH d AS (\n  SELECT DISTINCT user_id, login_date,\n         DATEDIFF(login_date, '2026-01-01') AS di\n  FROM logins\n),\nruns AS (\n  SELECT user_id,\n         di - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY di) AS grp\n  FROM d\n)\nSELECT user_id, MAX(cnt) AS longest_streak\nFROM (SELECT user_id, grp, COUNT(*) AS cnt FROM runs GROUP BY user_id, grp) x\nGROUP BY user_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-143",
+      "source_index": 143,
+      "topic": "Top 100 - Gaps, islands and streaks",
+      "title": "T87: Gaps in the order_id sequence",
+      "prompt_html": "Return each order_id that has NO order_id + 1 following it, excluding the maximum id - these mark where gaps start.",
+      "hint": "Self anti-join: LEFT JOIN orders b ON b.order_id = a.order_id + 1, keep NULLs, exclude MAX.",
+      "solution_sql": "SELECT a.order_id AS gap_after\nFROM orders a\nLEFT JOIN orders b ON b.order_id = a.order_id + 1\nWHERE b.order_id IS NULL\n  AND a.order_id < (SELECT MAX(order_id) FROM orders);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-144",
+      "source_index": 144,
+      "topic": "Top 100 - Gaps, islands and streaks",
+      "title": "T88: Login gap starters",
+      "prompt_html": "Return user_id and login_date for logins where the user did NOT log in the next calendar day (excluding each users final login).",
+      "hint": "Anti self-join on user and date + 1 day; exclude the per-user MAX date.",
+      "solution_sql": "SELECT a.user_id, a.login_date\nFROM logins a\nLEFT JOIN logins b ON b.user_id = a.user_id\n                  AND b.login_date = DATE_ADD(a.login_date, INTERVAL 1 DAY)\nWHERE b.login_id IS NULL\n  AND a.login_date < (SELECT MAX(login_date) FROM logins m WHERE m.user_id = a.user_id);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-145",
+      "source_index": 145,
+      "topic": "Top 100 - Gaps, islands and streaks",
+      "title": "T89: Consecutive 500-plus days",
+      "prompt_html": "Return pairs of CONSECUTIVE calendar dates (day1, day2) where the total order amount exceeded 500 on BOTH days.",
+      "hint": "Daily totals CTE, self-join day to day + 1, both totals > 500.",
+      "solution_sql": "WITH daily AS (\n  SELECT order_date, SUM(amount) AS total\n  FROM orders GROUP BY order_date\n)\nSELECT a.order_date AS day1, b.order_date AS day2\nFROM daily a\nJOIN daily b ON b.order_date = DATE_ADD(a.order_date, INTERVAL 1 DAY)\nWHERE a.total > 500 AND b.total > 500;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-146",
+      "source_index": 146,
+      "topic": "Top 100 - Gaps, islands and streaks",
+      "title": "T90: Three months of rising revenue",
+      "prompt_html": "Return product_ids whose monthly revenue (quantity * price) rose in BOTH month-over-month steps across 2026 Jan, Feb, Mar.",
+      "hint": "Monthly revenue CTE, LAG twice (or LAG at offsets 1 and 2), keep rows where curr > prev > prev2 in March.",
+      "solution_sql": "WITH mrev AS (\n  SELECT oi.product_id, MONTH(o.order_date) AS m,\n         SUM(oi.quantity * p.price) AS rev\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN products p ON p.product_id = oi.product_id\n  WHERE o.order_date BETWEEN '2026-01-01' AND '2026-03-31'\n  GROUP BY oi.product_id, m\n),\nlagged AS (\n  SELECT product_id, m, rev,\n         LAG(rev, 1) OVER (PARTITION BY product_id ORDER BY m) AS prev1,\n         LAG(rev, 2) OVER (PARTITION BY product_id ORDER BY m) AS prev2\n  FROM mrev\n)\nSELECT product_id\nFROM lagged\nWHERE m = 3 AND rev > prev1 AND prev1 > prev2;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-147",
+      "source_index": 147,
+      "topic": "Top 100 - Duplicates and data quality",
+      "title": "T91: Duplicate employee names",
+      "prompt_html": "Return each name appearing more than once in employees, with its count.",
+      "hint": "GROUP BY name, HAVING COUNT(*) > 1.",
+      "solution_sql": "SELECT name, COUNT(*) AS occurrences\nFROM employees\nGROUP BY name\nHAVING COUNT(*) > 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-148",
+      "source_index": 148,
+      "topic": "Top 100 - Duplicates and data quality",
+      "title": "T92: Duplicate orders on multiple columns",
+      "prompt_html": "Return customer_id, order_date, amount combinations appearing in MORE than one order, with counts.",
+      "hint": "GROUP BY all three, HAVING COUNT(*) > 1.",
+      "solution_sql": "SELECT customer_id, order_date, amount, COUNT(*) AS occurrences\nFROM orders\nGROUP BY customer_id, order_date, amount\nHAVING COUNT(*) > 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-149",
+      "source_index": 149,
+      "topic": "Top 100 - Duplicates and data quality",
+      "title": "T93: Multiple orders same day",
+      "prompt_html": "Return customer_id and order_date where a customer placed MORE than one order that day, with the count.",
+      "hint": "GROUP BY customer and date; HAVING count > 1.",
+      "solution_sql": "SELECT customer_id, order_date, COUNT(*) AS orders_that_day\nFROM orders\nGROUP BY customer_id, order_date\nHAVING COUNT(*) > 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-150",
+      "source_index": 150,
+      "topic": "Top 100 - Duplicates and data quality",
+      "title": "T94: Same product twice in one day",
+      "prompt_html": "Return customer_id, product_id, order_date where the same customer bought the same product in MORE than one order on the same date.",
+      "hint": "Join orders to order_items; group by customer, product, date; HAVING COUNT(DISTINCT order_id) > 1.",
+      "solution_sql": "SELECT o.customer_id, oi.product_id, o.order_date\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nGROUP BY o.customer_id, oi.product_id, o.order_date\nHAVING COUNT(DISTINCT o.order_id) > 1;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-151",
+      "source_index": 151,
+      "topic": "Top 100 - Duplicates and data quality",
+      "title": "T95: Diff two tables both ways",
+      "prompt_html": "Compare employees to employees_archive: return emp_id, name, and a <code>side</code> column (<code>live_only</code> or <code>archive_only</code>) for rows whose FULL column set does not match the other table. Changed rows appear on both sides; missing or extra rows on one.",
+      "hint": "Two anti-joins matching on every column, glued with UNION ALL. NOT EXISTS with all columns compared is cleanest.",
+      "solution_sql": "SELECT e.emp_id, e.name, 'live_only' AS side\nFROM employees e\nWHERE NOT EXISTS (\n  SELECT 1 FROM employees_archive a\n  WHERE a.emp_id = e.emp_id AND a.name = e.name\n    AND a.department_id = e.department_id\n    AND COALESCE(a.manager_id, -1) = COALESCE(e.manager_id, -1)\n    AND a.salary = e.salary AND a.hire_date = e.hire_date\n    AND a.job_title = e.job_title AND a.gender = e.gender\n)\nUNION ALL\nSELECT a.emp_id, a.name, 'archive_only'\nFROM employees_archive a\nWHERE NOT EXISTS (\n  SELECT 1 FROM employees e\n  WHERE e.emp_id = a.emp_id AND e.name = a.name\n    AND e.department_id = a.department_id\n    AND COALESCE(e.manager_id, -1) = COALESCE(a.manager_id, -1)\n    AND e.salary = a.salary AND e.hire_date = a.hire_date\n    AND e.job_title = a.job_title AND e.gender = a.gender\n);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-152",
+      "source_index": 152,
+      "topic": "Top 100 - Advanced and misc",
+      "title": "T96: Median salary without percentile functions",
+      "prompt_html": "Return the median employee salary (<code>median_salary</code>) using ROW_NUMBER and COUNT - no percentile functions.",
+      "hint": "Number the sorted rows, count them in the same window, average the middle one or two: rn IN ((c+1)/2, (c+2)/2).",
+      "solution_sql": "WITH ranked AS (\n  SELECT salary,\n         ROW_NUMBER() OVER (ORDER BY salary) AS rn,\n         COUNT(*) OVER () AS c\n  FROM employees\n)\nSELECT AVG(salary) AS median_salary\nFROM ranked\nWHERE rn IN ((c + 1) / 2, (c + 2) / 2);",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-153",
+      "source_index": 153,
+      "topic": "Top 100 - Advanced and misc",
+      "title": "T97: Recursive reporting chain",
+      "prompt_html": "Return the management chain of Jack Cole up to the CEO: name and level (1 = Jack himself), in level order.",
+      "hint": "WITH RECURSIVE: anchor is Jack; each step joins the current persons manager_id to emp_id.",
+      "solution_sql": "WITH RECURSIVE chain AS (\n  SELECT emp_id, name, manager_id, 1 AS lvl\n  FROM employees WHERE name = 'Jack Cole'\n  UNION ALL\n  SELECT e.emp_id, e.name, e.manager_id, c.lvl + 1\n  FROM employees e\n  JOIN chain c ON e.emp_id = c.manager_id\n)\nSELECT name, lvl FROM chain ORDER BY lvl;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-154",
+      "source_index": 154,
+      "topic": "Top 100 - Advanced and misc",
+      "title": "T98: Overlapping bookings",
+      "prompt_html": "Return pairs of booking_ids in the SAME room whose date ranges overlap (a.start <= b.end AND b.start <= a.end). Each pair once (a.id < b.id).",
+      "hint": "Self-join on room with the two-inequality overlap test.",
+      "solution_sql": "SELECT a.booking_id AS booking_a, b.booking_id AS booking_b, a.room_id\nFROM bookings a\nJOIN bookings b ON b.room_id = a.room_id\n              AND a.booking_id < b.booking_id\nWHERE a.start_date <= b.end_date\n  AND b.start_date <= a.end_date;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-155",
+      "source_index": 155,
+      "topic": "Top 100 - Advanced and misc",
+      "title": "T99: Names per department (GROUP_CONCAT)",
+      "prompt_html": "Return department_id and all employee names in it as one comma-separated string (<code>members</code>).",
+      "hint": "GROUP_CONCAT(name) - MySQLs string aggregation.",
+      "solution_sql": "SELECT department_id, GROUP_CONCAT(name) AS members\nFROM employees\nGROUP BY department_id;",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": true,
+        "top_100": true,
+        "newly_added": false
+      }
+    },
+    {
+      "id": "sql-practice-lab-156",
+      "source_index": 156,
+      "topic": "Top 100 - Advanced and misc",
+      "title": "T100: First letter equals last letter",
+      "prompt_html": "Return employee names whose first and last letters match, case-insensitively.",
+      "hint": "Compare LOWER(SUBSTR(name, 1, 1)) with LOWER(SUBSTR(name, -1)) - a negative SUBSTR start reads from the end, and unlike LEFT it is not a reserved word in this engine.",
+      "solution_sql": "SELECT name\nFROM employees\nWHERE LOWER(SUBSTR(name, 1, 1)) = LOWER(SUBSTR(name, -1));",
+      "evaluation": {
+        "require_row_order": false,
+        "tolerate_order_difference": false,
+        "top_100": true,
+        "newly_added": false
+      }
+    }
+  ]
+}

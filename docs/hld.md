@@ -23,7 +23,7 @@ This document describes the main components, boundaries, and data flow for the i
 
 The product must call this **SQLite-based SQL practice**. A compatibility shim can provide selected conveniences, but must not be presented as a full MySQL engine.
 
-The first imported candidate is [`SQL Practice Lab sample data`](../datasets/sql-practice-lab/README.md), extracted from source revision `304c63a372bba32cf10de63c43771263443a3773`. It contains 15 tables across two logical domains in one SQLite file. The product should select the initial domain scope before writing its own question bank.
+The imported [`SQL Practice Lab artifacts`](../datasets/sql-practice-lab/README.md) include a SQLite sample database and a separate reference file with 156 source questions, extracted from revision `304c63a372bba32cf10de63c43771263443a3773`. It contains 15 tables across two logical domains in one SQLite file. Review question compatibility and select the initial domain scope before publishing imported questions or writing the original question bank.
 
 ## 3. System context and components
 

@@ -8,7 +8,7 @@
 
 Build an approachable platform where candidates browse topic- and difficulty-tagged SQL problems, write queries, run them quickly, and see whether their results match. The first version uses one licensed practice dataset, a curated original bank of approximately 60–100 problems, and SQLite running in the browser through WebAssembly.
 
-The app database supports account/authentication, admin-managed content, and progress only when the user chooses cloud persistence. Without that choice, progress and drafts stay in browser storage. User SQL is not submitted to the API for execution.
+The app database supports account/authentication, admin-managed content, and progress only when the user chooses cloud persistence. Without that choice, progress and drafts stay in browser storage. User SQL is not submitted to the API for execution. An imported reference bank of 156 questions from SQL Practice Lab is available for review; the initial 60–100 question bank is still intended to be curated for this platform.
 
 ## Current technology direction
 
@@ -34,6 +34,7 @@ The practice experience must be described as SQLite-based SQL practice. Compatib
 - Public problem catalogue with topic and difficulty filters.
 - Admin CRUD and publish/unpublish controls for problems and topic tags.
 - SQL Practice Lab's sample data extracted into `datasets/sql-practice-lab/practice.sqlite`; source license and revision recorded. Select the table group(s) for the product's first dataset version.
+- SQL Practice Lab's 156 source questions imported into `datasets/sql-practice-lab/reference-questions.json` for review and curation. Validate each question against the modified dataset and shipped SQLite engine before publication; the source provides no difficulty labels.
 - Original prompts, hints, reference answers, and explanations for approximately 60–100 problems.
 - In-browser query editor, execution, results, error feedback, and answer checking.
 - Browser-local progress and editor drafts by default.

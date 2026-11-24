@@ -12,6 +12,7 @@ Provide a focused platform for people preparing for technical interviews and onl
 - The initial audience is candidates preparing for technical interviews and OAs where SQL is tested.
 - The first release targets a small early cohort (approximately 10–50 users); it is not a scale target or concurrency guarantee.
 - We will curate approximately 60–100 original problems, tagged by topic and difficulty.
+- An imported reference set of 156 SQL Practice Lab questions is available in `datasets/sql-practice-lab/reference-questions.json`. Treat it as source material for review; validate compatibility with the augmented dataset and browser SQLite engine before publication. It has topic labels but no difficulty labels.
 - The first imported candidate is the SQL Practice Lab sample data at source revision `304c63a372bba32cf10de63c43771263443a3773`, extracted to a SQLite file. Its source repository provides an MIT license; preserve the license with the imported artifact.
 - The imported file has 15 tables in two logical table groups (banking/finance and employee/orders). Confirm which group(s) form the product's first coherent practice dataset before authoring the question bank.
 - SQL runs in the user's browser. No SQL query is sent to a server for execution.
