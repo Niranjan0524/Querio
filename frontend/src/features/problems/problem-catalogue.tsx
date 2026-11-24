@@ -3,6 +3,11 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { loadReferenceQuestionBank, type ReferenceQuestion, type ReferenceQuestionBank } from "@/lib/content";
 
+interface ProblemCatalogueProps {
+  activeQuestionId: string | null;
+  onPracticeQuestion: (question: ReferenceQuestion) => void;
+}
+
 function decodeEntities(value: string) {
   return value
     .replace(/&lt;/gi, "<")
@@ -27,7 +32,7 @@ function renderPrompt(html: string) {
   });
 }
 
-export function ProblemCatalogue() {
+export function ProblemCatalogue({ activeQuestionId, onPracticeQuestion }: ProblemCatalogueProps) {
   const [bank, setBank] = useState<ReferenceQuestionBank | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -164,6 +169,15 @@ export function ProblemCatalogue() {
                   </button>
                   {openHintId === selectedQuestion.id && <p className="hint-content">{selectedQuestion.hint}</p>}
                 </div>
+                <button
+                  className="practice-question-button"
+                  disabled={activeQuestionId === selectedQuestion.id}
+                  onClick={() => onPracticeQuestion(selectedQuestion)}
+                  type="button"
+                >
+                  {activeQuestionId === selectedQuestion.id ? "Currently practicing" : "Practice this question"}
+                  <span aria-hidden="true">↗</span>
+                </button>
                 <div className="question-detail-footer">
                   <span>Difficulty is not provided in this source set.</span>
                   <a href={bank.source.repository} target="_blank" rel="noreferrer">Source · {bank.source.license}</a>

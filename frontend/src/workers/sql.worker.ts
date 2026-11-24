@@ -1,8 +1,10 @@
 import initSqlJs from "sql.js";
 import type {
+  CheckAnswerRequest,
   ExecuteQueryRequest,
   InspectTableRequest,
   InitializeWorkerRequest,
+  QueryResultData,
   SqlWorkerRequest,
   SqlWorkerResponse,
 } from "../features/practice/sql-worker-protocol";
@@ -129,21 +131,20 @@ function inspectTable(request: InspectTableRequest) {
   }
 }
 
-function execute(request: ExecuteQueryRequest) {
+function runSql(sql: string): QueryResultData {
   const startedAt = performance.now();
   let database: initSqlJs.Database | null = null;
   let statement: initSqlJs.Statement | null = null;
-
   try {
     if (!sqlModule || !baselineBytes) {
       throw new Error("The practice database is still loading. Try again shortly.");
     }
-    if (!request.sql.trim()) {
+    if (!sql.trim()) {
       throw new Error("Enter a SQL statement to run.");
     }
 
     database = new sqlModule.Database(baselineBytes);
-    const statements = database.iterateStatements(request.sql);
+    const statements = database.iterateStatements(sql);
     const first = statements.next();
     if (first.done) throw new Error("Enter one SQL statement to run.");
     statement = first.value;
@@ -187,25 +188,89 @@ function execute(request: ExecuteQueryRequest) {
       throw new Error("Run one SQL statement at a time.");
     }
 
-    post({
-      type: "query_result",
-      requestId: request.requestId,
+    return {
       columns,
       rows,
       truncated,
       elapsedMs: Math.round(performance.now() - startedAt),
-    });
+    };
   } catch (error) {
-    post({
-      type: "query_error",
-      requestId: request.requestId,
-      message: errorMessage(error),
-      elapsedMs: Math.round(performance.now() - startedAt),
-    });
+    throw new Error(errorMessage(error));
   } finally {
     statement?.free();
     database?.close();
   }
+}
+
+function execute(request: ExecuteQueryRequest) {
+  try {
+    const result = runSql(request.sql);
+    post({ type: "query_result", requestId: request.requestId, ...result });
+  } catch (error) {
+    post({ type: "query_error", requestId: request.requestId, message: errorMessage(error), elapsedMs: 0 });
+  }
+}
+
+function rowsEqual(left: Array<string | number | null>, right: Array<string | number | null>) {
+  return left.length === right.length && left.every((value, index) => {
+    const other = right[index];
+    if (typeof value === "number" && typeof other === "number") {
+      return Math.abs(value - other) <= 1e-9 * Math.max(1, Math.abs(value), Math.abs(other));
+    }
+    return value === other;
+  });
+}
+
+function checkAnswer(request: CheckAnswerRequest) {
+  const startedAt = performance.now();
+  let candidate: QueryResultData | null = null;
+  try {
+    candidate = runSql(request.sql);
+  } catch (error) {
+    post({ type: "answer_check_error", requestId: request.requestId, candidate: null, message: `Your query could not run: ${errorMessage(error)}`, elapsedMs: Math.round(performance.now() - startedAt) });
+    return;
+  }
+
+  if (candidate.truncated) {
+    post({ type: "answer_check_error", requestId: request.requestId, candidate, message: "Your result is larger than the answer checker can compare. Reduce the result size and try again.", elapsedMs: Math.round(performance.now() - startedAt) });
+    return;
+  }
+
+  let reference: QueryResultData;
+  try {
+    reference = runSql(request.referenceSql);
+  } catch (error) {
+    post({ type: "answer_check_error", requestId: request.requestId, candidate, message: `The reference answer is not compatible with this SQLite engine yet: ${errorMessage(error)}`, elapsedMs: Math.round(performance.now() - startedAt) });
+    return;
+  }
+  if (reference.truncated) {
+    post({ type: "answer_check_error", requestId: request.requestId, candidate, message: "The reference result exceeds the answer checker limit, so it could not be compared.", elapsedMs: Math.round(performance.now() - startedAt) });
+    return;
+  }
+
+  const columnsMatch = candidate.columns.length === reference.columns.length && candidate.columns.every((column, index) => column === reference.columns[index]);
+  const orderMatters = request.evaluation.require_row_order && !request.evaluation.tolerate_order_difference;
+  let rowsMatch = candidate.rows.length === reference.rows.length;
+  if (rowsMatch && orderMatters) {
+    rowsMatch = candidate.rows.every((row, index) => rowsEqual(row, reference.rows[index]));
+  } else if (rowsMatch) {
+    const unmatched = [...reference.rows];
+    rowsMatch = candidate.rows.every((row) => {
+      const index = unmatched.findIndex((expected) => rowsEqual(row, expected));
+      if (index < 0) return false;
+      unmatched.splice(index, 1);
+      return true;
+    });
+  }
+  const correct = columnsMatch && rowsMatch;
+  post({
+    type: "answer_check_result",
+    requestId: request.requestId,
+    candidate,
+    correct,
+    feedback: correct ? "Your output matches the reference answer." : !columnsMatch ? "The result columns do not match the reference answer." : "The result rows do not match the reference answer.",
+    elapsedMs: Math.round(performance.now() - startedAt),
+  });
 }
 
 workerScope.addEventListener("message", (event) => {
@@ -213,7 +278,9 @@ workerScope.addEventListener("message", (event) => {
     void initialize(event.data);
   } else if (event.data.type === "inspect_table") {
     inspectTable(event.data);
-  } else {
+  } else if (event.data.type === "check_answer") {
+    checkAnswer(event.data);
+  } else if (event.data.type === "execute") {
     execute(event.data);
   }
 });

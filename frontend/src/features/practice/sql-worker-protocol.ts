@@ -10,13 +10,31 @@ export interface ExecuteQueryRequest {
   sql: string;
 }
 
+export interface CheckAnswerRequest {
+  type: "check_answer";
+  requestId: number;
+  sql: string;
+  referenceSql: string;
+  evaluation: {
+    require_row_order: boolean;
+    tolerate_order_difference: boolean;
+  };
+}
+
 export interface InspectTableRequest {
   type: "inspect_table";
   requestId: number;
   tableName: string;
 }
 
-export type SqlWorkerRequest = InitializeWorkerRequest | ExecuteQueryRequest | InspectTableRequest;
+export type SqlWorkerRequest = InitializeWorkerRequest | ExecuteQueryRequest | CheckAnswerRequest | InspectTableRequest;
+
+export interface QueryResultData {
+  columns: string[];
+  rows: Array<Array<string | number | null>>;
+  truncated: boolean;
+  elapsedMs: number;
+}
 
 export interface TableSchemaColumn {
   name: string;
@@ -44,10 +62,29 @@ export interface QueryResultMessage {
   elapsedMs: number;
 }
 
+export interface AnswerCheckResultMessage {
+  type: "answer_check_result";
+  requestId: number;
+  candidate: QueryResultData;
+  correct: boolean;
+  feedback: string;
+  elapsedMs: number;
+}
+
+export interface AnswerCheckErrorMessage {
+  type: "answer_check_error";
+  requestId: number;
+  candidate: QueryResultData | null;
+  message: string;
+  elapsedMs: number;
+}
+
 export type SqlWorkerResponse =
   | { type: "ready"; tableCount: number }
   | { type: "initialization_error"; message: string }
   | QueryResultMessage
+  | AnswerCheckResultMessage
+  | AnswerCheckErrorMessage
   | TablePreviewMessage
   | { type: "table_error"; requestId: number; tableName: string; message: string }
   | { type: "query_error"; requestId: number; message: string; elapsedMs: number };

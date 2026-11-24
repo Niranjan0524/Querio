@@ -2,8 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DatabaseBrowser } from "@/features/database/database-browser";
-import { loadDatasetManifest, type DatasetManifest } from "@/lib/content";
-import type { QueryResultMessage, SqlWorkerResponse, TablePreviewMessage } from "./sql-worker-protocol";
+import { loadDatasetManifest, type DatasetManifest, type ReferenceQuestion } from "@/lib/content";
+import type {
+  AnswerCheckErrorMessage,
+  AnswerCheckResultMessage,
+  QueryResultMessage,
+  SqlWorkerResponse,
+  TablePreviewMessage,
+} from "./sql-worker-protocol";
 
 const QUERY_TIMEOUT_MS = 3_000;
 const INITIAL_QUERY = `SELECT name, city, credit_score
@@ -12,19 +18,28 @@ ORDER BY credit_score DESC
 LIMIT 10;`;
 
 type EngineState = "loading" | "ready" | "error" | "restarting";
-type QueryOutput = QueryResultMessage | { type: "query_error"; message: string; elapsedMs: number };
+type QueryOutput =
+  | QueryResultMessage
+  | { type: "query_error"; requestId: number; message: string; elapsedMs: number }
+  | AnswerCheckResultMessage
+  | AnswerCheckErrorMessage;
+
+interface SqlPlaygroundProps {
+  activeQuestion: ReferenceQuestion | null;
+}
 
 function displayCell(value: string | number | null) {
   if (value === null) return "NULL";
   return String(value);
 }
 
-export function SqlPlayground() {
+export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | null>(null);
   const requestIdRef = useRef(0);
   const activeQueryIdRef = useRef<number | null>(null);
   const activePreviewIdRef = useRef<number | null>(null);
+  const previousQuestionIdRef = useRef<string | null>(activeQuestion?.id ?? null);
   const selectedTableRef = useRef<string | null>(null);
   const requestPreviewRef = useRef<(tableName: string) => void>(() => {});
   const [generation, setGeneration] = useState(0);
@@ -38,6 +53,28 @@ export function SqlPlayground() {
   const [query, setQuery] = useState(INITIAL_QUERY);
   const [output, setOutput] = useState<QueryOutput | null>(null);
   const [running, setRunning] = useState(false);
+  const [checking, setChecking] = useState(false);
+
+  useEffect(() => {
+    if (previousQuestionIdRef.current === activeQuestion?.id) return;
+    previousQuestionIdRef.current = activeQuestion?.id ?? null;
+    setQuery("");
+    setOutput(null);
+    setChecking(false);
+
+    if (activeQueryIdRef.current !== null) {
+      workerRef.current?.terminate();
+      workerRef.current = null;
+      activeQueryIdRef.current = null;
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      setRunning(false);
+      setEngineState("restarting");
+      setGeneration((current) => current + 1);
+    }
+  }, [activeQuestion?.id]);
 
   useEffect(() => {
     let disposed = false;
@@ -67,7 +104,7 @@ export function SqlPlayground() {
         setEngineState("error");
         setPreviewLoading(false);
         setPreviewError(message.message);
-        setOutput({ type: "query_error", message: message.message, elapsedMs: 0 });
+        setOutput({ type: "query_error", requestId: 0, message: message.message, elapsedMs: 0 });
         return;
       }
       if (message.type === "table_preview") {
@@ -90,6 +127,8 @@ export function SqlPlayground() {
         timeoutRef.current = null;
       }
       setRunning(false);
+      setChecking(false);
+      activeQueryIdRef.current = null;
       setOutput(message);
     };
 
@@ -102,7 +141,9 @@ export function SqlPlayground() {
       setEngineState("error");
       setPreviewLoading(false);
       setPreviewError("The SQL worker stopped unexpectedly.");
-      setOutput({ type: "query_error", message: "The SQL worker stopped unexpectedly.", elapsedMs: 0 });
+      setChecking(false);
+      activeQueryIdRef.current = null;
+      setOutput({ type: "query_error", requestId: 0, message: "The SQL worker stopped unexpectedly.", elapsedMs: 0 });
     };
 
     void loadDatasetManifest()
@@ -125,6 +166,7 @@ export function SqlPlayground() {
         setPreviewLoading(false);
         setOutput({
           type: "query_error",
+          requestId: 0,
           message: error instanceof Error ? error.message : "Unable to load the practice database.",
           elapsedMs: 0,
         });
@@ -139,24 +181,41 @@ export function SqlPlayground() {
     };
   }, [generation]);
 
-  function runQuery() {
+  function sendQuery(check: boolean) {
     const worker = workerRef.current;
     if (!worker || engineState !== "ready" || running) return;
+    if (check && !activeQuestion) return;
 
     const requestId = ++requestIdRef.current;
     activeQueryIdRef.current = requestId;
     setRunning(true);
+    setChecking(check);
     setOutput(null);
-    worker.postMessage({ type: "execute", requestId, sql: query });
+    if (check && activeQuestion) {
+      worker.postMessage({
+        type: "check_answer",
+        requestId,
+        sql: query,
+        referenceSql: activeQuestion.solution_sql,
+        evaluation: {
+          require_row_order: activeQuestion.evaluation.require_row_order,
+          tolerate_order_difference: activeQuestion.evaluation.tolerate_order_difference,
+        },
+      });
+    } else {
+      worker.postMessage({ type: "execute", requestId, sql: query });
+    }
     timeoutRef.current = window.setTimeout(() => {
       worker.terminate();
       if (workerRef.current === worker) workerRef.current = null;
       activeQueryIdRef.current = null;
       timeoutRef.current = null;
       setRunning(false);
+      setChecking(false);
       setEngineState("restarting");
       setOutput({
         type: "query_error",
+        requestId,
         message: `Query exceeded the ${QUERY_TIMEOUT_MS / 1000}-second time limit. The worker was restarted.`,
         elapsedMs: QUERY_TIMEOUT_MS,
       });
@@ -177,7 +236,10 @@ export function SqlPlayground() {
   }
 
   const ready = engineState === "ready";
-  const result = output?.type === "query_result" ? output : null;
+  const answerCheck = output?.type === "answer_check_result" ? output : null;
+  const answerCheckError: AnswerCheckErrorMessage | null = output?.type === "answer_check_error" ? output : null;
+  const result = output?.type === "query_result" ? output :
+    answerCheck?.candidate ?? answerCheckError?.candidate ?? null;
   const queryError = output?.type === "query_error" ? output : null;
 
   return (
@@ -202,6 +264,13 @@ export function SqlPlayground() {
               engineState === "error" ? "Engine unavailable" : "Loading browser database…"}
         </div>
       </div>
+      {activeQuestion && (
+        <div className="active-problem-banner">
+          <span className="active-problem-label">Practicing</span>
+          <strong>{activeQuestion.title}</strong>
+          <span className="active-problem-topic">{activeQuestion.topic}</span>
+        </div>
+      )}
       <label className="sql-label" htmlFor="sql-query">Your SQL query</label>
       <textarea
         id="sql-query"
@@ -228,8 +297,13 @@ export function SqlPlayground() {
               Retry loading
             </button>
           )}
-          <button className="run-button" disabled={!ready || running || !query.trim()} onClick={runQuery} type="button">
-            {running ? <><span className="spinner" aria-hidden="true" /> Running</> : <><span aria-hidden="true">▶</span> Run query</>}
+          {activeQuestion && (
+            <button className="check-button" disabled={!ready || running || !query.trim()} onClick={() => sendQuery(true)} type="button">
+              {running && checking ? <><span className="spinner" aria-hidden="true" /> Checking</> : "Check answer"}
+            </button>
+          )}
+          <button className="run-button" disabled={!ready || running || !query.trim()} onClick={() => sendQuery(false)} type="button">
+            {running && !checking ? <><span className="spinner" aria-hidden="true" /> Running</> : <><span aria-hidden="true">▶</span> Run query</>}
           </button>
         </div>
       </div>
@@ -239,10 +313,12 @@ export function SqlPlayground() {
           <span>Results</span>
           {result && <span className="result-meta">{result.rows.length} rows · {result.elapsedMs} ms</span>}
           {queryError && queryError.elapsedMs > 0 && <span className="result-meta">{queryError.elapsedMs} ms</span>}
+          {answerCheck && <span className={`answer-check-badge ${answerCheck.correct ? "correct" : "incorrect"}`}>{answerCheck.correct ? "Correct" : "Not quite"}</span>}
         </div>
-        {queryError ? (
-          <p className="query-error">{queryError.message}</p>
-        ) : result ? (
+        {queryError && <p className="query-error">{queryError.message}</p>}
+        {answerCheckError && <p className="query-error">{answerCheckError.message}</p>}
+        {answerCheck && <p className={`answer-feedback ${answerCheck.correct ? "correct" : "incorrect"}`}>{answerCheck.feedback}</p>}
+        {result ? (
           result.columns.length === 0 ? (
             <p className="empty-result">Statement executed successfully. This query did not return rows.</p>
           ) : (
@@ -258,9 +334,9 @@ export function SqlPlayground() {
               {result.truncated && <p className="result-limit">Output capped to keep the practice page responsive.</p>}
             </div>
           )
-        ) : (
+        ) : !queryError && !answerCheckError ? (
           <p className="empty-result">Run a query to see your results here.</p>
-        )}
+        ) : null}
       </div>
       </div>
     </div>

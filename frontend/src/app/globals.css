@@ -156,8 +156,15 @@ h2 { margin: 0; font-size: clamp(27px, 3vw, 38px); font-weight: 500; letter-spac
 .playground-controls { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 21px; }
 .playground-controls p { margin: 0; color: var(--muted); font-size: 11px; }
 .playground-actions { display: flex; gap: 10px; align-items: center; }
+.active-problem-banner { display: flex; min-height: 47px; gap: 10px; align-items: center; padding: 10px 21px; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
+.active-problem-banner strong { color: var(--ink); font-size: 11px; font-weight: 600; }
+.active-problem-label { color: var(--olive); font-size: 9px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+.active-problem-topic { margin-left: auto; color: var(--muted); font-size: 10px; }
 .retry-button { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: transparent; cursor: pointer; font-size: 11px; }
 .retry-button:hover { background: var(--surface-soft); }
+.check-button { min-height: 40px; padding: 0 14px; border: 1px solid var(--olive); border-radius: 6px; color: var(--olive); background: transparent; cursor: pointer; font-size: 12px; font-weight: 700; }
+.check-button:hover:not(:disabled) { background: var(--surface-soft); }
+.check-button:disabled { cursor: not-allowed; opacity: 0.48; }
 .run-button { display: inline-flex; min-width: 123px; min-height: 40px; gap: 9px; align-items: center; justify-content: center; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent-ink); background: var(--accent); cursor: pointer; font-size: 12px; font-weight: 700; transition: filter 150ms ease, transform 150ms ease; }
 .run-button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.07); }
 .run-button:disabled { cursor: not-allowed; opacity: 0.48; }
@@ -165,6 +172,12 @@ h2 { margin: 0; font-size: clamp(27px, 3vw, 38px); font-weight: 500; letter-spac
 .spinner { width: 12px; height: 12px; border: 2px solid color-mix(in srgb, var(--accent-ink) 30%, transparent); border-top-color: var(--accent-ink); border-radius: 50%; animation: spin 700ms linear infinite; }
 .result-panel { border-top: 1px solid var(--line); }
 .result-heading { display: flex; min-height: 45px; align-items: center; justify-content: space-between; padding: 0 21px; color: var(--ink); font-size: 11px; font-weight: 700; }
+.answer-check-badge { margin-left: auto; padding: 5px 8px; border-radius: 999px; font-size: 9px; }
+.answer-check-badge.correct { color: var(--olive); background: var(--surface-soft); }
+.answer-check-badge.incorrect { color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, var(--surface)); }
+.answer-feedback { margin: 0; padding: 0 21px 15px; font-size: 11px; }
+.answer-feedback.correct { color: var(--olive); }
+.answer-feedback.incorrect { color: var(--danger); }
 .result-meta { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 400; }
 .empty-result, .query-error, .result-limit { margin: 0; padding: 18px 21px 22px; color: var(--muted); font-size: 12px; }
 .query-error { color: var(--danger); }
@@ -311,6 +324,8 @@ footer { display: flex; min-height: 78px; align-items: center; justify-content: 
   .playground-controls { align-items: flex-start; padding: 13px; }
   .playground-controls p { max-width: 190px; line-height: 1.5; }
   .playground-actions { flex-direction: column-reverse; align-items: stretch; }
+  .active-problem-banner { flex-wrap: wrap; padding: 10px 13px; }
+  .active-problem-topic { margin-left: 0; }
   .run-button { min-width: 105px; }
   .result-heading { padding: 0 13px; }
   .dataset-stats { justify-content: space-between; gap: 12px; }
