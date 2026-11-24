@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "prepare:dataset": "node scripts/prepare-dataset.mjs",
+    "predev": "npm run prepare:dataset",
     "dev": "next dev",
+    "prebuild": "npm run prepare:dataset",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"

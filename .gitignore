@@ -5,6 +5,7 @@ node_modules/
 .next/
 out/
 .turbo/
+frontend/public/datasets/
 
 # Go
 /bin/
