@@ -52,10 +52,10 @@ export default function HomePage() {
       <section className="practice-section" id="practice" aria-labelledby="practice-title">
         <div className="practice-heading">
           <div>
-            <p className="eyebrow">Your first query</p>
-            <h2 id="practice-title">Try it right here.</h2>
+            <p className="eyebrow">Practice database</p>
+            <h2 id="practice-title">Explore and practice.</h2>
           </div>
-          <p>SQLite runs inside an isolated browser worker. Your query and results stay on this device.</p>
+          <p>Browse both table groups, inspect their columns and sample rows, then try a query. Everything runs locally in your browser.</p>
         </div>
         <SqlPlayground />
       </section>

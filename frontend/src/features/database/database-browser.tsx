@@ -1,0 +1,120 @@
+import type { DatasetTableGroup } from "@/lib/content";
+import type { TablePreviewMessage } from "@/features/practice/sql-worker-protocol";
+
+interface DatabaseBrowserProps {
+  groups: DatasetTableGroup[];
+  selectedTable: string | null;
+  preview: TablePreviewMessage | null;
+  loading: boolean;
+  error: string | null;
+  onSelectTable: (tableName: string) => void;
+}
+
+function displayValue(value: string | number | null) {
+  return value === null ? "NULL" : String(value);
+}
+
+export function DatabaseBrowser({
+  groups,
+  selectedTable,
+  preview,
+  loading,
+  error,
+  onSelectTable,
+}: DatabaseBrowserProps) {
+  const tableCount = groups.reduce((count, group) => count + group.tables.length, 0);
+
+  return (
+    <section className="database-browser" id="database-browser" aria-labelledby="database-browser-title">
+      <div className="database-browser-heading">
+        <div>
+          <p className="eyebrow">Browse the schema</p>
+          <h3 id="database-browser-title">Explore the tables.</h3>
+        </div>
+        <span className="database-count">{groups.length} groups <i /> {tableCount} tables</span>
+      </div>
+
+      <div className="database-browser-layout">
+        <nav className="table-groups" aria-label="Practice database tables">
+          {groups.map((group) => (
+            <section className="table-group" key={group.id} aria-labelledby={`group-${group.id}`}>
+              <h4 id={`group-${group.id}`}>{group.name}</h4>
+              <div className="table-group-buttons">
+                {group.tables.map((tableName) => (
+                  <button
+                    aria-pressed={selectedTable === tableName}
+                    className="table-select"
+                    key={tableName}
+                    onClick={() => onSelectTable(tableName)}
+                    type="button"
+                  >
+                    <span className="table-icon" aria-hidden="true">▤</span>
+                    <span>{tableName}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </nav>
+
+        <div className="table-inspector" aria-live="polite">
+          {selectedTable ? (
+            <>
+              <div className="table-inspector-heading">
+                <div>
+                  <span className="table-overline">Selected table</span>
+                  <h4>{selectedTable}</h4>
+                </div>
+                {preview && <span className="column-count">{preview.schemaColumns.length} columns</span>}
+              </div>
+
+              {loading ? (
+                <p className="table-message">Loading table structure and sample rows…</p>
+              ) : error ? (
+                <p className="table-message table-error">{error}</p>
+              ) : preview ? (
+                <>
+                  <div className="schema-list" aria-label={`${selectedTable} columns`}>
+                    {preview.schemaColumns.map((column) => (
+                      <div className="schema-column" key={column.name}>
+                        <span className="schema-column-name">{column.name}</span>
+                        <span className="schema-column-type">{column.type || "ANY"}</span>
+                        <span className="schema-column-flags">
+                          {column.primaryKey && <span>PK</span>}
+                          {column.notNull && <span>NOT NULL</span>}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="sample-heading">
+                    <span>Sample rows</span>
+                    <span>{preview.sampleRows.length}{preview.truncated ? "+ shown" : " shown"}</span>
+                  </div>
+                  {preview.sampleRows.length ? (
+                    <div className="result-table-wrap sample-table-wrap">
+                      <table className="result-table">
+                        <thead><tr>{preview.sampleColumns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead>
+                        <tbody>
+                          {preview.sampleRows.map((row, rowIndex) => (
+                            <tr key={rowIndex}>{row.map((value, columnIndex) => <td key={columnIndex}>{displayValue(value)}</td>)}</tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="table-message">This table has no sample rows.</p>
+                  )}
+                </>
+              ) : (
+                <p className="table-message">Select a table to inspect its columns and sample rows.</p>
+              )}
+            </>
+          ) : (
+            <p className="table-message">The dataset table list is loading.</p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

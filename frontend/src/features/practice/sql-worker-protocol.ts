@@ -10,7 +10,30 @@ export interface ExecuteQueryRequest {
   sql: string;
 }
 
-export type SqlWorkerRequest = InitializeWorkerRequest | ExecuteQueryRequest;
+export interface InspectTableRequest {
+  type: "inspect_table";
+  requestId: number;
+  tableName: string;
+}
+
+export type SqlWorkerRequest = InitializeWorkerRequest | ExecuteQueryRequest | InspectTableRequest;
+
+export interface TableSchemaColumn {
+  name: string;
+  type: string;
+  notNull: boolean;
+  primaryKey: boolean;
+}
+
+export interface TablePreviewMessage {
+  type: "table_preview";
+  requestId: number;
+  tableName: string;
+  schemaColumns: TableSchemaColumn[];
+  sampleColumns: string[];
+  sampleRows: Array<Array<string | number | null>>;
+  truncated: boolean;
+}
 
 export interface QueryResultMessage {
   type: "query_result";
@@ -25,4 +48,6 @@ export type SqlWorkerResponse =
   | { type: "ready"; tableCount: number }
   | { type: "initialization_error"; message: string }
   | QueryResultMessage
+  | TablePreviewMessage
+  | { type: "table_error"; requestId: number; tableName: string; message: string }
   | { type: "query_error"; requestId: number; message: string; elapsedMs: number };

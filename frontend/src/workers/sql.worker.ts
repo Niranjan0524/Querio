@@ -1,6 +1,7 @@
 import initSqlJs from "sql.js";
 import type {
   ExecuteQueryRequest,
+  InspectTableRequest,
   InitializeWorkerRequest,
   SqlWorkerRequest,
   SqlWorkerResponse,
@@ -62,6 +63,58 @@ function normalizeCell(value: initSqlJs.SqlValue): { value: string | number | nu
     return { value: `${value.slice(0, MAX_CELL_CHARS)}… [cell truncated]`, truncated: true };
   }
   return { value, truncated: false };
+}
+
+function quoteIdentifier(identifier: string) {
+  return `"${identifier.replace(/"/g, '""')}"`;
+}
+
+function inspectTable(request: InspectTableRequest) {
+  let database: initSqlJs.Database | null = null;
+  try {
+    if (!sqlModule || !baselineBytes) {
+      throw new Error("The practice database is still loading. Try again shortly.");
+    }
+
+    database = new sqlModule.Database(baselineBytes);
+    const availableTables = database.exec(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+    )[0]?.values ?? [];
+    if (!availableTables.some(([name]) => name === request.tableName)) {
+      throw new Error("That table is not in the selected practice dataset.");
+    }
+
+    const quotedName = quoteIdentifier(request.tableName);
+    const schemaRows = database.exec(`PRAGMA table_info(${quotedName})`)[0]?.values ?? [];
+    const schemaColumns = schemaRows.map((row) => ({
+      name: String(row[1] ?? ""),
+      type: String(row[2] ?? ""),
+      notNull: Boolean(row[3]),
+      primaryKey: Boolean(row[5]),
+    }));
+    const sample = database.exec(`SELECT * FROM ${quotedName} LIMIT 13`)[0];
+    const normalizedRows = (sample?.values ?? []).map((row) => row.map(normalizeCell));
+    const sampleRows = normalizedRows.slice(0, 12).map((row) => row.map((cell) => cell.value));
+
+    post({
+      type: "table_preview",
+      requestId: request.requestId,
+      tableName: request.tableName,
+      schemaColumns,
+      sampleColumns: sample?.columns ?? [],
+      sampleRows,
+      truncated: normalizedRows.length > 12 || normalizedRows.some((row) => row.some((cell) => cell.truncated)),
+    });
+  } catch (error) {
+    post({
+      type: "table_error",
+      requestId: request.requestId,
+      tableName: request.tableName,
+      message: errorMessage(error),
+    });
+  } finally {
+    database?.close();
+  }
 }
 
 function execute(request: ExecuteQueryRequest) {
@@ -136,6 +189,8 @@ function execute(request: ExecuteQueryRequest) {
 workerScope.addEventListener("message", (event) => {
   if (event.data.type === "initialize") {
     void initialize(event.data);
+  } else if (event.data.type === "inspect_table") {
+    inspectTable(event.data);
   } else {
     execute(event.data);
   }

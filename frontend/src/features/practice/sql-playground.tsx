@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { loadDatasetManifest } from "@/lib/content";
-import type { QueryResultMessage, SqlWorkerResponse } from "./sql-worker-protocol";
+import { DatabaseBrowser } from "@/features/database/database-browser";
+import { loadDatasetManifest, type DatasetManifest } from "@/lib/content";
+import type { QueryResultMessage, SqlWorkerResponse, TablePreviewMessage } from "./sql-worker-protocol";
 
 const QUERY_TIMEOUT_MS = 3_000;
 const INITIAL_QUERY = `SELECT name, city, credit_score
@@ -22,9 +23,18 @@ export function SqlPlayground() {
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | null>(null);
   const requestIdRef = useRef(0);
+  const activeQueryIdRef = useRef<number | null>(null);
+  const activePreviewIdRef = useRef<number | null>(null);
+  const selectedTableRef = useRef<string | null>(null);
+  const requestPreviewRef = useRef<(tableName: string) => void>(() => {});
   const [generation, setGeneration] = useState(0);
   const [engineState, setEngineState] = useState<EngineState>("loading");
   const [tableCount, setTableCount] = useState<number | null>(null);
+  const [manifest, setManifest] = useState<DatasetManifest | null>(null);
+  const [selectedTable, setSelectedTable] = useState<string | null>(null);
+  const [tablePreview, setTablePreview] = useState<TablePreviewMessage | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [query, setQuery] = useState(INITIAL_QUERY);
   const [output, setOutput] = useState<QueryOutput | null>(null);
   const [running, setRunning] = useState(false);
@@ -35,18 +45,45 @@ export function SqlPlayground() {
     workerRef.current = worker;
     setEngineState("loading");
 
+    const requestTablePreview = (tableName: string) => {
+      const requestId = ++requestIdRef.current;
+      activePreviewIdRef.current = requestId;
+      setTablePreview(null);
+      setPreviewError(null);
+      setPreviewLoading(true);
+      worker.postMessage({ type: "inspect_table", requestId, tableName });
+    };
+    requestPreviewRef.current = requestTablePreview;
+
     worker.onmessage = (event: MessageEvent<SqlWorkerResponse>) => {
       const message = event.data;
       if (message.type === "ready") {
         setTableCount(message.tableCount);
         setEngineState("ready");
+        if (selectedTableRef.current) requestTablePreview(selectedTableRef.current);
         return;
       }
       if (message.type === "initialization_error") {
         setEngineState("error");
+        setPreviewLoading(false);
+        setPreviewError(message.message);
         setOutput({ type: "query_error", message: message.message, elapsedMs: 0 });
         return;
       }
+      if (message.type === "table_preview") {
+        if (message.requestId !== activePreviewIdRef.current) return;
+        setTablePreview(message);
+        setPreviewError(null);
+        setPreviewLoading(false);
+        return;
+      }
+      if (message.type === "table_error") {
+        if (message.requestId !== activePreviewIdRef.current) return;
+        setPreviewError(message.message);
+        setPreviewLoading(false);
+        return;
+      }
+      if (message.requestId !== activeQueryIdRef.current) return;
 
       if (timeoutRef.current !== null) {
         window.clearTimeout(timeoutRef.current);
@@ -63,12 +100,19 @@ export function SqlPlayground() {
       }
       setRunning(false);
       setEngineState("error");
+      setPreviewLoading(false);
+      setPreviewError("The SQL worker stopped unexpectedly.");
       setOutput({ type: "query_error", message: "The SQL worker stopped unexpectedly.", elapsedMs: 0 });
     };
 
     void loadDatasetManifest()
       .then((manifest) => {
         if (disposed) return;
+        setManifest(manifest);
+        const firstTable = manifest.database.table_groups[0]?.tables[0] ?? null;
+        selectedTableRef.current = firstTable;
+        setSelectedTable(firstTable);
+        setPreviewLoading(firstTable !== null);
         worker.postMessage({
           type: "initialize",
           databaseUrl: manifest.database.url,
@@ -78,6 +122,7 @@ export function SqlPlayground() {
       .catch((error: unknown) => {
         if (disposed) return;
         setEngineState("error");
+        setPreviewLoading(false);
         setOutput({
           type: "query_error",
           message: error instanceof Error ? error.message : "Unable to load the practice database.",
@@ -89,6 +134,7 @@ export function SqlPlayground() {
       disposed = true;
       if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
       worker.terminate();
+      if (requestPreviewRef.current === requestTablePreview) requestPreviewRef.current = () => {};
       if (workerRef.current === worker) workerRef.current = null;
     };
   }, [generation]);
@@ -98,12 +144,14 @@ export function SqlPlayground() {
     if (!worker || engineState !== "ready" || running) return;
 
     const requestId = ++requestIdRef.current;
+    activeQueryIdRef.current = requestId;
     setRunning(true);
     setOutput(null);
     worker.postMessage({ type: "execute", requestId, sql: query });
     timeoutRef.current = window.setTimeout(() => {
       worker.terminate();
       if (workerRef.current === worker) workerRef.current = null;
+      activeQueryIdRef.current = null;
       timeoutRef.current = null;
       setRunning(false);
       setEngineState("restarting");
@@ -116,12 +164,35 @@ export function SqlPlayground() {
     }, QUERY_TIMEOUT_MS);
   }
 
+  function selectTable(tableName: string) {
+    selectedTableRef.current = tableName;
+    setSelectedTable(tableName);
+    setTablePreview(null);
+    setPreviewError(null);
+    if (engineState === "ready") {
+      requestPreviewRef.current(tableName);
+    } else {
+      setPreviewLoading(true);
+    }
+  }
+
   const ready = engineState === "ready";
   const result = output?.type === "query_result" ? output : null;
   const queryError = output?.type === "query_error" ? output : null;
 
   return (
-    <div className="playground-card">
+    <div className="practice-workspace">
+      {manifest && (
+        <DatabaseBrowser
+          groups={manifest.database.table_groups}
+          selectedTable={selectedTable}
+          preview={tablePreview}
+          loading={previewLoading}
+          error={previewError}
+          onSelectTable={selectTable}
+        />
+      )}
+      <div className="playground-card">
       <div className="playground-toolbar">
         <div className="playground-file"><span className="file-dot" aria-hidden="true" /> scratch.sql</div>
         <div className={`engine-indicator ${engineState}`} role="status" aria-live="polite">
@@ -150,6 +221,8 @@ export function SqlPlayground() {
             <button className="retry-button" onClick={() => {
               setOutput(null);
               setEngineState("loading");
+              setPreviewError(null);
+              setPreviewLoading(selectedTableRef.current !== null);
               setGeneration((current) => current + 1);
             }} type="button">
               Retry loading
@@ -188,6 +261,7 @@ export function SqlPlayground() {
         ) : (
           <p className="empty-result">Run a query to see your results here.</p>
         )}
+      </div>
       </div>
     </div>
   );
