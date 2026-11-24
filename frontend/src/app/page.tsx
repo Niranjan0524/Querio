@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ProblemCatalogue } from "@/features/problems/problem-catalogue";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 
 export default function HomePage() {
@@ -10,7 +11,7 @@ export default function HomePage() {
           <span>querio</span>
         </a>
         <div className="topbar-actions">
-          <span className="nav-note">SQL practice for interviews</span>
+          <a className="nav-note" href="#questions">Browse questions</a>
           <ThemeToggle />
         </div>
       </nav>
@@ -58,6 +59,17 @@ export default function HomePage() {
           <p>Browse both table groups, inspect their columns and sample rows, then try a query. Everything runs locally in your browser.</p>
         </div>
         <SqlPlayground />
+      </section>
+
+      <section className="problem-section" id="questions" aria-labelledby="questions-title">
+        <div className="practice-heading">
+          <div>
+            <p className="eyebrow">Reference question bank</p>
+            <h2 id="questions-title">Find your next problem.</h2>
+          </div>
+          <p>Search and filter 156 imported prompts by topic. Difficulty labels are not available in the source set.</p>
+        </div>
+        <ProblemCatalogue />
       </section>
 
       <section className="dataset-strip" id="dataset" aria-label="Practice dataset overview">
