@@ -12,7 +12,8 @@ Provide a focused platform for people preparing for technical interviews and onl
 - The initial audience is candidates preparing for technical interviews and OAs where SQL is tested.
 - The first release targets a small early cohort (approximately 10–50 users); it is not a scale target or concurrency guarantee.
 - We will curate approximately 60–100 original problems, tagged by topic and difficulty.
-- We will select one openly reusable dataset, verify its terms, and prepare a version compatible with the browser SQLite engine.
+- The first imported candidate is the SQL Practice Lab sample data at source revision `304c63a372bba32cf10de63c43771263443a3773`, extracted to a SQLite file. Its source repository provides an MIT license; preserve the license with the imported artifact.
+- The imported file has 15 tables in two logical table groups (banking/finance and employee/orders). Confirm which group(s) form the product's first coherent practice dataset before authoring the question bank.
 - SQL runs in the user's browser. No SQL query is sent to a server for execution.
 - MySQL is the application database for account, admin, problem metadata, and explicitly synced progress data. It is not the query execution engine.
 - The browser is the default store for editor state and practice progress. Syncing progress to the account database is opt-in.
@@ -80,7 +81,8 @@ The first release is ready for a small cohort when a guest can browse and practi
 
 ## 7. Decisions still to confirm
 
-- Dataset source, license, size, and exact browser packaging format.
+- Whether to use the complete imported dataset or one logical table group for the first product release.
+- Exact browser packaging and delivery format for the imported SQLite file.
 - Which topics and difficulty distribution make up the first 60–100 problems.
 - Whether opting out after syncing should immediately delete cloud progress (recommended) or only stop future sync.
 - Hosting provider and whether the first public deployment is a demo or a production-intended service.

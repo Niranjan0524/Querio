@@ -33,7 +33,7 @@ The practice experience must be described as SQLite-based SQL practice. Compatib
 - Registration, login/logout, account settings, and regular/admin roles.
 - Public problem catalogue with topic and difficulty filters.
 - Admin CRUD and publish/unpublish controls for problems and topic tags.
-- One source dataset converted and packaged as a versioned SQLite asset; source license and attribution recorded.
+- SQL Practice Lab's sample data extracted into `datasets/sql-practice-lab/practice.sqlite`; source license and revision recorded. Select the table group(s) for the product's first dataset version.
 - Original prompts, hints, reference answers, and explanations for approximately 60–100 problems.
 - In-browser query editor, execution, results, error feedback, and answer checking.
 - Browser-local progress and editor drafts by default.
@@ -58,7 +58,7 @@ The practice experience must be described as SQLite-based SQL practice. Compatib
 
 | Phase | Work | Deliverable |
 | --- | --- | --- |
-| 0. Decisions | Confirm audience/topic mix, data source/license, dialect boundary, deployment, and progress opt-out semantics | Reviewed requirements and architecture |
+| 0. Decisions | Confirm audience/topic mix, initial table group(s), dialect boundary, deployment, and progress opt-out semantics | Reviewed requirements and architecture |
 | 1. Browser slice | Load versioned SQLite asset in a Web Worker; run and display one sample problem | Working local practice loop |
 | 2. Content foundation | Define problem/evaluation format, data dictionary, topic taxonomy, and question-writing standards | Reusable content format and validated starter set |
 | 3. App foundation | Go API, MySQL migrations, session auth, role middleware, configuration | Account and API foundation |
@@ -77,7 +77,7 @@ The practice experience must be described as SQLite-based SQL practice. Compatib
 
 ## Open decisions
 
-1. Which openly licensed dataset best supports the intended interview/OA topics, and how large is the browser asset?
+1. Decide whether to use both logical table groups in the imported SQL Practice Lab database or start with one group; check the asset size against the chosen browser delivery path.
 2. What topic/difficulty distribution should the starter 60–100 questions use?
 3. Should disabling cloud sync delete existing synced progress immediately? The current proposal says yes after confirmation.
 4. Is the first hosted version a public demo or a production-intended launch, and which provider fits that goal?
