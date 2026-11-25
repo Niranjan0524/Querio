@@ -3,28 +3,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SqlPlayground } from "@/features/practice/sql-playground";
+import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
 
-interface TopicPracticePageProps { topicSlug: string }
-type Difficulty = "Easy" | "Medium" | "Hard";
+interface TopicPracticePageProps { topicSlug: string; initialQuestionId?: string }
 
-function estimateDifficulty(question: ReferenceQuestion): Difficulty {
-  const sql = question.solution_sql.toLocaleUpperCase();
-  const joins = (sql.match(/\bJOIN\b/g) ?? []).length;
-  if (/\bOVER\s*\(|\bWITH\s+\w+\s+AS\b|\bRECURSIVE\b|\bEXISTS\b|\bINTERSECT\b|\bEXCEPT\b/.test(sql) || joins >= 2 || /\(\s*SELECT\b/.test(sql)) return "Hard";
-  if (joins > 0 || /\bGROUP\s+BY\b|\bHAVING\b|\bCASE\b|\bUNION\b|\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/.test(sql)) return "Medium";
-  return "Easy";
-}
-
-function slugify(topic: string) {
-  return topic.toLocaleLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-export function TopicPracticePage({ topicSlug }: TopicPracticePageProps) {
+export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: TopicPracticePageProps) {
   const [allQuestions, setAllQuestions] = useState<ReferenceQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialQuestionId ?? null);
   const [search, setSearch] = useState("");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [sortBy, setSortBy] = useState("source");
@@ -44,8 +32,8 @@ export function TopicPracticePage({ topicSlug }: TopicPracticePageProps) {
   }, []);
 
   const questions = useMemo(
-    () => allQuestions.filter((question) => slugify(question.topic) === topicSlug),
-    [allQuestions, topicSlug],
+    () => allQuestions.filter((question) => topicSlug(question.topic) === topicKey),
+    [allQuestions, topicKey],
   );
   const filteredQuestions = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();

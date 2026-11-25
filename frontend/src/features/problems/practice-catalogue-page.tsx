@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { loadReferenceQuestionBank, type ReferenceQuestionBank } from "@/lib/content";
-
-function topicSlug(topic: string) {
-  return topic.toLocaleLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
 
 export function PracticeCataloguePage() {
   const [bank, setBank] = useState<ReferenceQuestionBank | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [selectedTopic, setSelectedTopic] = useState("all");
+  const [search, setSearch] = useState("");
+  const [difficulty, setDifficulty] = useState("all");
+  const [sortBy, setSortBy] = useState("source");
 
   useEffect(() => {
     let active = true;
@@ -29,6 +30,21 @@ export function PracticeCataloguePage() {
       slug: topicSlug(topic),
     })) : [];
 
+  const questions = useMemo(() => {
+    if (!bank) return [];
+    const term = search.trim().toLocaleLowerCase();
+    const filtered = bank.questions.filter((question) => {
+      const matchesTopic = selectedTopic === "all" || topicSlug(question.topic) === selectedTopic;
+      const searchable = `${question.title} ${question.topic} ${question.prompt_html.replace(/<[^>]*>/g, " ")}`.toLocaleLowerCase();
+      return matchesTopic && (!term || searchable.includes(term)) && (difficulty === "all" || estimateDifficulty(question) === difficulty);
+    });
+    if (sortBy === "title") filtered.sort((a, b) => a.title.localeCompare(b.title));
+    else if (sortBy === "easy") filtered.sort((a, b) => ["Easy", "Medium", "Hard"].indexOf(estimateDifficulty(a)) - ["Easy", "Medium", "Hard"].indexOf(estimateDifficulty(b)) || a.source_index - b.source_index);
+    else if (sortBy === "hard") filtered.sort((a, b) => ["Hard", "Medium", "Easy"].indexOf(estimateDifficulty(a)) - ["Hard", "Medium", "Easy"].indexOf(estimateDifficulty(b)) || a.source_index - b.source_index);
+    else filtered.sort((a, b) => a.source_index - b.source_index);
+    return filtered;
+  }, [bank, selectedTopic, search, difficulty, sortBy]);
+
   return (
     <main className="page-shell">
       <nav className="topbar" aria-label="Main navigation">
@@ -37,22 +53,36 @@ export function PracticeCataloguePage() {
       </nav>
       <section className="problem-section practice-catalogue-page topic-directory" aria-labelledby="questions-title">
         <div className="practice-heading">
-          <div><p className="eyebrow">Interview practice</p><h1 id="questions-title">Choose a topic.</h1></div>
-          <p>Pick a skill area to see its questions and open a focused SQL workspace.</p>
+          <div><p className="eyebrow">Interview practice</p><h1 id="questions-title">Find your next problem.</h1></div>
+          <p>Choose a topic, browse questions, and sort or filter by estimated difficulty.</p>
         </div>
         {error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !bank ? (
           <div className="catalogue-message" role="status">Loading topics…</div>
         ) : (
-          <div className="topic-button-grid" aria-label="SQL practice topics">
-            {topics.map((topic, index) => (
-              <a className="topic-button-card" href={`/practice/topic/${encodeURIComponent(topic.slug)}`} key={topic.slug}>
-                <span className="topic-button-number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="topic-button-name">{topic.name}</span>
-                <span className="topic-button-count">{topic.count} {topic.count === 1 ? "question" : "questions"}</span>
-                <span className="topic-button-arrow" aria-hidden="true">↗</span>
-              </a>
-            ))}
-          </div>
+          <>
+            <nav className="practice-topic-pills" aria-label="Filter questions by topic">
+              <button aria-pressed={selectedTopic === "all"} className="practice-topic-pill" onClick={() => setSelectedTopic("all")} type="button">All topics <span>{bank.question_count}</span></button>
+              {topics.map((topic) => <button aria-pressed={selectedTopic === topic.slug} className="practice-topic-pill" key={topic.slug} onClick={() => setSelectedTopic(topic.slug)} type="button">{topic.name}<span>{topic.count}</span></button>)}
+            </nav>
+            <section className="practice-question-browser" aria-labelledby="practice-questions-title">
+              <div className="practice-list-toolbar">
+                <label className="practice-list-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search questions</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search questions" /></label>
+                <label className="practice-list-select"><span>Difficulty</span><select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="all">All levels</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select></label>
+                <label className="practice-list-select"><span>Sort by</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="source">Original order</option><option value="title">Title A–Z</option><option value="easy">Easiest first</option><option value="hard">Hardest first</option></select></label>
+              </div>
+              <div className="practice-list-heading"><h2 id="practice-questions-title">Questions</h2><span>{questions.length} / {bank.question_count} · difficulty is estimated from SQL features</span></div>
+              <div className="practice-list-rows">
+                {questions.length ? questions.map((question, index) => (
+                  <a className="practice-list-row" href={`/practice/topic/${encodeURIComponent(topicSlug(question.topic))}?question=${encodeURIComponent(question.id)}`} key={question.id}>
+                    <span className="practice-list-index">{String(question.source_index || index + 1).padStart(3, "0")}</span>
+                    <span className="practice-list-title">{question.title}<small className="practice-list-tag">{question.topic}</small></span>
+                    <span className={`difficulty-badge difficulty-${estimateDifficulty(question).toLocaleLowerCase()}`}>{estimateDifficulty(question)}</span>
+                    <span className="practice-list-arrow" aria-hidden="true">↗</span>
+                  </a>
+                )) : <p className="no-questions">No questions match these filters. Try changing your search or difficulty.</p>}
+              </div>
+            </section>
+          </>
         )}
       </section>
       <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Choose a topic. Write a query. Build confidence.</span><a href="/" className="back-top">Home ↑</a></footer>
