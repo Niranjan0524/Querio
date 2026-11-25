@@ -47,6 +47,66 @@ type loginRequest struct {
 	Password string `json:"password"`
 }
 
+type sessionUserContextKey struct{}
+
+// RequireRole protects a handler with the current server-side session and role.
+func (h *Handler) RequireRole(role string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, err := h.sessionUser(r)
+		if err != nil {
+			h.clearSessionCookie(w)
+			writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
+			return
+		}
+		if user.Role != role {
+			writeError(w, http.StatusForbidden, "forbidden", "You do not have access to this resource.")
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), sessionUserContextKey{}, user)))
+	})
+}
+
+// SessionUser returns the authenticated account attached by RequireRole.
+func SessionUser(ctx context.Context) (User, bool) {
+	user, ok := ctx.Value(sessionUserContextKey{}).(User)
+	return user, ok
+}
+
+// BootstrapAdmin creates the first administrator. It fails if the email already exists.
+func BootstrapAdmin(ctx context.Context, db *sql.DB, email, displayName, password string) error {
+	email = normalizeEmail(email)
+	displayName = strings.TrimSpace(displayName)
+	if err := validateEmail(email); err != nil {
+		return err
+	}
+	if count := utf8.RuneCountInString(displayName); count < 2 || count > 80 {
+		return errors.New("display name must be between 2 and 80 characters")
+	}
+	if len(password) < 12 || len(password) > 128 {
+		return errors.New("password must be between 12 and 128 bytes")
+	}
+	var admins int
+	if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM users WHERE role = 'admin'").Scan(&admins); err != nil {
+		return errors.New("unable to check for an existing administrator")
+	}
+	if admins > 0 {
+		return errors.New("an administrator already exists; bootstrap is only for initial setup")
+	}
+	hash, err := hashPassword(password)
+	if err != nil {
+		return err
+	}
+	_, err = db.ExecContext(ctx, "INSERT INTO users (email, display_name, password_hash, role) VALUES (?, ?, ?, 'admin')", email, displayName, hash)
+	if err != nil {
+		var mysqlErr *mysql.MySQLError
+		if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
+			return errors.New("an account with that email already exists; bootstrap does not modify existing accounts")
+		}
+		return errors.New("unable to create the administrator account")
+	}
+	return nil
+}
+
 func NewHandler(db *sql.DB, cfg config.Config) *Handler {
 	dummyHash, _ := hashPassword("querio-unmatched-account-password")
 	return &Handler{db: db, cfg: cfg, dummyPasswordHash: dummyHash}
@@ -167,10 +227,19 @@ func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) currentUser(w http.ResponseWriter, r *http.Request) {
-	cookie, err := r.Cookie(sessionCookieName)
-	if err != nil || cookie.Value == "" {
+	user, err := h.sessionUser(r)
+	if err != nil {
+		h.clearSessionCookie(w)
 		writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
 		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user": user})
+}
+
+func (h *Handler) sessionUser(r *http.Request) (User, error) {
+	cookie, err := r.Cookie(sessionCookieName)
+	if err != nil || cookie.Value == "" {
+		return User{}, errors.New("missing session")
 	}
 	var user User
 	err = h.db.QueryRowContext(r.Context(), `
@@ -179,11 +248,9 @@ func (h *Handler) currentUser(w http.ResponseWriter, r *http.Request) {
 		WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP(6)
 	`, sessionHash(cookie.Value)).Scan(&user.ID, &user.Email, &user.DisplayName, &user.Role, &user.CreatedAt)
 	if err != nil {
-		h.clearSessionCookie(w)
-		writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
-		return
+		return User{}, errors.New("invalid session")
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": user})
+	return user, nil
 }
 
 func (h *Handler) startSession(w http.ResponseWriter, r *http.Request, userID int64) error {

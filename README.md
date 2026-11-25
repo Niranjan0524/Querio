@@ -40,6 +40,8 @@ On startup the API applies embedded MySQL migrations. The frontend is available 
 
 The initial account API provides `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, and `GET /api/v1/users/me`. Sessions use HttpOnly cookies and Argon2id password hashes. The API stores account/session data only; local practice progress is not uploaded.
 
+To create the first administrator, set `MYSQL_DSN`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_DISPLAY_NAME`, and `ADMIN_BOOTSTRAP_PASSWORD` in your local shell, then run `cd backend; go run ./cmd/bootstrap-admin`. The command creates a new admin account and refuses to modify an existing email. Clear the `ADMIN_BOOTSTRAP_*` values after it succeeds. Admin handlers should be wrapped with `authHandler.RequireRole("admin", handler)`; authorization is checked against the server-side session on each request.
+
 The frontend reads `NEXT_PUBLIC_API_BASE_URL` to find the account API and defaults to `http://localhost:8080`. Copy `frontend/.env.example` to `frontend/.env.local` when using a different API address. Registration and sign-in create a browser session cookie; signing out revokes it. Account UI is available at `/register` and `/login`.
 
 Starting the frontend in development or building it prepares the versioned dataset, question bank, source license, and manifest under `frontend/public/datasets/`, and the pinned sql.js WebAssembly engine and license under `frontend/public/wasm/`. These public assets are generated from the canonical dataset files and installed package.
