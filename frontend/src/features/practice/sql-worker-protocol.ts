@@ -10,6 +10,12 @@ export interface ExecuteQueryRequest {
   sql: string;
 }
 
+export interface LoadExpectedRequest {
+  type: "load_expected";
+  requestId: number;
+  sql: string;
+}
+
 export interface CheckAnswerRequest {
   type: "check_answer";
   requestId: number;
@@ -27,7 +33,7 @@ export interface InspectTableRequest {
   tableName: string;
 }
 
-export type SqlWorkerRequest = InitializeWorkerRequest | ExecuteQueryRequest | CheckAnswerRequest | InspectTableRequest;
+export type SqlWorkerRequest = InitializeWorkerRequest | ExecuteQueryRequest | LoadExpectedRequest | CheckAnswerRequest | InspectTableRequest;
 
 export interface QueryResultData {
   columns: string[];
@@ -62,6 +68,18 @@ export interface QueryResultMessage {
   elapsedMs: number;
 }
 
+export interface ExpectedResultMessage {
+  type: "expected_result";
+  requestId: number;
+  result: QueryResultData;
+}
+
+export interface ExpectedErrorMessage {
+  type: "expected_error";
+  requestId: number;
+  message: string;
+}
+
 export interface AnswerCheckResultMessage {
   type: "answer_check_result";
   requestId: number;
@@ -83,6 +101,8 @@ export type SqlWorkerResponse =
   | { type: "ready"; tableCount: number }
   | { type: "initialization_error"; message: string }
   | QueryResultMessage
+  | ExpectedResultMessage
+  | ExpectedErrorMessage
   | AnswerCheckResultMessage
   | AnswerCheckErrorMessage
   | TablePreviewMessage

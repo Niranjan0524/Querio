@@ -2,6 +2,7 @@ import initSqlJs from "sql.js";
 import type {
   CheckAnswerRequest,
   ExecuteQueryRequest,
+  LoadExpectedRequest,
   InspectTableRequest,
   InitializeWorkerRequest,
   QueryResultData,
@@ -211,6 +212,15 @@ function execute(request: ExecuteQueryRequest) {
   }
 }
 
+function loadExpected(request: LoadExpectedRequest) {
+  try {
+    const result = runSql(request.sql);
+    post({ type: "expected_result", requestId: request.requestId, result });
+  } catch (error) {
+    post({ type: "expected_error", requestId: request.requestId, message: `Expected output is unavailable in this SQLite engine: ${errorMessage(error)}` });
+  }
+}
+
 function rowsEqual(left: Array<string | number | null>, right: Array<string | number | null>) {
   return left.length === right.length && left.every((value, index) => {
     const other = right[index];
@@ -280,6 +290,8 @@ workerScope.addEventListener("message", (event) => {
     inspectTable(event.data);
   } else if (event.data.type === "check_answer") {
     checkAnswer(event.data);
+  } else if (event.data.type === "load_expected") {
+    loadExpected(event.data);
   } else if (event.data.type === "execute") {
     execute(event.data);
   }

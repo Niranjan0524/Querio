@@ -374,6 +374,17 @@ h2 { margin: 0; font-size: clamp(27px, 3vw, 38px); font-weight: 500; letter-spac
 .ide-workspace .result-table th, .ide-workspace .result-table td { padding: 9px 12px; }
 .ide-question-panel { display: flex; flex-direction: column; gap: 12px; }
 .ide-question-card, .ide-side-note { padding: 19px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.expected-output-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.expected-output-heading { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 13px; border-bottom: 1px solid var(--line); }
+.expected-output-heading h2 { margin: 0; font-size: 11px; font-weight: 650; }
+.expected-output-heading > span { color: var(--muted); font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.expected-output-message { margin: 0; padding: 13px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.expected-output-error { color: var(--danger); }
+.expected-output-table-wrap { max-height: min(36vh, 340px); overflow: auto; }
+.expected-output-table { font-size: 9px; }
+.expected-output-table th, .expected-output-table td { max-width: 190px; padding: 8px 9px; }
+.expected-output-table th { font-size: 8px; }
+.expected-output-card .result-limit { padding: 8px 9px; }
 .ide-question-prompt { margin: 13px 0 21px; color: var(--ink); font-size: 15px; line-height: 1.75; }
 .ide-hint-toggle { min-height: 40px; }
 .ide-side-note { margin-top: auto; background: color-mix(in srgb, var(--surface) 76%, var(--page)); }

@@ -6,6 +6,7 @@ import { loadDatasetManifest, type DatasetManifest, type ReferenceQuestion } fro
 import type {
   AnswerCheckErrorMessage,
   AnswerCheckResultMessage,
+  QueryResultData,
   QueryResultMessage,
   SqlWorkerResponse,
   TablePreviewMessage,
@@ -36,8 +37,14 @@ function displayCell(value: string | number | null) {
 export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | null>(null);
+  const expectedTimeoutRef = useRef<number | null>(null);
   const requestIdRef = useRef(0);
   const activeQueryIdRef = useRef<number | null>(null);
+  const activeExpectedIdRef = useRef<number | null>(null);
+  const activeQuestionRef = useRef(activeQuestion);
+  activeQuestionRef.current = activeQuestion;
+  const requestExpectedRef = useRef<(sql: string) => void>(() => {});
+  const expectedRetryDisabledRef = useRef(false);
   const activePreviewIdRef = useRef<number | null>(null);
   const previousQuestionIdRef = useRef<string | null>(activeQuestion?.id ?? null);
   const selectedTableRef = useRef<string | null>(null);
@@ -56,6 +63,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const [output, setOutput] = useState<QueryOutput | null>(null);
   const [running, setRunning] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [expectedOutput, setExpectedOutput] = useState<{ status: "idle" | "loading" | "ready" | "error"; result?: QueryResultData; message?: string }>({ status: activeQuestion ? "loading" : "idle" });
 
   useEffect(() => {
     if (previousQuestionIdRef.current === activeQuestion?.id) return;
@@ -64,6 +72,8 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
     setOutput(null);
     setChecking(false);
     setHintOpen(false);
+    expectedRetryDisabledRef.current = false;
+    setExpectedOutput(activeQuestion ? { status: "loading" } : { status: "idle" });
 
     if (activeQueryIdRef.current !== null) {
       workerRef.current?.terminate();
@@ -76,6 +86,8 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       setRunning(false);
       setEngineState("restarting");
       setGeneration((current) => current + 1);
+    } else if (activeQuestion && engineState === "ready") {
+      requestExpectedRef.current(activeQuestion.solution_sql);
     }
   }, [activeQuestion?.id]);
 
@@ -93,6 +105,25 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       setPreviewLoading(true);
       worker.postMessage({ type: "inspect_table", requestId, tableName });
     };
+    const requestExpectedOutput = (sql: string) => {
+      const requestId = ++requestIdRef.current;
+      activeExpectedIdRef.current = requestId;
+      setExpectedOutput({ status: "loading" });
+      worker.postMessage({ type: "load_expected", requestId, sql });
+      if (expectedTimeoutRef.current !== null) window.clearTimeout(expectedTimeoutRef.current);
+      expectedTimeoutRef.current = window.setTimeout(() => {
+        if (activeExpectedIdRef.current !== requestId) return;
+        activeExpectedIdRef.current = null;
+        expectedTimeoutRef.current = null;
+        expectedRetryDisabledRef.current = true;
+        worker.terminate();
+        if (workerRef.current === worker) workerRef.current = null;
+        setExpectedOutput({ status: "error", message: "Expected output took too long to load. You can continue practicing; try another question to reload the database." });
+        setEngineState("restarting");
+        setGeneration((current) => current + 1);
+      }, QUERY_TIMEOUT_MS);
+    };
+    requestExpectedRef.current = requestExpectedOutput;
     requestPreviewRef.current = requestTablePreview;
 
     worker.onmessage = (event: MessageEvent<SqlWorkerResponse>) => {
@@ -101,6 +132,8 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         setTableCount(message.tableCount);
         setEngineState("ready");
         if (selectedTableRef.current) requestTablePreview(selectedTableRef.current);
+        const question = activeQuestionRef.current;
+        if (question && !expectedRetryDisabledRef.current) requestExpectedRef.current(question.solution_sql);
         return;
       }
       if (message.type === "initialization_error") {
@@ -108,6 +141,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         setPreviewLoading(false);
         setPreviewError(message.message);
         setOutput({ type: "query_error", requestId: 0, message: message.message, elapsedMs: 0 });
+        setExpectedOutput({ status: "error", message: "The practice database could not be loaded, so expected output is unavailable." });
         return;
       }
       if (message.type === "table_preview") {
@@ -123,11 +157,31 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         setPreviewLoading(false);
         return;
       }
+      if (message.type === "expected_result") {
+        if (message.requestId !== activeExpectedIdRef.current) return;
+        if (expectedTimeoutRef.current !== null) window.clearTimeout(expectedTimeoutRef.current);
+        expectedTimeoutRef.current = null;
+        activeExpectedIdRef.current = null;
+        setExpectedOutput({ status: "ready", result: message.result });
+        return;
+      }
+      if (message.type === "expected_error") {
+        if (message.requestId !== activeExpectedIdRef.current) return;
+        if (expectedTimeoutRef.current !== null) window.clearTimeout(expectedTimeoutRef.current);
+        expectedTimeoutRef.current = null;
+        activeExpectedIdRef.current = null;
+        setExpectedOutput({ status: "error", message: message.message });
+        return;
+      }
       if (message.requestId !== activeQueryIdRef.current) return;
 
       if (timeoutRef.current !== null) {
         window.clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
+      }
+      if (expectedTimeoutRef.current !== null) {
+        window.clearTimeout(expectedTimeoutRef.current);
+        expectedTimeoutRef.current = null;
       }
       setRunning(false);
       setChecking(false);
@@ -140,12 +194,18 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         window.clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
       }
+      if (expectedTimeoutRef.current !== null) {
+        window.clearTimeout(expectedTimeoutRef.current);
+        expectedTimeoutRef.current = null;
+      }
       setRunning(false);
       setEngineState("error");
       setPreviewLoading(false);
       setPreviewError("The SQL worker stopped unexpectedly.");
       setChecking(false);
       activeQueryIdRef.current = null;
+      activeExpectedIdRef.current = null;
+      setExpectedOutput((current) => current.status === "loading" ? { status: "error", message: "The SQL worker stopped before expected output could be loaded." } : current);
       setOutput({ type: "query_error", requestId: 0, message: "The SQL worker stopped unexpectedly.", elapsedMs: 0 });
     };
 
@@ -173,13 +233,16 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
           message: error instanceof Error ? error.message : "Unable to load the practice database.",
           elapsedMs: 0,
         });
+        setExpectedOutput({ status: "error", message: "The practice database could not be loaded, so expected output is unavailable." });
       });
 
     return () => {
       disposed = true;
       if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+      if (expectedTimeoutRef.current !== null) window.clearTimeout(expectedTimeoutRef.current);
       worker.terminate();
       if (requestPreviewRef.current === requestTablePreview) requestPreviewRef.current = () => {};
+      if (requestExpectedRef.current === requestExpectedOutput) requestExpectedRef.current = () => {};
       if (workerRef.current === worker) workerRef.current = null;
     };
   }, [generation]);
@@ -359,6 +422,22 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
             {hintOpen && <p className="hint-content">{activeQuestion.hint}</p>}
           </div>
           <div className="ide-side-note"><span className="detail-label">How it works</span><p>Write one SQL statement, run it to inspect your output, then check it against the expected result.</p><span className="ide-local-note"><i /> Runs privately in your browser</span></div>
+          <section className="expected-output-card" aria-labelledby="expected-output-title" aria-live="polite">
+            <div className="expected-output-heading"><h2 id="expected-output-title">Expected output</h2>{expectedOutput.status === "ready" && expectedOutput.result && <span>{expectedOutput.result.rows.length}{expectedOutput.result.truncated ? "+" : ""} rows</span>}</div>
+            {expectedOutput.status === "loading" && <p className="expected-output-message" role="status">Loading expected result…</p>}
+            {expectedOutput.status === "error" && <p className="expected-output-message expected-output-error">{expectedOutput.message}</p>}
+            {expectedOutput.status === "ready" && expectedOutput.result && (
+              expectedOutput.result.columns.length === 0 ? <p className="expected-output-message">The reference query returned no columns.</p> : (
+                <div className="expected-output-table-wrap">
+                  <table className="result-table expected-output-table">
+                    <thead><tr>{expectedOutput.result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead>
+                    <tbody>{expectedOutput.result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody>
+                  </table>
+                  {expectedOutput.result.truncated && <p className="result-limit">Expected output is capped at 200 rows.</p>}
+                </div>
+              )
+            )}
+          </section>
         </aside>
       )}
     </div>
