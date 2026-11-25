@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 
 export default function HomePage() {
@@ -12,6 +13,7 @@ export default function HomePage() {
         <div className="topbar-actions">
           <a className="nav-note" href="/practice">Browse questions</a>
           <a className="nav-note" href="/dashboard">Progress</a>
+          <AccountActions />
           <ThemeToggle />
         </div>
       </nav>

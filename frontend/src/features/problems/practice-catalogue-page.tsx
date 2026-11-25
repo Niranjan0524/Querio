@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AccountActions } from "@/features/account/account-actions";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { loadReferenceQuestionBank, type ReferenceQuestionBank } from "@/lib/content";
 
@@ -49,7 +50,7 @@ export function PracticeCataloguePage() {
     <main className="page-shell">
       <nav className="topbar" aria-label="Main navigation">
         <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
-        <div className="topbar-actions"><a className="nav-note" href="/">Sample workspace</a><a className="nav-note" href="/dashboard">Progress</a><ThemeToggle /></div>
+        <div className="topbar-actions"><a className="nav-note" href="/">Sample workspace</a><a className="nav-note" href="/dashboard">Progress</a><AccountActions /><ThemeToggle /></div>
       </nav>
       <section className="problem-section practice-catalogue-page topic-directory" aria-labelledby="questions-title">
         <div className="practice-heading">

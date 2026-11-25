@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
 
@@ -44,6 +45,7 @@ export function PracticeSession({ questionId }: PracticeSessionProps) {
         <div className="ide-topbar-actions">
           <a className="ide-back-link" href="/practice">← All questions</a>
           <a className="ide-back-link" href="/dashboard">Progress</a>
+          <AccountActions />
           {question && <span className="ide-progress-label">Question {String(index + 1).padStart(3, "0")} of {questions.length}</span>}
           <ThemeToggle />
         </div>
