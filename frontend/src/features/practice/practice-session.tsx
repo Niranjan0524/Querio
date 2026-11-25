@@ -43,6 +43,7 @@ export function PracticeSession({ questionId }: PracticeSessionProps) {
         <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
         <div className="ide-topbar-actions">
           <a className="ide-back-link" href="/practice">← All questions</a>
+          <a className="ide-back-link" href="/dashboard">Progress</a>
           {question && <span className="ide-progress-label">Question {String(index + 1).padStart(3, "0")} of {questions.length}</span>}
           <ThemeToggle />
         </div>

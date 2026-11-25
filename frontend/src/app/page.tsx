@@ -11,6 +11,7 @@ export default function HomePage() {
         </a>
         <div className="topbar-actions">
           <a className="nav-note" href="/practice">Browse questions</a>
+          <a className="nav-note" href="/dashboard">Progress</a>
           <ThemeToggle />
         </div>
       </nav>

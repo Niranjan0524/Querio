@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DatabaseBrowser } from "@/features/database/database-browser";
 import { loadDatasetManifest, type DatasetManifest, type ReferenceQuestion } from "@/lib/content";
+import { recordQuestionAttempt } from "@/features/progress/progress-store";
 import type {
   AnswerCheckErrorMessage,
   AnswerCheckResultMessage,
@@ -187,6 +188,14 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       setChecking(false);
       activeQueryIdRef.current = null;
       setOutput(message);
+      const question = activeQuestionRef.current;
+      if (question && message.type === "query_result") {
+        void recordQuestionAttempt(question).catch(() => {});
+      } else if (question && message.type === "answer_check_result") {
+        void recordQuestionAttempt(question, message.correct).catch(() => {});
+      } else if (question && message.type === "answer_check_error" && message.candidate) {
+        void recordQuestionAttempt(question).catch(() => {});
+      }
     };
 
     worker.onerror = () => {

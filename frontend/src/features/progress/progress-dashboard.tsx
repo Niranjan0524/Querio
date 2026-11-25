@@ -1,0 +1,129 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
+import { loadQuestionProgress, type QuestionProgress } from "@/features/progress/progress-store";
+import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
+
+function shortDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(value));
+}
+
+export function ProgressDashboard() {
+  const [progress, setProgress] = useState<QuestionProgress[]>([]);
+  const [questions, setQuestions] = useState<ReferenceQuestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([loadQuestionProgress(), loadReferenceQuestionBank()]).then(([records, bank]) => {
+      if (!active) return;
+      setProgress(records);
+      setQuestions(bank.questions);
+      setLoading(false);
+    }).catch((cause: unknown) => {
+      if (!active) return;
+      setError(cause instanceof Error ? cause.message : "Unable to load progress from this browser.");
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const solvedIds = useMemo(() => new Set(progress.filter((record) => record.solved).map((record) => record.questionId)), [progress]);
+  const attemptedCount = progress.length;
+  const solvedCount = solvedIds.size;
+  const attempts = progress.reduce((sum, record) => sum + record.attemptCount, 0);
+  const topicStats = useMemo(() => {
+    const totals = new Map<string, { total: number; attempted: number; solved: number }>();
+    questions.forEach((question) => {
+      const stat = totals.get(question.topic) ?? { total: 0, attempted: 0, solved: 0 };
+      stat.total += 1;
+      const record = progress.find((item) => item.questionId === question.id);
+      if (record?.attempted) stat.attempted += 1;
+      if (record?.solved) stat.solved += 1;
+      totals.set(question.topic, stat);
+    });
+    return [...totals.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [questions, progress]);
+  const difficultyStats = useMemo(() => {
+    const result = new Map<string, { total: number; solved: number }>([
+      ["Easy", { total: 0, solved: 0 }], ["Medium", { total: 0, solved: 0 }], ["Hard", { total: 0, solved: 0 }],
+    ]);
+    questions.forEach((question) => {
+      const level = estimateDifficulty(question);
+      const stat = result.get(level)!;
+      stat.total += 1;
+      if (solvedIds.has(question.id)) stat.solved += 1;
+    });
+    return [...result.entries()];
+  }, [questions, solvedIds]);
+  const recent = useMemo(
+    () => [...progress].sort((a, b) => b.lastAttemptAt.localeCompare(a.lastAttemptAt)).slice(0, 8),
+    [progress],
+  );
+
+  return (
+    <main className="page-shell progress-page">
+      <nav className="topbar" aria-label="Main navigation">
+        <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
+        <div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><ThemeToggle /></div>
+      </nav>
+      <header className="progress-heading">
+        <div><p className="eyebrow">Your learning, on this device</p><h1>Progress dashboard.</h1><p>Practice activity is saved locally in this browser. SQL text and query results are never stored here.</p></div>
+        <a className="primary-link" href="/practice">Continue practicing <span aria-hidden="true">↗</span></a>
+      </header>
+      {loading ? <div className="catalogue-message" role="status">Loading your local progress…</div> : error ? (
+        <div className="catalogue-message catalogue-error" role="alert"><p>{error}</p><p>Your practice still works. Progress is unavailable in this browser session.</p></div>
+      ) : (
+        <>
+          <section className="progress-stats" aria-label="Progress summary">
+            <article className="progress-stat-card"><span>Questions attempted</span><strong>{attemptedCount}<small> / {questions.length}</small></strong></article>
+            <article className="progress-stat-card"><span>Questions solved</span><strong>{solvedCount}<small> / {questions.length}</small></strong></article>
+            <article className="progress-stat-card"><span>Total submissions</span><strong>{attempts}</strong></article>
+            <article className="progress-stat-card"><span>Completion</span><strong>{questions.length ? Math.round((solvedCount / questions.length) * 100) : 0}<small>%</small></strong></article>
+          </section>
+
+          <section className="progress-breakdowns" aria-label="Progress breakdowns">
+            <article className="progress-panel">
+              <div className="progress-panel-heading"><h2>By topic</h2><span>Attempted · solved · total</span></div>
+              <div className="progress-topic-list">
+                {topicStats.map(([topic, stat]) => (
+                  <a className="progress-topic-row" href={`/practice/topic/${encodeURIComponent(topicSlug(topic))}`} key={topic}>
+                    <span>{topic}</span><div className="progress-topic-bar" aria-label={`${stat.solved} of ${stat.total} solved`}><i style={{ width: `${stat.total ? (stat.solved / stat.total) * 100 : 0}%` }} /></div><small>{stat.attempted} · {stat.solved} · {stat.total}</small>
+                  </a>
+                ))}
+              </div>
+            </article>
+            <article className="progress-panel">
+              <div className="progress-panel-heading"><h2>By difficulty</h2><span>Estimated level</span></div>
+              <div className="progress-difficulty-list">
+                {difficultyStats.map(([level, stat]) => (
+                  <div className="progress-difficulty-row" key={level}><span className={`difficulty-badge difficulty-${level.toLocaleLowerCase()}`}>{level}</span><div className="progress-topic-bar"><i style={{ width: `${stat.total ? (stat.solved / stat.total) * 100 : 0}%` }} /></div><small>{stat.solved} / {stat.total} solved</small></div>
+                ))}
+                <p className="progress-note">Difficulty is estimated from the reference SQL, not provided by the source.</p>
+              </div>
+            </article>
+          </section>
+
+          <section className="progress-panel progress-recent">
+            <div className="progress-panel-heading"><h2>Recent activity</h2><span>Latest attempts in this browser</span></div>
+            {recent.length ? <div className="progress-recent-list">
+              {recent.map((record) => (
+                <a className="progress-recent-row" href={`/practice/topic/${encodeURIComponent(topicSlug(record.topic))}?question=${encodeURIComponent(record.questionId)}`} key={record.questionId}>
+                  <span className={`progress-status ${record.solved ? "solved" : "attempted"}`} aria-label={record.solved ? "Solved" : "Attempted"}>{record.solved ? "✓" : "↻"}</span>
+                  <span className="progress-recent-title">{record.title}<small>{record.topic}</small></span>
+                  <span className="progress-attempt-count">{record.attemptCount} {record.attemptCount === 1 ? "attempt" : "attempts"}</span>
+                  <time dateTime={record.lastAttemptAt}>{shortDate(record.lastAttemptAt)}</time>
+                  <span className="progress-list-arrow" aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div> : <div className="progress-empty"><span aria-hidden="true">✳</span><h3>Your practice history starts here.</h3><p>Run or check a query on a question to record local progress.</p><a href="/practice">Browse questions</a></div>}
+          </section>
+        </>
+      )}
+      <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Local to this browser. Never synced automatically.</span><a href="/" className="back-top">Home ↑</a></footer>
+    </main>
+  );
+}
