@@ -415,7 +415,7 @@ h2 { margin: 0; font-size: clamp(27px, 3vw, 38px); font-weight: 500; letter-spac
 .expected-output-card .result-limit { padding: 8px 9px; }
 .ide-question-prompt { margin: 13px 0 21px; color: var(--ink); font-size: 15px; line-height: 1.75; }
 .ide-hint-toggle { min-height: 40px; }
-.ide-side-note { margin-top: auto; background: color-mix(in srgb, var(--surface) 76%, var(--page)); }
+.ide-side-note { background: color-mix(in srgb, var(--surface) 76%, var(--page)); }
 .ide-side-note p { color: var(--muted); font-size: 12px; line-height: 1.7; }
 .ide-local-note { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 10px; }
 .ide-local-note i { width: 6px; height: 6px; border-radius: 50%; background: var(--olive); }
@@ -435,8 +435,7 @@ footer { display: flex; min-height: 78px; align-items: center; justify-content: 
   .dataset-strip { gap: 35px; }
   .ide-workspace { grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.5fr); }
   .ide-workspace.database-collapsed { grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.9fr); }
-  .ide-question-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr 1fr; align-items: start; }
-  .ide-side-note { margin-top: 0; }
+  .ide-question-panel { grid-column: 1 / -1; display: flex; flex-direction: column; }
 }
 
 @media (max-width: 680px) {
