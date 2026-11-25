@@ -52,6 +52,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [query, setQuery] = useState(activeQuestion ? "" : INITIAL_QUERY);
   const [hintOpen, setHintOpen] = useState(false);
+  const [databaseOpen, setDatabaseOpen] = useState(false);
   const [output, setOutput] = useState<QueryOutput | null>(null);
   const [running, setRunning] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -250,8 +251,14 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
     .replace(/\s+/g, " ").trim();
 
   return (
-    <div className={`practice-workspace ${activeQuestion ? "ide-workspace" : "sample-workspace"}`}>
-      {manifest && (
+    <div className={`practice-workspace ${activeQuestion ? `ide-workspace ${databaseOpen ? "database-expanded" : "database-collapsed"}` : "sample-workspace"}`}>
+      {activeQuestion && (
+        <button className="ide-database-toggle" aria-expanded={databaseOpen} onClick={() => setDatabaseOpen((open) => !open)} type="button">
+          <span><strong>Practice database</strong><small>{manifest ? `${manifest.database.table_count} tables · ${manifest.database.row_count.toLocaleString()} rows` : "Loading schema…"}</small></span>
+          <span>{databaseOpen ? "Hide tables ↑" : "Show tables ↓"}</span>
+        </button>
+      )}
+      {manifest && (!activeQuestion || databaseOpen) && (
         <div className={activeQuestion ? "ide-database-panel" : ""}>
         <DatabaseBrowser
           groups={manifest.database.table_groups}
