@@ -90,6 +90,9 @@ All endpoints use HTTPS, JSON, version prefix `/api/v1`, secure session cookies,
 | `GET` | `/problems` | Public | List published problems; filter by topic/difficulty |
 | `GET` | `/problems/{slug}` | Public | Read public problem and dataset version |
 | `GET` | `/topics` | Public | List published topic tags |
+| `GET` | `/api/v1/topics` | Public | Implemented: list topics that have published problems |
+| `GET` | `/api/v1/problems` | Public | Implemented: list published problems; accepts `topic`, `difficulty`, and `limit` filters |
+| `GET` | `/api/v1/problems/{slug}` | Public | Implemented: retrieve a published problem with hints, reference answer, evaluation policy, and dataset version |
 | `GET` | `/admin/problems` | Admin | List draft, published, and archived problems |
 | `GET` | `/admin/problems/{id}` | Admin | Read any problem, including drafts |
 | `PUT` | `/users/me/progress-sync` | Signed in | Enable/disable sync preference |
@@ -105,6 +108,8 @@ All endpoints use HTTPS, JSON, version prefix `/api/v1`, secure session cookies,
 | `PATCH` | `/admin/topics/{id}` | Admin | Rename or update a topic tag |
 
 There is deliberately no query-execution endpoint and no endpoint that accepts arbitrary SQL.
+
+The initial content schema is managed by MySQL migrations `0003`–`0006`: dataset versions, topics, problems, and problem-topic links. Public read handlers only return published problems whose dataset version is also published. Reference SQL is included in a published problem response because the client-side practice checker requires it; this is an educational check and is inspectable by users. Admin write endpoints are added in a subsequent content-management step.
 
 ## 4. Application data model
 

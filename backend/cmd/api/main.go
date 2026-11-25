@@ -11,6 +11,7 @@ import (
 	"querio/backend/internal/auth"
 	"querio/backend/internal/config"
 	"querio/backend/internal/database"
+	"querio/backend/internal/problem"
 )
 
 func main() {
@@ -19,6 +20,7 @@ func main() {
 		log.Fatal(err)
 	}
 
+	mux := http.NewServeMux()
 	var authHandler *auth.Handler
 	if cfg.MySQLDSN != "" {
 		db, err := database.Open(cfg.MySQLDSN)
@@ -34,12 +36,12 @@ func main() {
 			log.Fatal(err)
 		}
 		authHandler = auth.NewHandler(db, cfg)
+		problem.NewHandler(db).RegisterRoutes(mux)
 		log.Print("MySQL connected; authentication routes enabled")
 	} else {
 		log.Print("MYSQL_DSN is unset; authentication routes will return service unavailable")
 	}
 
-	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
@@ -59,6 +61,9 @@ func main() {
 	} else {
 		mux.HandleFunc("/api/v1/auth/", serviceUnavailable)
 		mux.HandleFunc("/api/v1/users/", serviceUnavailable)
+		mux.HandleFunc("/api/v1/topics", serviceUnavailable)
+		mux.HandleFunc("/api/v1/problems", serviceUnavailable)
+		mux.HandleFunc("/api/v1/problems/", serviceUnavailable)
 	}
 
 	server := &http.Server{
