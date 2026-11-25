@@ -21,9 +21,10 @@ export default function HomePage() {
           <p className="intro">
             Practice interview-style SQL against realistic relational datasets. Start with a sample query or choose a topic and solve a challenge.
           </p>
-            <a className="primary-link" href="#practice">
-            Try a sample query <span aria-hidden="true">↘</span>
-          </a>
+          <div className="hero-actions">
+            <a className="primary-link" href="#practice">Try a sample query <span aria-hidden="true">↘</span></a>
+            <a className="secondary-link" href="/practice">Practice by topic <span aria-hidden="true">↗</span></a>
+          </div>
           <p className="privacy-note"><span aria-hidden="true">✳</span> Browser-first practice. Your work stays yours.</p>
         </div>
         <div className="hero-art" aria-label="Preview of the Querio SQL workspace">
@@ -54,11 +55,6 @@ export default function HomePage() {
           <p>Explore the browser based SQLite workspace, then choose a topic when you are ready for a challenge.</p>
         </div>
         <SqlPlayground activeQuestion={null} />
-      </section>
-
-      <section className="home-practice-cta" aria-labelledby="practice-topics-title">
-        <div><p className="eyebrow">Ready for a challenge?</p><h2 id="practice-topics-title">Practice SQL, topic by topic.</h2><p>Choose from 156 interview style prompts and check your answer as you go.</p></div>
-        <a className="primary-link" href="/practice">Practice by topic <span aria-hidden="true">↗</span></a>
       </section>
 
       <section className="dataset-strip" id="dataset" aria-label="Practice dataset overview">
