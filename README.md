@@ -26,17 +26,22 @@ npm install
 npm run dev
 ```
 
-In another terminal:
+In another terminal, start MySQL and set the backend environment. Use a dedicated app database account and keep its actual credentials in your ignored local `.env` or shell environment; never commit them.
 
 ```powershell
 cd backend
+$env:MYSQL_DSN = "querio_app:your-local-password@tcp(127.0.0.1:3306)/querio?charset=utf8mb4"
+$env:API_ALLOWED_ORIGIN = "http://localhost:3000"
+$env:SESSION_COOKIE_SECURE = "false"
 go run ./cmd/api
 ```
 
-The frontend is available at `http://localhost:3000`. The API health endpoint is `http://localhost:8080/healthz`. Set the `API_ADDR` environment variable before starting the API to customize its listening address; `backend/.env.example` documents the default.
+On startup the API applies embedded MySQL migrations. The frontend is available at `http://localhost:3000`. API liveness and database readiness are available at `http://localhost:8080/healthz` and `http://localhost:8080/readyz`. Set `API_ADDR` to customize the listen address. `backend/.env.example` documents the supported configuration; it is a template and is not loaded automatically.
+
+The initial account API provides `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, and `GET /api/v1/users/me`. Sessions use HttpOnly cookies and Argon2id password hashes. The API stores account/session data only; local practice progress is not uploaded.
 
 Starting the frontend in development or building it prepares the versioned dataset, question bank, source license, and manifest under `frontend/public/datasets/`, and the pinned sql.js WebAssembly engine and license under `frontend/public/wasm/`. These public assets are generated from the canonical dataset files and installed package.
 
 ## Current state
 
-The apps are scaffolds for local development. The database browser, question catalogue, browser SQL execution, authentication, and persistence are planned follow-up tasks. See [docs/project-plan.md](docs/project-plan.md) for the delivery plan.
+The browser practice flow, topic question browser, local progress dashboard, and Go account/session API are available for local development. Admin content tools and opt-in cloud progress sync remain follow-up work. See [docs/project-plan.md](docs/project-plan.md) for the delivery plan.
