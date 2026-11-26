@@ -890,6 +890,21 @@ footer { font-size: 14px; }
 .ide-workspace .sample-table-name { margin-left: 4px; color: var(--olive); font-weight: 650; }
 .ide-workspace .sample-table-wrap { min-height: 0; max-height: none; flex: 1 1 auto; overflow: auto; }
 
+/* Nested table disclosure: animate the schema open/closed without shifting other workspace panels. */
+.table-select { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+.table-chevron { display: inline-block; margin-left: auto; color: var(--muted); font-size: 19px; line-height: 1; transform: rotate(0deg); transition: transform 200ms cubic-bezier(.2, .75, .25, 1), color 160ms ease; }
+.table-chevron.is-expanded { color: var(--olive); transform: rotate(90deg); }
+.table-disclosure { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 240ms cubic-bezier(.2, .75, .25, 1), opacity 180ms ease; }
+.table-disclosure.is-open { grid-template-rows: 1fr; opacity: 1; }
+.table-disclosure-inner { min-height: 0; overflow: hidden; }
+.table-nested-schema { transform: translateY(-4px); transition: transform 220ms ease; }
+.table-disclosure.is-open .table-nested-schema { transform: translateY(0); }
+.ide-workspace .table-disclosure .table-nested-schema { margin-top: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .table-select, .table-chevron, .table-disclosure, .table-nested-schema { transition-duration: 0.01ms; }
+}
+
 @media (max-width: 900px) and (min-width: 681px) {
   .ide-workspace .ide-question-panel,
   .ide-workspace .ide-database-panel { min-height: 0; }

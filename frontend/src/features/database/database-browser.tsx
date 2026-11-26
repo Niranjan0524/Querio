@@ -43,9 +43,14 @@ export const DatabaseBrowser = memo(function DatabaseBrowser({
               <h4 id={`group-${group.id}`}>{group.name}</h4>
               <div className="table-group-buttons">
                 {group.tables.map((tableName) => <div className="table-entry" key={tableName}>
+                  {(() => {
+                    const isExpanded = selectedTable === tableName;
+                    const disclosureId = `table-columns-${tableName.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+                    return <>
                   <button
                     aria-pressed={selectedTable === tableName}
                     aria-expanded={selectedTable === tableName}
+                    aria-controls={disclosureId}
                     className="table-select"
                     onClick={() => onSelectTable(tableName)}
                     type="button"
@@ -53,8 +58,11 @@ export const DatabaseBrowser = memo(function DatabaseBrowser({
                     <span className="table-icon" aria-hidden="true">▤</span>
                     <span>{tableName}</span>
                     {selectedTable === tableName && preview && <span className="table-entry-count">{preview.schemaColumns.length}</span>}
+                    <span className={`table-chevron${isExpanded ? " is-expanded" : ""}`} aria-hidden="true">›</span>
                   </button>
-                  {selectedTable === tableName && (loading ? <p className="table-message table-nested-message">Loading columns…</p> : error ? <p className="table-message table-error table-nested-message">{error}</p> : preview ? (
+                  <div id={disclosureId} className={`table-disclosure${isExpanded ? " is-open" : ""}`} aria-hidden={!isExpanded}>
+                    <div className="table-disclosure-inner">
+                    {isExpanded && (loading ? <p className="table-message table-nested-message">Loading columns…</p> : error ? <p className="table-message table-error table-nested-message">{error}</p> : preview ? (
                     <div className="schema-list table-nested-schema" aria-label={`${selectedTable} columns`}>
                       {preview.schemaColumns.map((column) => (
                         <div className="schema-column" key={column.name}>
@@ -68,6 +76,10 @@ export const DatabaseBrowser = memo(function DatabaseBrowser({
                       ))}
                     </div>
                   ) : null)}
+                    </div>
+                  </div>
+                    </>;
+                  })()}
                 </div>)}
               </div>
             </section>

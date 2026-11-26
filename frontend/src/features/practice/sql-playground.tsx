@@ -307,6 +307,14 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   }, [activeQuestion, engineState, query, running]);
 
   const selectTable = useCallback((tableName: string) => {
+    if (selectedTableRef.current === tableName) {
+      selectedTableRef.current = null;
+      setSelectedTable(null);
+      setTablePreview(null);
+      setPreviewLoading(false);
+      setPreviewError(null);
+      return;
+    }
     selectedTableRef.current = tableName;
     setSelectedTable(tableName);
     setTablePreview(null);
