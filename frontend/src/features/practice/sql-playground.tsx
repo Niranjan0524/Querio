@@ -442,6 +442,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
                     <thead><tr>{expectedOutput.result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead>
                     <tbody>{expectedOutput.result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody>
                   </table>
+                  {expectedOutput.result.rows.length === 0 && <p className="expected-output-message">This reference answer is an empty result set for the current dataset.</p>}
                   {expectedOutput.result.truncated && <p className="result-limit">Expected output is capped at 200 rows.</p>}
                 </div>
               )

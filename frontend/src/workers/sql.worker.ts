@@ -84,6 +84,57 @@ function quoteIdentifier(identifier: string) {
   return `"${identifier.replace(/"/g, '""')}"`;
 }
 
+function parseSqlDate(value: unknown): Date | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const datePart = value.length === 10 ? `${value}T00:00:00Z` : value.replace(" ", "T") + (/[zZ]|[+-]\d\d:\d\d$/.test(value) ? "" : "Z");
+  const parsed = new Date(datePart);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function registerDateCompatibility(database: initSqlJs.Database) {
+  database.create_function("YEAR", (value: unknown) => parseSqlDate(value)?.getUTCFullYear() ?? null);
+  database.create_function("MONTH", (value: unknown) => {
+    const date = parseSqlDate(value);
+    return date ? date.getUTCMonth() + 1 : null;
+  });
+  database.create_function("QUARTER", (value: unknown) => {
+    const date = parseSqlDate(value);
+    return date ? Math.floor(date.getUTCMonth() / 3) + 1 : null;
+  });
+  database.create_function("DATEDIFF", (left: unknown, right: unknown) => {
+    const leftDate = parseSqlDate(left);
+    const rightDate = parseSqlDate(right);
+    return leftDate && rightDate ? Math.floor((leftDate.getTime() - rightDate.getTime()) / 86_400_000) : null;
+  });
+  database.create_function("DAYNAME", (value: unknown) => {
+    const date = parseSqlDate(value);
+    return date ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][date.getUTCDay()] : null;
+  });
+  database.create_function("DATE_FORMAT", (value: unknown, format: unknown) => {
+    const date = parseSqlDate(value);
+    if (!date || typeof format !== "string") return null;
+    const replacements: Record<string, string> = {
+      "%Y": String(date.getUTCFullYear()), "%y": String(date.getUTCFullYear()).slice(-2),
+      "%m": String(date.getUTCMonth() + 1).padStart(2, "0"), "%c": String(date.getUTCMonth() + 1),
+      "%d": String(date.getUTCDate()).padStart(2, "0"), "%e": String(date.getUTCDate()),
+      "%H": String(date.getUTCHours()).padStart(2, "0"), "%i": String(date.getUTCMinutes()).padStart(2, "0"),
+      "%s": String(date.getUTCSeconds()).padStart(2, "0"),
+      "%b": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][date.getUTCMonth()],
+      "%M": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][date.getUTCMonth()],
+    };
+    return format.replace(/%[YymcdeHisbM]/g, (token) => replacements[token] ?? token);
+  });
+}
+
+function translateDateIntervals(sql: string) {
+  // The imported questions use simple DATE_ADD/SUB(date, INTERVAL n unit) forms.
+  // SQLite's DATE modifier provides the equivalent behavior for these date-only columns.
+  return sql.replace(/DATE_(ADD|SUB)\(([^,]+),\s*INTERVAL\s+(\d+)\s+(DAY|MONTH|YEAR)\s*\)/gi, (_match, operation: string, date: string, count: string, unit: string) => {
+    const sign = operation.toLowerCase() === "add" ? "+" : "-";
+    return `DATE(${date.trim()}, '${sign}${count} ${unit.toLowerCase()}s')`;
+  });
+}
+
 function inspectTable(request: InspectTableRequest) {
   let database: initSqlJs.Database | null = null;
   try {
@@ -145,7 +196,8 @@ function runSql(sql: string): QueryResultData {
     }
 
     database = new sqlModule.Database(baselineBytes);
-    const statements = database.iterateStatements(sql);
+    registerDateCompatibility(database);
+    const statements = database.iterateStatements(translateDateIntervals(sql));
     const first = statements.next();
     if (first.done) throw new Error("Enter one SQL statement to run.");
     statement = first.value;
