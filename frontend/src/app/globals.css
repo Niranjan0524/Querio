@@ -638,6 +638,66 @@ footer { font-size: 13px; }
 .ide-workspace .database-browser-heading h3 { font-size: 18px; }
 .ide-workspace .database-browser-heading .eyebrow { font-size: 11px; }
 .ide-workspace .database-count { font-size: 12px; }
+
+/* Geist typography scale: stronger hierarchy with readable labels throughout. */
+body { font-family: var(--font-geist-sans), "Geist", "Inter", "Segoe UI", sans-serif; font-size: 16px; }
+h1 { font-size: clamp(42px, 5vw, 64px); font-weight: 700; letter-spacing: -2.6px; line-height: 1.08; }
+h2 { font-weight: 650; letter-spacing: -1.1px; line-height: 1.2; }
+.brand { font-size: 27px; font-weight: 750; letter-spacing: -1.1px; }
+.brand-mark { width: 38px; height: 38px; font-size: 23px; }
+.nav-note, .ide-back-link { font-size: 17px; font-weight: 500; }
+.account-link, .account-greeting, .account-status { font-size: 14px; }
+.eyebrow { margin-bottom: 18px; font-family: var(--font-geist-sans), "Geist", sans-serif; font-size: 14px; font-weight: 650; letter-spacing: 1.2px; }
+.intro, .practice-heading > p, .dataset-description, .auth-description { font-size: 20px; line-height: 1.5; }
+.practice-heading > p { max-width: 520px; }
+.practice-topic-pills { gap: 10px; padding: 10px 0 26px; }
+.practice-topic-pill { min-height: 43px; gap: 10px; padding: 0 16px; font-size: 16px; font-weight: 550; }
+.practice-topic-pill span { min-width: 24px; height: 24px; font-size: 13px; }
+.practice-list-search input, .topic-question-search input, .catalogue-search input { font-size: 18px; }
+.practice-list-select, .topic-question-select { font-size: 14px; }
+.practice-list-select select, .topic-question-select select { font-size: 16px; }
+.practice-list-heading h2, .topic-question-list-heading h2 { font-size: 20px; font-weight: 650; }
+.practice-list-heading span, .topic-question-list-heading span { font-size: 14px; }
+.practice-list-row { min-height: 60px; }
+.practice-list-title, .topic-question-title { gap: 13px; font-size: 20px; font-weight: 650; }
+.practice-list-tag, .topic-question-tag { font-size: 14px; font-weight: 450; }
+.practice-list-index, .topic-question-index { font-size: 14px; }
+.difficulty-badge { min-width: 72px; padding: 6px 10px; font-size: 14px; font-weight: 550; }
+.topic-button-name { font-size: 17px; font-weight: 600; }
+.topic-button-count { font-size: 14px; }
+.topic-button-number { font-size: 14px; }
+.result-table { font-family: var(--font-geist-sans), "Geist", "Inter", sans-serif; font-size: 15px; line-height: 1.5; }
+.result-table th, .result-table td { padding: 12px 14px; }
+.result-table th { font-size: 14px; font-weight: 650; }
+.schema-column-name, .table-select { font-family: var(--font-geist-sans), "Geist", "Inter", sans-serif; font-size: 14px; }
+.schema-column-type, .schema-column-flags span, .table-overline, .table-group h4, .column-count { font-size: 13px; }
+.sample-heading, .sample-heading span + span, .database-count { font-size: 14px; }
+.detail-label, .question-detail-topline, .question-detail-footer, .question-list-heading span + span, .topic-filter span { font-size: 13px; }
+.question-list-copy strong { font-size: 18px; font-weight: 650; }
+.question-list-copy small, .question-topic-pill, .hint-content, .hint-toggle { font-size: 14px; }
+.question-prompt p, .ide-question-prompt { font-size: 18px; line-height: 1.5; }
+.ide-side-note p { font-size: 16px; line-height: 1.5; }
+.ide-local-note, .ide-database-toggle small, .ide-database-toggle > span:last-child, .ide-progress-label { font-size: 13px; }
+.ide-session-heading h1 { font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -1px; }
+.expected-output-heading h2 { font-size: 18px; font-weight: 650; }
+.expected-output-heading > span, .expected-output-table th, .expected-output-message { font-size: 13px; }
+.result-heading { font-size: 16px; }
+.result-meta, .answer-check-badge { font-size: 13px; }
+.engine-indicator, .sql-label, .playground-controls p, .retry-button, .check-button, .run-button, .answer-feedback, .empty-result, .query-error, .result-limit { font-size: 14px; }
+.table-inspector-heading h4 { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 17px; }
+.footer-brand { font-size: 20px; }
+footer { font-size: 14px; }
+
+@media (max-width: 700px) {
+  h1 { font-size: clamp(38px, 9vw, 52px); letter-spacing: -1.8px; }
+  .brand { font-size: 24px; }
+  .nav-note, .ide-back-link { font-size: 14px; }
+  .intro, .practice-heading > p, .dataset-description, .auth-description { font-size: 18px; }
+  .practice-topic-pill { font-size: 15px; }
+  .practice-list-title, .topic-question-title { font-size: 17px; }
+  .practice-list-tag, .topic-question-tag { font-size: 13px; }
+  .difficulty-badge { min-width: 60px; font-size: 13px; }
+}
 .ide-workspace .table-group h4 { font-size: 11px; }
 .ide-workspace .table-select { font-size: 13px; }
 .ide-workspace .table-inspector-heading h4 { font-size: 16px; }
@@ -715,4 +775,36 @@ footer { font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
+
+/* Keep supporting labels readable on the editor and progress pages too. */
+.theme-option, .privacy-note, .dataset-stats span, .domain-tags span, .floating-note,
+.editor-topline, .editor-bottomline, .playground-file, .engine-indicator, .sql-label,
+.active-problem-banner strong, .active-problem-label, .active-problem-topic,
+.retry-button, .check-button, .run-button, .result-heading, .answer-check-badge,
+.answer-feedback, .empty-result, .query-error, .result-limit, .database-count,
+.table-group h4, .table-select, .table-overline, .column-count, .schema-column-type,
+.schema-column-flags span, .sample-heading span + span, .question-detail-footer,
+.progress-stat-card > span, .progress-panel-heading > span, .progress-topic-row,
+.progress-topic-row small, .progress-difficulty-row small, .progress-note,
+.progress-status, .progress-recent-title small, .progress-attempt-count,
+.progress-recent-row time, .ide-workspace .table-group h4, .ide-workspace .schema-column-name,
+.ide-workspace .schema-column-type, .ide-workspace .schema-column-flags span,
+.ide-workspace .playground-controls p, .ide-workspace .expected-output-table th,
+.ide-workspace .expected-output-table td { font-size: 13px; }
+.account-link { font-size: 16px; }
+.schema-column-name, .table-select { font-size: 14px; }
+.result-table th, .result-table td { font-family: var(--font-geist-sans), "Geist", "Inter", sans-serif; }
+.sql-editor, .playground-file, .editor-body, .inline-sql { font-family: var(--font-geist-mono), ui-monospace, monospace; }
+.progress-recent-title { font-size: 19px; font-weight: 600; }
+.progress-heading p, .progress-empty p { font-size: 15px; line-height: 1.5; }
+.progress-heading h1 { font-size: clamp(42px, 5vw, 64px); font-weight: 700; letter-spacing: -2.6px; }
+.progress-stat-card strong { font-size: 32px; }
+.progress-panel-heading h2 { font-size: 20px; }
+.progress-topic-row { line-height: 1.5; }
+.progress-empty a { font-size: 14px; }
+
+@media (max-width: 700px) {
+  .progress-heading h1 { font-size: clamp(38px, 9vw, 52px); letter-spacing: -1.8px; }
+  .progress-topic-row { grid-template-columns: minmax(95px, 1fr) minmax(55px, 0.8fr) auto; gap: 8px; }
 }
