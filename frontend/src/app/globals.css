@@ -840,3 +840,19 @@ footer { font-size: 14px; }
   .ide-workspace .playground-card { order: 2; }
   .ide-workspace .ide-database-panel { order: 3; }
 }
+
+/* Bound the output area so large result sets scroll without stretching the workspace. */
+.ide-workspace .result-panel {
+  height: clamp(240px, 32vh, 360px);
+  min-height: 240px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+.ide-workspace .result-table-wrap {
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 0;
+  overflow: auto;
+}
+.ide-workspace { margin-top: 18px; }
+.topic-question-list { margin-top: 30px; }
