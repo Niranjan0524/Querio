@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { DatasetTableGroup } from "@/lib/content";
 import type { TablePreviewMessage } from "@/features/practice/sql-worker-protocol";
 
@@ -14,7 +15,7 @@ function displayValue(value: string | number | null) {
   return value === null ? "NULL" : String(value);
 }
 
-export function DatabaseBrowser({
+export const DatabaseBrowser = memo(function DatabaseBrowser({
   groups,
   selectedTable,
   preview,
@@ -113,4 +114,4 @@ export function DatabaseBrowser({
       </div>
     </section>
   );
-}
+});

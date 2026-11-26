@@ -1,0 +1,114 @@
+"use client";
+
+import { memo, useState } from "react";
+import { DatabaseBrowser } from "@/features/database/database-browser";
+import type { DatasetManifest, ReferenceQuestion, DatasetTableGroup } from "@/lib/content";
+import type { TablePreviewMessage, QueryResultData, QueryResultMessage, AnswerCheckErrorMessage, AnswerCheckResultMessage } from "./sql-worker-protocol";
+
+export type PracticeEngineState = "loading" | "ready" | "error" | "restarting";
+export type PracticeQueryOutput = QueryResultMessage
+  | { type: "query_error"; requestId: number; message: string; elapsedMs: number }
+  | AnswerCheckResultMessage
+  | AnswerCheckErrorMessage;
+export interface ExpectedOutputState { status: "idle" | "loading" | "ready" | "error"; result?: QueryResultData; message?: string }
+
+function displayCell(value: string | number | null) {
+  return value === null ? "NULL" : String(value);
+}
+
+interface DatabasePanelProps {
+  activeQuestion: ReferenceQuestion | null;
+  manifest: DatasetManifest | null;
+  groups: DatasetTableGroup[];
+  databaseOpen: boolean;
+  selectedTable: string | null;
+  preview: TablePreviewMessage | null;
+  loading: boolean;
+  error: string | null;
+  onToggle: () => void;
+  onSelectTable: (tableName: string) => void;
+}
+
+export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manifest, groups, databaseOpen, selectedTable, preview, loading, error, onToggle, onSelectTable }: DatabasePanelProps) {
+  const relatedTableCount = groups.reduce((sum, group) => sum + group.tables.length, 0);
+  return <>
+    {activeQuestion && <button className="ide-database-toggle" aria-expanded={databaseOpen} onClick={onToggle} type="button">
+      <span><strong>Practice database</strong><small>{manifest ? `${relatedTableCount} related ${relatedTableCount === 1 ? "table" : "tables"} · ${manifest.database.row_count.toLocaleString()} dataset rows` : "Loading schema…"}</small></span>
+      <span>{databaseOpen ? "Hide tables ↑" : "Show tables ↓"}</span>
+    </button>}
+    {manifest && (!activeQuestion || databaseOpen) && <div className={activeQuestion ? "ide-database-panel" : ""}>
+      <DatabaseBrowser groups={groups} selectedTable={selectedTable} preview={preview} loading={loading} error={error} onSelectTable={onSelectTable} />
+    </div>}
+    {!manifest && activeQuestion && <div className="ide-database-panel" aria-live="polite">Loading practice database…</div>}
+  </>;
+});
+
+interface PlaygroundCardProps {
+  activeQuestion: ReferenceQuestion | null;
+  engineState: PracticeEngineState;
+  tableCount: number | null;
+  query: string;
+  output: PracticeQueryOutput | null;
+  running: boolean;
+  checking: boolean;
+  ready: boolean;
+  onQueryChange: (value: string) => void;
+  onRun: () => void;
+  onCheck: () => void;
+  onRetry: () => void;
+}
+
+export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, engineState, tableCount, query, output, running, checking, ready, onQueryChange, onRun, onCheck, onRetry }: PlaygroundCardProps) {
+  const answerCheck = output?.type === "answer_check_result" ? output : null;
+  const answerCheckError = output?.type === "answer_check_error" ? output : null;
+  const result = output?.type === "query_result" ? output : answerCheck?.candidate ?? answerCheckError?.candidate ?? null;
+  const queryError = output?.type === "query_error" ? output : null;
+
+  return <div className="playground-card">
+    <div className="playground-toolbar">
+      <div className="playground-file"><span className="file-dot" aria-hidden="true" /> scratch.sql</div>
+      <div className={`engine-indicator ${engineState}`} role="status" aria-live="polite"><span className="status-dot" aria-hidden="true" />
+        {engineState === "ready" && tableCount !== null ? `SQLite ready · ${tableCount} tables` : engineState === "restarting" ? "Restarting worker…" : engineState === "error" ? "Engine unavailable" : "Loading browser database…"}
+      </div>
+    </div>
+    <label className="sql-label" htmlFor="sql-query">Your SQL query</label>
+    <textarea id="sql-query" className="sql-editor" aria-describedby="sql-helper" autoCapitalize="off" autoComplete="off" autoCorrect="off" spellCheck={false} value={query} onChange={(event) => onQueryChange(event.target.value)} />
+    <div className="playground-controls">
+      <p id="sql-helper">Runs locally in your browser · One statement · Up to 200 rows</p>
+      <div className="playground-actions">
+        {engineState === "error" && <button className="retry-button" onClick={onRetry} type="button">Retry loading</button>}
+        {activeQuestion && <button className="check-button" disabled={!ready || running || !query.trim()} onClick={onCheck} type="button">{running && checking ? <><span className="spinner" aria-hidden="true" /> Checking</> : "Check answer"}</button>}
+        <button className="run-button" disabled={!ready || running || !query.trim()} onClick={onRun} type="button">{running && !checking ? <><span className="spinner" aria-hidden="true" /> Running</> : <><span aria-hidden="true">▶</span> Run query</>}</button>
+      </div>
+    </div>
+    <div className="result-panel" aria-live="polite">
+      <div className="result-heading"><span>Results</span>{result && <span className="result-meta">{result.rows.length} rows · {result.elapsedMs} ms</span>}{queryError && queryError.elapsedMs > 0 && <span className="result-meta">{queryError.elapsedMs} ms</span>}{answerCheck && <span className={`answer-check-badge ${answerCheck.correct ? "correct" : "incorrect"}`}>{answerCheck.correct ? "Correct" : "Not quite"}</span>}</div>
+      {queryError && <p className="query-error">{queryError.message}</p>}
+      {answerCheckError && <p className="query-error">{answerCheckError.message}</p>}
+      {answerCheck && <p className={`answer-feedback ${answerCheck.correct ? "correct" : "incorrect"}`}>{answerCheck.feedback}</p>}
+      {result ? result.columns.length === 0 ? <p className="empty-result">Statement executed successfully. This query did not return rows.</p> : <div className="result-table-wrap"><table className="result-table"><thead><tr>{result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody></table>{result.truncated && <p className="result-limit">Output capped to keep the practice page responsive.</p>}</div> : !queryError && !answerCheckError ? <p className="empty-result">Run a query to see your results here.</p> : null}
+    </div>
+  </div>;
+});
+
+interface QuestionPanelProps { question: ReferenceQuestion; expected: ExpectedOutputState }
+
+export const QuestionPanel = memo(function QuestionPanel({ question, expected }: QuestionPanelProps) {
+  const [hintOpen, setHintOpen] = useState(false);
+  const questionPrompt = question.prompt_html.replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, " ")
+    .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"')
+    .replace(/&#39;|&#x27;/gi, "'").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
+  return <aside className="ide-question-panel" aria-label="Question details">
+    <div className="ide-question-card"><span className="detail-label">Your challenge</span><p className="ide-question-prompt">{questionPrompt}</p>
+      <button className="hint-toggle ide-hint-toggle" aria-expanded={hintOpen} onClick={() => setHintOpen((open) => !open)} type="button"><span aria-hidden="true">✳</span>{hintOpen ? "Hide hint" : "Get a hint"}<span className="hint-chevron">{hintOpen ? "−" : "+"}</span></button>
+      {hintOpen && <p className="hint-content">{question.hint}</p>}
+    </div>
+    <div className="ide-side-note"><span className="detail-label">How it works</span><p>Write one SQL statement, run it to inspect your output, then check it against the expected result.</p><span className="ide-local-note"><i /> Runs privately in your browser</span></div>
+    <section className="expected-output-card" aria-labelledby="expected-output-title" aria-live="polite">
+      <div className="expected-output-heading"><h2 id="expected-output-title">Expected output</h2>{expected.status === "ready" && expected.result && <span>{expected.result.rows.length}{expected.result.truncated ? "+" : ""} rows</span>}</div>
+      {expected.status === "loading" && <p className="expected-output-message" role="status">Loading expected result…</p>}
+      {expected.status === "error" && <p className="expected-output-message expected-output-error">{expected.message}</p>}
+      {expected.status === "ready" && expected.result && (expected.result.columns.length === 0 ? <p className="expected-output-message">The reference query returned no columns.</p> : <div className="expected-output-table-wrap"><table className="result-table expected-output-table"><thead><tr>{expected.result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{expected.result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody></table>{expected.result.rows.length === 0 && <p className="expected-output-message">This reference answer is an empty result set for the current dataset.</p>}{expected.result.truncated && <p className="result-limit">Expected output is capped at 200 rows.</p>}</div>)}
+    </section>
+  </aside>;
+});
