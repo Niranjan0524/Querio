@@ -843,8 +843,8 @@ footer { font-size: 14px; }
 
 /* Bound the output area so large result sets scroll without stretching the workspace. */
 .ide-workspace .result-panel {
-  height: clamp(240px, 32vh, 360px);
-  min-height: 240px;
+  height: clamp(210px, 25vh, 280px);
+  min-height: 210px;
   flex: 0 0 auto;
   overflow: hidden;
 }
@@ -856,3 +856,50 @@ footer { font-size: 14px; }
 }
 .ide-workspace { margin-top: 18px; }
 .topic-question-list { margin-top: 30px; }
+
+/* Give all three desktop workspace columns one shared bottom edge. */
+.ide-workspace .ide-question-panel,
+.ide-workspace .ide-database-panel {
+  height: 100%;
+  min-height: calc(100vh - 164px);
+}
+.ide-workspace .ide-question-panel {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.ide-workspace .ide-question-card,
+.ide-workspace .ide-side-note {
+  padding: 9px 8px;
+  border: 0;
+  background: transparent;
+}
+.ide-workspace .expected-output-card { display: flex; min-height: 180px; flex: 1 1 auto; flex-direction: column; }
+.ide-workspace .expected-output-table-wrap { min-height: 0; max-height: none; flex: 1 1 0; overflow: auto; }
+.ide-workspace .database-browser { display: flex; min-height: 100%; flex-direction: column; }
+.ide-workspace .database-browser-layout { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; }
+.ide-workspace .table-groups { max-height: 43%; flex: 0 1 43%; overflow: auto; border-bottom: 1px solid var(--line); }
+.ide-workspace .table-entry { min-width: 0; }
+.ide-workspace .table-nested-schema { display: grid; max-height: 180px; grid-template-columns: minmax(0, 1fr); gap: 3px; overflow: auto; margin: 2px 4px 6px 22px; padding: 3px 0 3px 8px; border-left: 1px solid var(--line); }
+.ide-workspace .table-nested-schema .schema-column { min-height: 29px; padding: 4px 6px; }
+.ide-workspace .table-nested-schema .schema-column-name { white-space: normal; overflow-wrap: anywhere; }
+.ide-workspace .table-nested-message { margin: 4px 5px 8px 28px; }
+.ide-workspace .table-inspector { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow: hidden; padding: 9px 12px 12px; }
+.ide-workspace .sample-heading { flex: 0 0 35px; }
+.ide-workspace .sample-table-name { margin-left: 4px; color: var(--olive); font-weight: 650; }
+.ide-workspace .sample-table-wrap { min-height: 0; max-height: none; flex: 1 1 auto; overflow: auto; }
+
+@media (max-width: 900px) and (min-width: 681px) {
+  .ide-workspace .ide-question-panel,
+  .ide-workspace .ide-database-panel { min-height: 0; }
+}
+
+@media (max-width: 680px) {
+  .ide-workspace .ide-question-panel,
+  .ide-workspace .ide-database-panel { height: auto; min-height: 0; }
+  .ide-workspace .database-browser { min-height: 540px; }
+  .ide-workspace .table-groups { max-height: 270px; flex: 0 0 auto; }
+  .ide-workspace .table-inspector { min-height: 260px; flex: 1 0 260px; }
+  .ide-workspace .sample-table-wrap { max-height: 190px; flex: 0 1 auto; }
+}

@@ -41,55 +41,49 @@ export function DatabaseBrowser({
             <section className="table-group" key={group.id} aria-labelledby={`group-${group.id}`}>
               <h4 id={`group-${group.id}`}>{group.name}</h4>
               <div className="table-group-buttons">
-                {group.tables.map((tableName) => (
+                {group.tables.map((tableName) => <div className="table-entry" key={tableName}>
                   <button
                     aria-pressed={selectedTable === tableName}
+                    aria-expanded={selectedTable === tableName}
                     className="table-select"
-                    key={tableName}
                     onClick={() => onSelectTable(tableName)}
                     type="button"
                   >
                     <span className="table-icon" aria-hidden="true">▤</span>
                     <span>{tableName}</span>
+                    {selectedTable === tableName && preview && <span className="table-entry-count">{preview.schemaColumns.length}</span>}
                   </button>
-                ))}
+                  {selectedTable === tableName && (loading ? <p className="table-message table-nested-message">Loading columns…</p> : error ? <p className="table-message table-error table-nested-message">{error}</p> : preview ? (
+                    <div className="schema-list table-nested-schema" aria-label={`${selectedTable} columns`}>
+                      {preview.schemaColumns.map((column) => (
+                        <div className="schema-column" key={column.name}>
+                          <span className="schema-column-name">{column.name}</span>
+                          <span className="schema-column-type">{column.type || "ANY"}</span>
+                          <span className="schema-column-flags">
+                            {column.primaryKey && <span>PK</span>}
+                            {column.notNull && <span>NOT NULL</span>}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null)}
+                </div>)}
               </div>
             </section>
           ))}
         </nav>
 
-        <div className="table-inspector" aria-live="polite">
+        <section className="table-inspector" aria-label={`Sample rows from ${selectedTable ?? "selected table"}`} aria-live="polite">
           {selectedTable ? (
             <>
-              <div className="table-inspector-heading">
-                <div>
-                  <span className="table-overline">Selected table</span>
-                  <h4>{selectedTable}</h4>
-                </div>
-                {preview && <span className="column-count">{preview.schemaColumns.length} columns</span>}
-              </div>
-
               {loading ? (
-                <p className="table-message">Loading table structure and sample rows…</p>
+                <p className="table-message">Loading sample rows…</p>
               ) : error ? (
                 <p className="table-message table-error">{error}</p>
               ) : preview ? (
                 <>
-                  <div className="schema-list" aria-label={`${selectedTable} columns`}>
-                    {preview.schemaColumns.map((column) => (
-                      <div className="schema-column" key={column.name}>
-                        <span className="schema-column-name">{column.name}</span>
-                        <span className="schema-column-type">{column.type || "ANY"}</span>
-                        <span className="schema-column-flags">
-                          {column.primaryKey && <span>PK</span>}
-                          {column.notNull && <span>NOT NULL</span>}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
                   <div className="sample-heading">
-                    <span>Sample rows</span>
+                    <span>Sample rows <strong className="sample-table-name">{selectedTable}</strong></span>
                     <span>{preview.sampleRows.length}{preview.truncated ? "+ shown" : " shown"}</span>
                   </div>
                   {preview.sampleRows.length ? (
@@ -114,7 +108,7 @@ export function DatabaseBrowser({
           ) : (
             <p className="table-message">The dataset table list is loading.</p>
           )}
-        </div>
+        </section>
         </>}
       </div>
     </section>
