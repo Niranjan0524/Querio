@@ -31,10 +31,11 @@ export function DatabaseBrowser({
           <p className="eyebrow">Browse the schema</p>
           <h3 id="database-browser-title">Explore the tables.</h3>
         </div>
-        <span className="database-count">{groups.length} groups <i /> {tableCount} tables</span>
+        <span className="database-count">{tableCount ? `${groups.length} ${groups.length === 1 ? "group" : "groups"} · ${tableCount} ${tableCount === 1 ? "table" : "tables"}` : "No related tables"}</span>
       </div>
 
       <div className="database-browser-layout">
+        {groups.length === 0 ? <p className="table-message">This question uses a self-contained query and does not read from the practice database.</p> : <>
         <nav className="table-groups" aria-label="Practice database tables">
           {groups.map((group) => (
             <section className="table-group" key={group.id} aria-labelledby={`group-${group.id}`}>
@@ -114,6 +115,7 @@ export function DatabaseBrowser({
             <p className="table-message">The dataset table list is loading.</p>
           )}
         </div>
+        </>}
       </div>
     </section>
   );

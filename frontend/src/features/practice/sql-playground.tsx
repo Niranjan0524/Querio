@@ -35,6 +35,18 @@ function displayCell(value: string | number | null) {
   return String(value);
 }
 
+function relatedTableNames(question: ReferenceQuestion | null, groups: DatasetManifest["database"]["table_groups"]) {
+  if (!question) return groups.flatMap((group) => group.tables);
+  const available = new Set(groups.flatMap((group) => group.tables).map((name) => name.toLocaleLowerCase()));
+  const references = question.solution_sql.matchAll(/\b(?:FROM|JOIN)\s+([`"\[]?[A-Za-z_][\w$]*[`"\]]?)/gi);
+  const tables = new Set<string>();
+  for (const match of references) {
+    const name = match[1].replace(/^[`"\[]|[`"\]]$/g, "").toLocaleLowerCase();
+    if (available.has(name)) tables.add(name);
+  }
+  return [...tables];
+}
+
 export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | null>(null);
@@ -60,7 +72,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [query, setQuery] = useState(activeQuestion ? "" : INITIAL_QUERY);
   const [hintOpen, setHintOpen] = useState(false);
-  const [databaseOpen, setDatabaseOpen] = useState(false);
+  const [databaseOpen, setDatabaseOpen] = useState(true);
   const [output, setOutput] = useState<QueryOutput | null>(null);
   const [running, setRunning] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -75,6 +87,17 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
     setHintOpen(false);
     expectedRetryDisabledRef.current = false;
     setExpectedOutput(activeQuestion ? { status: "loading" } : { status: "idle" });
+
+    if (manifest) {
+      const related = relatedTableNames(activeQuestion, manifest.database.table_groups);
+      const firstTable = related[0] ?? null;
+      selectedTableRef.current = firstTable;
+      setSelectedTable(firstTable);
+      setTablePreview(null);
+      setPreviewError(null);
+      setPreviewLoading(firstTable !== null);
+      if (firstTable && engineState === "ready") requestPreviewRef.current(firstTable);
+    }
 
     if (activeQueryIdRef.current !== null) {
       workerRef.current?.terminate();
@@ -222,7 +245,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       .then((manifest) => {
         if (disposed) return;
         setManifest(manifest);
-        const firstTable = manifest.database.table_groups[0]?.tables[0] ?? null;
+        const firstTable = relatedTableNames(activeQuestionRef.current, manifest.database.table_groups)[0] ?? null;
         selectedTableRef.current = firstTable;
         setSelectedTable(firstTable);
         setPreviewLoading(firstTable !== null);
@@ -321,19 +344,24 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
     .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"')
     .replace(/&#39;|&#x27;/gi, "'").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
     .replace(/\s+/g, " ").trim();
+  const visibleTableNames = manifest ? relatedTableNames(activeQuestion, manifest.database.table_groups) : [];
+  const visibleTables = new Set(visibleTableNames);
+  const visibleTableGroups = manifest
+    ? manifest.database.table_groups.filter((group) => group.tables.some((table) => visibleTables.has(table.toLocaleLowerCase())))
+    : [];
 
   return (
     <div className={`practice-workspace ${activeQuestion ? `ide-workspace ${databaseOpen ? "database-expanded" : "database-collapsed"}` : "sample-workspace"}`}>
       {activeQuestion && (
         <button className="ide-database-toggle" aria-expanded={databaseOpen} onClick={() => setDatabaseOpen((open) => !open)} type="button">
-          <span><strong>Practice database</strong><small>{manifest ? `${manifest.database.table_count} tables · ${manifest.database.row_count.toLocaleString()} rows` : "Loading schema…"}</small></span>
+          <span><strong>Practice database</strong><small>{manifest ? activeQuestion ? `${visibleTableNames.length} related ${visibleTableNames.length === 1 ? "table" : "tables"} · ${manifest.database.row_count.toLocaleString()} dataset rows` : `${manifest.database.table_count} tables · ${manifest.database.row_count.toLocaleString()} rows` : "Loading schema…"}</small></span>
           <span>{databaseOpen ? "Hide tables ↑" : "Show tables ↓"}</span>
         </button>
       )}
       {manifest && (!activeQuestion || databaseOpen) && (
         <div className={activeQuestion ? "ide-database-panel" : ""}>
         <DatabaseBrowser
-          groups={manifest.database.table_groups}
+          groups={activeQuestion ? visibleTableGroups : manifest.database.table_groups}
           selectedTable={selectedTable}
           preview={tablePreview}
           loading={previewLoading}
