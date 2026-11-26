@@ -808,3 +808,35 @@ footer { font-size: 14px; }
   .progress-heading h1 { font-size: clamp(38px, 9vw, 52px); letter-spacing: -1.8px; }
   .progress-topic-row { grid-template-columns: minmax(95px, 1fr) minmax(55px, 0.8fr) auto; gap: 8px; }
 }
+
+/* In the question workspace, keep the challenge beside the editor and the DB to its right. */
+.ide-workspace.database-expanded {
+  grid-template-columns: minmax(250px, 0.9fr) minmax(390px, 1.8fr) minmax(200px, 0.73fr);
+  grid-template-areas: "toggle toggle toggle" "question editor database";
+}
+.ide-workspace.database-collapsed {
+  grid-template-columns: minmax(250px, 0.9fr) minmax(390px, 1.8fr);
+  grid-template-areas: "toggle toggle" "question editor";
+}
+.ide-workspace .ide-database-toggle { grid-area: toggle; }
+.ide-workspace .ide-database-panel { grid-area: database; }
+.ide-workspace .playground-card { grid-area: editor; }
+.ide-workspace .ide-question-panel { grid-area: question; }
+
+@media (max-width: 900px) and (min-width: 681px) {
+  .ide-workspace.database-expanded {
+    grid-template-columns: minmax(230px, 0.9fr) minmax(0, 1.5fr);
+    grid-template-areas: "toggle toggle" "question editor" "database database";
+  }
+  .ide-workspace.database-collapsed {
+    grid-template-columns: minmax(230px, 0.9fr) minmax(0, 1.5fr);
+    grid-template-areas: "toggle toggle" "question editor";
+  }
+}
+
+@media (max-width: 680px) {
+  .ide-workspace .ide-database-toggle { order: 0; }
+  .ide-workspace .ide-question-panel { order: 1; }
+  .ide-workspace .playground-card { order: 2; }
+  .ide-workspace .ide-database-panel { order: 3; }
+}

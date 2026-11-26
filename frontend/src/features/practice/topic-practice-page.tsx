@@ -70,6 +70,7 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: To
         <div className="catalogue-message catalogue-error" role="alert">This topic could not be found. <a href="/practice">Browse all topics</a>.</div>
       ) : (
         <>
+          {activeQuestion && <SqlPlayground activeQuestion={activeQuestion} />}
           <section className="topic-question-list" aria-labelledby="topic-questions-title">
             <div className="topic-question-list-heading"><h2 id="topic-questions-title">Questions</h2><span>{filteredQuestions.length} of {questions.length} · Select a question to practice</span></div>
             <div className="topic-question-tools">
@@ -88,7 +89,6 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: To
               )) : <p className="no-questions">No questions match those filters.</p>}
             </div>
           </section>
-          {activeQuestion && <SqlPlayground activeQuestion={activeQuestion} />}
         </>
       )}
     </main>
