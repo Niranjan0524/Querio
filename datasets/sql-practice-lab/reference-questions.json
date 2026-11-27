@@ -11,7 +11,7 @@
       "source_index": 1,
       "topic": "Basics and filtering",
       "title": "Toronto prime customers",
-      "prompt_html": "Return the <code>name</code> and <code>credit_score</code> of customers in Toronto with a credit score above 700, highest score first.",
+      "prompt_html": "Using <code>customers</code>, find customers in Toronto whose credit score is above 700. Return each customer's name and credit score, sorted from highest score to lowest. <strong>Tables:</strong> <code>customers</code>",
       "hint": "WHERE with two conditions joined by AND, then ORDER BY ... DESC.",
       "solution_sql": "SELECT name, credit_score\nFROM customers\nWHERE city = 'Toronto' AND credit_score > 700\nORDER BY credit_score DESC;",
       "evaluation": {
@@ -26,7 +26,7 @@
       "source_index": 2,
       "topic": "Basics and filtering",
       "title": "Distinct cities",
-      "prompt_html": "List each city that appears in the customers table exactly once (no duplicates).",
+      "prompt_html": "Using <code>customers</code>, list every city represented in the table once. Return one row per distinct city. <strong>Tables:</strong> <code>customers</code>",
       "hint": "One keyword does all the work here.",
       "solution_sql": "SELECT DISTINCT city FROM customers;",
       "evaluation": {
@@ -41,7 +41,7 @@
       "source_index": 3,
       "topic": "Basics and filtering",
       "title": "Large spring travel transactions",
-      "prompt_html": "Return all columns of transactions in the <code>travel</code> or <code>entertainment</code> categories with an amount over $200, between 2026-03-01 and 2026-05-31 inclusive.",
+      "prompt_html": "Using <code>transactions</code>, find travel or entertainment transactions over $200 dated from March 1 through May 31, 2026, inclusive. Return all transaction columns. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "IN for the category list, BETWEEN for the dates.",
       "solution_sql": "SELECT *\nFROM transactions\nWHERE merchant_category IN ('travel','entertainment')\n  AND amount > 200\n  AND transaction_date BETWEEN '2026-03-01' AND '2026-05-31';",
       "evaluation": {
@@ -56,7 +56,7 @@
       "source_index": 4,
       "topic": "Aggregates",
       "title": "Portfolio snapshot",
-      "prompt_html": "In one query on the accounts table, return: total number of accounts, number of distinct customers with an account, and the average credit limit of <code>credit_card</code> accounts only (alias it <code>avg_card_limit</code>).",
+      "prompt_html": "Using <code>accounts</code>, return one summary row with the total account count, the number of distinct customers who hold accounts, and the average credit limit for credit-card accounts only (alias it <code>avg_card_limit</code>). <strong>Tables:</strong> <code>accounts</code>",
       "hint": "COUNT(*), COUNT(DISTINCT ...), and AVG over a CASE WHEN (or a conditional trick).",
       "solution_sql": "SELECT COUNT(*) AS total_accounts,\n       COUNT(DISTINCT customer_id) AS customers_with_accounts,\n       AVG(CASE WHEN product_type = 'credit_card' THEN credit_limit END) AS avg_card_limit\nFROM accounts;",
       "evaluation": {
@@ -71,7 +71,7 @@
       "source_index": 5,
       "topic": "Aggregates",
       "title": "NULL-aware counting",
-      "prompt_html": "From customers, return the number of customers with a known credit score (alias <code>scored</code>) and the number missing one (alias <code>unscored</code>).",
+      "prompt_html": "Using <code>customers</code>, return one summary row with the number of customers whose credit score is present (<code>scored</code>) and the number whose score is NULL (<code>unscored</code>). <strong>Tables:</strong> <code>customers</code>",
       "hint": "COUNT(column) skips NULLs. For the missing ones, COUNT(*) minus COUNT(column) or SUM(CASE WHEN ... IS NULL ...).",
       "solution_sql": "SELECT COUNT(credit_score) AS scored,\n       COUNT(*) - COUNT(credit_score) AS unscored\nFROM customers;",
       "evaluation": {
@@ -86,7 +86,7 @@
       "source_index": 6,
       "topic": "GROUP BY and HAVING",
       "title": "Accounts per product",
-      "prompt_html": "Count how many accounts exist for each <code>product_type</code>.",
+      "prompt_html": "Using <code>accounts</code>, count the accounts in each product type. Return one row per <code>product_type</code> with its account count. <strong>Tables:</strong> <code>accounts</code>",
       "hint": "GROUP BY the product type; COUNT(*) per group.",
       "solution_sql": "SELECT product_type, COUNT(*) AS num_accounts\nFROM accounts\nGROUP BY product_type;",
       "evaluation": {
@@ -101,7 +101,7 @@
       "source_index": 7,
       "topic": "GROUP BY and HAVING",
       "title": "High-average categories",
-      "prompt_html": "Return each <code>merchant_category</code> and its average transaction amount, but only categories whose average exceeds $150, sorted from highest to lowest average.",
+      "prompt_html": "Using <code>transactions</code>, calculate the average amount for each merchant category. Keep only categories whose average is greater than $150, and sort by average amount from highest to lowest. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "The filter is on an aggregate, so it cannot go in WHERE.",
       "solution_sql": "SELECT merchant_category, AVG(amount) AS avg_amount\nFROM transactions\nGROUP BY merchant_category\nHAVING AVG(amount) > 150\nORDER BY avg_amount DESC;",
       "evaluation": {
@@ -116,7 +116,7 @@
       "source_index": 8,
       "topic": "GROUP BY and HAVING",
       "title": "Monthly volume in 2026",
-      "prompt_html": "Show each month of 2026 as <code>YYYY-MM</code> with its total transaction amount, in chronological order.",
+      "prompt_html": "Using <code>transactions</code>, calculate the total transaction amount for each month of 2026. Return the month as <code>YYYY-MM</code> and its total, in chronological order. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "DATE_FORMAT(transaction_date, '%Y-%m') makes the bucket; group and order by it.",
       "solution_sql": "SELECT DATE_FORMAT(transaction_date, '%Y-%m') AS txn_month,\n       SUM(amount) AS monthly_volume\nFROM transactions\nWHERE YEAR(transaction_date) = 2026\nGROUP BY txn_month\nORDER BY txn_month;",
       "evaluation": {
@@ -131,7 +131,7 @@
       "source_index": 9,
       "topic": "Joins",
       "title": "Multi-account customers",
-      "prompt_html": "Return the names of customers who hold more than 2 accounts, with their account count.",
+      "prompt_html": "Using <code>customers</code> and <code>accounts</code>, find customers who hold more than two accounts. Return each customer's name and account count. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>",
       "hint": "JOIN customers to accounts, GROUP BY the customer, filter the count in HAVING.",
       "solution_sql": "SELECT c.name, COUNT(a.account_id) AS num_accounts\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(a.account_id) > 2;",
       "evaluation": {
@@ -146,7 +146,7 @@
       "source_index": 10,
       "topic": "Joins",
       "title": "The anti-join: silent accounts",
-      "prompt_html": "Return the <code>account_id</code> of every account that has never had a single transaction.",
+      "prompt_html": "Using <code>accounts</code> and <code>transactions</code>, find accounts that have no matching transactions. Return each qualifying <code>account_id</code> once. <strong>Tables:</strong> <code>accounts</code>, <code>transactions</code>",
       "hint": "LEFT JOIN transactions, then keep the rows where the right side is NULL.",
       "solution_sql": "SELECT a.account_id\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nWHERE t.transaction_id IS NULL;",
       "evaluation": {
@@ -161,7 +161,7 @@
       "source_index": 11,
       "topic": "Joins",
       "title": "Customers with no accounts at all",
-      "prompt_html": "Return the names of customers who do not have any account.",
+      "prompt_html": "Using <code>customers</code> and <code>accounts</code>, find customers who do not hold any account. Return their names. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>",
       "hint": "Same anti-join pattern, one table earlier in the chain.",
       "solution_sql": "SELECT c.name\nFROM customers c\nLEFT JOIN accounts a ON a.customer_id = c.customer_id\nWHERE a.account_id IS NULL;",
       "evaluation": {
@@ -176,7 +176,7 @@
       "source_index": 12,
       "topic": "Joins",
       "title": "Top 5 spenders (3-table chain)",
-      "prompt_html": "Return the top 5 customers by total transaction amount across all their accounts: <code>name</code> and total spend, highest first.",
+      "prompt_html": "Using <code>customers</code>, <code>accounts</code>, and <code>transactions</code>, total transaction amounts across each customer's accounts. Return the five highest-spending customers with their name and total spend, highest first. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>, <code>transactions</code>",
       "hint": "customers -> accounts -> transactions, GROUP BY customer, ORDER BY the sum DESC, LIMIT 5.",
       "solution_sql": "SELECT c.name, SUM(t.amount) AS total_spend\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN transactions t ON t.account_id = a.account_id\nGROUP BY c.customer_id, c.name\nORDER BY total_spend DESC\nLIMIT 5;",
       "evaluation": {
@@ -191,7 +191,7 @@
       "source_index": 13,
       "topic": "CASE WHEN",
       "title": "Credit bands",
-      "prompt_html": "Bucket customers into bands - <code>Prime</code> (750+), <code>Near-prime</code> (650-749), <code>Unscored</code> (NULL score), <code>Subprime</code> (everything else) - and count customers per band.",
+      "prompt_html": "Using <code>customers</code>, assign each customer to a credit-score band: Prime (750 or higher), Near-prime (650–749), Unscored (NULL), or Subprime (all remaining scores). Return the customer count for each band. <strong>Tables:</strong> <code>customers</code>",
       "hint": "CASE WHEN checks run top-down; test IS NULL before the numeric comparisons or put it in its own branch.",
       "solution_sql": "SELECT CASE WHEN credit_score >= 750 THEN 'Prime'\n            WHEN credit_score >= 650 THEN 'Near-prime'\n            WHEN credit_score IS NULL THEN 'Unscored'\n            ELSE 'Subprime' END AS band,\n       COUNT(*) AS num_customers\nFROM customers\nGROUP BY band;",
       "evaluation": {
@@ -206,7 +206,7 @@
       "source_index": 14,
       "topic": "CASE WHEN",
       "title": "Share of active accounts",
-      "prompt_html": "Return one number: the percentage of all accounts with status <code>active</code>, rounded to 1 decimal place, aliased <code>pct_active</code>.",
+      "prompt_html": "Using <code>accounts</code>, calculate what percentage of all accounts have status <code>active</code>. Return one value, rounded to one decimal place and aliased <code>pct_active</code>. <strong>Tables:</strong> <code>accounts</code>",
       "hint": "SUM(CASE WHEN ... THEN 1 ELSE 0 END) over COUNT(*). Multiply by 100.0 to avoid integer division.",
       "solution_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END)\n           / COUNT(*), 1) AS pct_active\nFROM accounts;",
       "evaluation": {
@@ -221,7 +221,7 @@
       "source_index": 15,
       "topic": "CASE WHEN",
       "title": "Pivot: March vs April spend",
-      "prompt_html": "For each <code>merchant_category</code>, return two columns in one row: total spend in March 2026 (<code>mar_spend</code>) and in April 2026 (<code>apr_spend</code>).",
+      "prompt_html": "Using <code>transactions</code>, calculate March 2026 and April 2026 spend for each merchant category. Return one row per category with totals aliased <code>mar_spend</code> and <code>apr_spend</code>. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "Two SUM(CASE WHEN MONTH(...) = x THEN amount ELSE 0 END) columns - a manual pivot.",
       "solution_sql": "SELECT merchant_category,\n       SUM(CASE WHEN MONTH(transaction_date) = 3 THEN amount ELSE 0 END) AS mar_spend,\n       SUM(CASE WHEN MONTH(transaction_date) = 4 THEN amount ELSE 0 END) AS apr_spend\nFROM transactions\nWHERE YEAR(transaction_date) = 2026\nGROUP BY merchant_category;",
       "evaluation": {
@@ -236,7 +236,7 @@
       "source_index": 16,
       "topic": "Dates",
       "title": "Recency per customer",
-      "prompt_html": "For each customer who has transactions, return their <code>customer_id</code> and most recent transaction date (alias <code>last_txn</code>).",
+      "prompt_html": "Using <code>accounts</code> and <code>transactions</code>, find the most recent transaction date for each customer who has at least one transaction. Return <code>customer_id</code> and that date as <code>last_txn</code>. <strong>Tables:</strong> <code>accounts</code>, <code>transactions</code>",
       "hint": "Join accounts to transactions and take MAX of the date per customer.",
       "solution_sql": "SELECT a.customer_id, MAX(t.transaction_date) AS last_txn\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.customer_id;",
       "evaluation": {
@@ -251,7 +251,7 @@
       "source_index": 17,
       "topic": "Dates",
       "title": "Days on book",
-      "prompt_html": "Return each customer's <code>name</code> and the number of days between their signup date and 2026-07-01 (alias <code>days_on_book</code>).",
+      "prompt_html": "Using <code>customers</code>, calculate the number of days from each customer's signup date through July 1, 2026. Return the customer name and the day count as <code>days_on_book</code>. <strong>Tables:</strong> <code>customers</code>",
       "hint": "DATEDIFF('2026-07-01', signup_date).",
       "solution_sql": "SELECT name, DATEDIFF('2026-07-01', signup_date) AS days_on_book\nFROM customers;",
       "evaluation": {
@@ -266,7 +266,7 @@
       "source_index": 18,
       "topic": "Subqueries and CTEs",
       "title": "Above-average transactions",
-      "prompt_html": "Return the <code>transaction_id</code> and <code>amount</code> of every transaction larger than the overall average amount.",
+      "prompt_html": "Using <code>transactions</code>, find transactions whose amount is greater than the average amount across all transactions. Return each matching <code>transaction_id</code> and <code>amount</code>. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "A scalar subquery in the WHERE clause.",
       "solution_sql": "SELECT transaction_id, amount\nFROM transactions\nWHERE amount > (SELECT AVG(amount) FROM transactions);",
       "evaluation": {
@@ -281,7 +281,7 @@
       "source_index": 19,
       "topic": "Subqueries and CTEs",
       "title": "Average customer, not average transaction",
-      "prompt_html": "Return one number, <code>avg_customer_spend</code>: the average of each customer's total spend. (This is different from AVG(amount) - say out loud why.)",
+      "prompt_html": "Using <code>accounts</code> and <code>transactions</code>, first total each customer's transaction spend across all accounts, then calculate the average of those customer totals. Return one value aliased <code>avg_customer_spend</code>; customers with no transactions are excluded. <strong>Tables:</strong> <code>accounts</code>, <code>transactions</code>",
       "hint": "First aggregate to one row per customer (derived table or CTE), then average that column.",
       "solution_sql": "WITH per_cust AS (\n  SELECT a.customer_id, SUM(t.amount) AS total_spend\n  FROM accounts a\n  JOIN transactions t ON t.account_id = a.account_id\n  GROUP BY a.customer_id\n)\nSELECT AVG(total_spend) AS avg_customer_spend\nFROM per_cust;",
       "evaluation": {
@@ -296,7 +296,7 @@
       "source_index": 20,
       "topic": "Subqueries and CTEs",
       "title": "Duplicate transaction detection",
-      "prompt_html": "Find potential duplicates: <code>account_id</code>, <code>transaction_date</code>, <code>amount</code> combinations appearing more than once, with a count.",
+      "prompt_html": "Using <code>transactions</code>, find repeated combinations of <code>account_id</code>, <code>transaction_date</code>, and <code>amount</code>. Return each repeated combination and how many times it occurs. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "GROUP BY all three columns; HAVING COUNT(*) > 1.",
       "solution_sql": "SELECT account_id, transaction_date, amount, COUNT(*) AS occurrences\nFROM transactions\nGROUP BY account_id, transaction_date, amount\nHAVING COUNT(*) > 1;",
       "evaluation": {
@@ -311,7 +311,7 @@
       "source_index": 21,
       "topic": "Window functions",
       "title": "Largest transaction per account",
-      "prompt_html": "Return each account's single largest transaction: <code>account_id</code>, <code>transaction_date</code>, <code>amount</code>. If two tie, either is accepted - use ROW_NUMBER.",
+      "prompt_html": "Using <code>transactions</code>, return one largest transaction per account: its account ID, date, and amount. If multiple transactions tie for the largest amount, any one of them is acceptable. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY amount DESC) in a subquery, then filter rn = 1 outside.",
       "solution_sql": "SELECT account_id, transaction_date, amount\nFROM (\n  SELECT t.*, ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY amount DESC, transaction_id) AS rn\n  FROM transactions t\n) x\nWHERE rn = 1;",
       "evaluation": {
@@ -326,7 +326,7 @@
       "source_index": 22,
       "topic": "Window functions",
       "title": "Running total for account 101",
-      "prompt_html": "For account 101, return each transaction's date, amount, and a running cumulative total (<code>running_total</code>) ordered by date.",
+      "prompt_html": "Using <code>transactions</code>, show every transaction for account 101 with its date, amount, and cumulative amount through that date, aliased <code>running_total</code>. Order the rows by date. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "SUM(amount) OVER (ORDER BY transaction_date) after filtering to the account.",
       "solution_sql": "SELECT transaction_date, amount,\n       SUM(amount) OVER (ORDER BY transaction_date, transaction_id) AS running_total\nFROM transactions\nWHERE account_id = 101\nORDER BY transaction_date;",
       "evaluation": {
@@ -341,7 +341,7 @@
       "source_index": 23,
       "topic": "Window functions",
       "title": "Second-highest credit limit",
-      "prompt_html": "Return the second-highest distinct <code>credit_limit</code> among credit_card accounts. Any of the three classic approaches is fine.",
+      "prompt_html": "Using <code>accounts</code>, find the second-highest distinct credit limit among <code>credit_card</code> accounts. Return the limit as one value aliased <code>second_highest</code>. <strong>Tables:</strong> <code>accounts</code>",
       "hint": "MAX below MAX, or ORDER BY DESC LIMIT 1 OFFSET 1 on distinct values, or DENSE_RANK = 2.",
       "solution_sql": "SELECT MAX(credit_limit) AS second_highest\nFROM accounts\nWHERE product_type = 'credit_card'\n  AND credit_limit < (SELECT MAX(credit_limit) FROM accounts WHERE product_type = 'credit_card');",
       "evaluation": {
@@ -356,7 +356,7 @@
       "source_index": 24,
       "topic": "Reported real-interview questions",
       "title": "T1: Cash received each day",
-      "prompt_html": "Using the <code>payments</code> table: how much do we receive in cash payments (total dollars) each day? Return the date and total, in date order. <em>Reported from a real bank data-analyst interview.</em>",
+      "prompt_html": "Using <code>payments</code>, total cash payment dollars for each payment date. Return the date and daily total, ordered by date. <strong>Tables:</strong> <code>payments</code>",
       "hint": "Filter method = 'cash' in WHERE, group by the date.",
       "solution_sql": "SELECT payment_date, SUM(amount) AS total_cash\nFROM payments\nWHERE method = 'cash'\nGROUP BY payment_date\nORDER BY payment_date;",
       "evaluation": {
@@ -371,7 +371,7 @@
       "source_index": 25,
       "topic": "Reported real-interview questions",
       "title": "T2: More cash than electronic",
-      "prompt_html": "Identify all customers (<code>customer_id</code>) who have more payment dollars in cash than electronically. <em>Reported real question.</em>",
+      "prompt_html": "Using <code>payments</code>, find customers whose total cash payment amount is greater than their total electronic payment amount. Return each qualifying <code>customer_id</code>. <strong>Tables:</strong> <code>payments</code>",
       "hint": "Conditional aggregation: build both totals with SUM(CASE WHEN ...) and compare them in HAVING.",
       "solution_sql": "SELECT customer_id\nFROM payments\nGROUP BY customer_id\nHAVING SUM(CASE WHEN method = 'cash' THEN amount ELSE 0 END)\n     > SUM(CASE WHEN method = 'electronic' THEN amount ELSE 0 END);",
       "evaluation": {
@@ -386,7 +386,7 @@
       "source_index": 26,
       "topic": "Reported real-interview questions",
       "title": "T3: $10,000 cash in any two days",
-      "prompt_html": "Identify all customers who made over $10,000 in cash payments during any two consecutive calendar days. <em>Reported real question - the hardest one. A single day over $10,000 also qualifies.</em>",
+      "prompt_html": "Using <code>payments</code>, find customers whose cash payments total more than $10,000 across either one day or a pair of consecutive calendar days. Include a single day over $10,000; return each qualifying customer once. <strong>Tables:</strong> <code>payments</code>",
       "hint": "Step 1: collapse to daily cash totals per customer (CTE). Step 2: self-join each anchor day to itself and the next day; sum and filter with HAVING > 10000.",
       "solution_sql": "WITH daily AS (\n  SELECT customer_id, payment_date, SUM(amount) AS day_cash\n  FROM payments\n  WHERE method = 'cash'\n  GROUP BY customer_id, payment_date\n)\nSELECT DISTINCT d1.customer_id\nFROM daily d1\nJOIN daily d2\n  ON d2.customer_id = d1.customer_id\n AND d2.payment_date IN (d1.payment_date, DATE_ADD(d1.payment_date, INTERVAL 1 DAY))\nGROUP BY d1.customer_id, d1.payment_date\nHAVING SUM(d2.day_cash) > 10000;",
       "evaluation": {
@@ -401,7 +401,7 @@
       "source_index": 27,
       "topic": "Core interview patterns",
       "title": "R1: Top 3 categories per customer",
-      "prompt_html": "For each customer with transactions, return their top 3 merchant categories by total spend: <code>customer_id</code>, <code>merchant_category</code>, total spend. Break spend ties alphabetically by category. <em>\"Top 3 merchants by spend for each customer\" is a documented real-interview question.</em>",
+      "prompt_html": "Using <code>accounts</code> and <code>transactions</code>, calculate spend by customer and merchant category. For each customer with transactions through their accounts, return their three highest-spend categories with the customer ID, category, and spend; break ties alphabetically by category. <strong>Tables:</strong> <code>accounts</code>, <code>transactions</code>",
       "hint": "Aggregate per customer per category first (CTE), then ROW_NUMBER() OVER (PARTITION BY customer ORDER BY spend DESC, category), filter rn <= 3 outside.",
       "solution_sql": "WITH cat AS (\n  SELECT a.customer_id, t.merchant_category, SUM(t.amount) AS spend\n  FROM accounts a\n  JOIN transactions t ON t.account_id = a.account_id\n  GROUP BY a.customer_id, t.merchant_category\n)\nSELECT customer_id, merchant_category, spend\nFROM (\n  SELECT cat.*, ROW_NUMBER() OVER (PARTITION BY customer_id\n                                   ORDER BY spend DESC, merchant_category) AS rn\n  FROM cat\n) x\nWHERE rn <= 3;",
       "evaluation": {
@@ -416,7 +416,7 @@
       "source_index": 28,
       "topic": "Core interview patterns",
       "title": "R2: Inactive in the last 30 days",
-      "prompt_html": "Using 2026-06-30 as \"today\": return the <code>customer_id</code> and <code>name</code> of customers who have at least one account but made no transactions in the last 30 days (i.e. after 2026-05-31). <em>\"Users with no transactions in the last 30 days\" is a documented real-interview question.</em>",
+      "prompt_html": "Using <code>customers</code>, <code>accounts</code>, and <code>transactions</code>, find customers who have at least one account but no transactions after May 31, 2026 (the 30-day lookback ending June 30, 2026). Return their customer ID and name. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>, <code>transactions</code>",
       "hint": "LEFT JOIN transactions with the date condition inside the ON clause (not WHERE), then HAVING COUNT of transactions = 0. Or NOT EXISTS.",
       "solution_sql": "SELECT c.customer_id, c.name\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nLEFT JOIN transactions t ON t.account_id = a.account_id\n                        AND t.transaction_date > '2026-05-31'\nGROUP BY c.customer_id, c.name\nHAVING COUNT(t.transaction_id) = 0;",
       "evaluation": {
@@ -431,7 +431,7 @@
       "source_index": 29,
       "topic": "Core interview patterns",
       "title": "R3: Funnel - click-through rate per product",
-      "prompt_html": "Using <code>clicks</code> and <code>applications</code>: for each product, compute CTR = unique users who applied after clicking / unique users who clicked. Return <code>product_name</code> and <code>ctr</code> rounded to 2 decimals. Note: one user applied without clicking - they must not count. <em>This CTR question is a documented real-interview SQL question.</em>",
+      "prompt_html": "Using <code>clicks</code> and <code>applications</code>, calculate a click-through rate for each product: distinct users who applied after clicking that product divided by distinct users who clicked it. Return the product name and rate rounded to two decimals. Users who applied without a matching click do not count. <strong>Tables:</strong> <code>clicks</code>, <code>applications</code>",
       "hint": "Start FROM clicks, LEFT JOIN applications on user AND product. COUNT(DISTINCT) both sides. The join direction handles the no-click applicant automatically.",
       "solution_sql": "SELECT c.product_name,\n       ROUND(1.0 * COUNT(DISTINCT ap.user_id) / COUNT(DISTINCT c.user_id), 2) AS ctr\nFROM clicks c\nLEFT JOIN applications ap ON ap.user_id = c.user_id\n                         AND ap.product_id = c.product_id\nGROUP BY c.product_id, c.product_name;",
       "evaluation": {
@@ -446,7 +446,7 @@
       "source_index": 30,
       "topic": "Core interview patterns",
       "title": "R4: Month-over-month growth",
-      "prompt_html": "Return each 2026 month (<code>YYYY-MM</code>), its total transaction amount rounded to 2 decimals, and the percent change versus the prior month rounded to 1 decimal (NULL for the first month), in chronological order. <em>LAG-based trend analysis is a staple of this round.</em>",
+      "prompt_html": "Using <code>transactions</code>, calculate each month's total transaction amount for 2026 and its percentage change from the previous month. Return month as <code>YYYY-MM</code>, total rounded to two decimals, and change rounded to one decimal; use NULL for the first month's change and sort chronologically. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "CTE of monthly totals, then LAG(total) OVER (ORDER BY month) and (cur - prev) / prev * 100.",
       "solution_sql": "WITH monthly AS (\n  SELECT DATE_FORMAT(transaction_date, '%Y-%m') AS m, SUM(amount) AS total\n  FROM transactions\n  GROUP BY m\n)\nSELECT m, ROUND(total, 2) AS total,\n       ROUND(100.0 * (total - LAG(total) OVER (ORDER BY m))\n             / LAG(total) OVER (ORDER BY m), 1) AS mom_pct\nFROM monthly\nORDER BY m;",
       "evaluation": {
@@ -461,7 +461,7 @@
       "source_index": 31,
       "topic": "Core interview patterns",
       "title": "R5: 3-month rolling average",
-      "prompt_html": "Return each 2026 month and the rolling average of monthly transaction totals over that month and the two before it, rounded to 2 decimals, in order. <em>\"Rolling averages with window functions\" is a documented real-interview question.</em>",
+      "prompt_html": "Using <code>transactions</code>, calculate the rolling average of monthly transaction totals for each month of 2026, including that month and the two preceding months where available. Return the month and average rounded to two decimals, in chronological order. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "AVG(total) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) on a monthly CTE.",
       "solution_sql": "WITH monthly AS (\n  SELECT DATE_FORMAT(transaction_date, '%Y-%m') AS m, SUM(amount) AS total\n  FROM transactions\n  GROUP BY m\n)\nSELECT m,\n       ROUND(AVG(total) OVER (ORDER BY m\n             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS rolling_avg_3m\nFROM monthly\nORDER BY m;",
       "evaluation": {
@@ -476,7 +476,7 @@
       "source_index": 32,
       "topic": "Core interview patterns",
       "title": "R6: Top segments with a size floor",
-      "prompt_html": "Return the top 2 product types by average credit limit, considering only product types with at least 3 accounts. Return <code>product_type</code> and the average limit. <em>Modeled on the documented \"top 3 departments with at least 10 employees by average salary\" question.</em>",
+      "prompt_html": "Using <code>accounts</code>, calculate average credit limit by product type. Keep product types with at least three accounts, then return the two highest averages with their product type and average limit. <strong>Tables:</strong> <code>accounts</code>",
       "hint": "GROUP BY, HAVING COUNT(*) >= 3, ORDER BY AVG(...) DESC, LIMIT 2 - all four clauses in one query.",
       "solution_sql": "SELECT product_type, AVG(credit_limit) AS avg_limit\nFROM accounts\nGROUP BY product_type\nHAVING COUNT(*) >= 3\nORDER BY avg_limit DESC\nLIMIT 2;",
       "evaluation": {
@@ -491,7 +491,7 @@
       "source_index": 33,
       "topic": "Core interview patterns",
       "title": "R7: Signup cohorts and 2026 activity",
-      "prompt_html": "For each signup-year cohort, return the cohort year, the number of customers, and how many of them made at least one transaction in 2026 (<code>active_2026</code>), in year order. <em>Cohort analysis shows up constantly in analytics interviews.</em>",
+      "prompt_html": "Using <code>customers</code>, <code>accounts</code>, and <code>transactions</code>, group customers by signup year. For each cohort, return the year, total distinct customers, and distinct customers with at least one transaction in 2026 (<code>active_2026</code>), ordered by year. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>, <code>transactions</code>",
       "hint": "LEFT JOIN down to transactions with YEAR(t.date) = 2026 inside the ON clause; COUNT(DISTINCT CASE WHEN t.id IS NOT NULL THEN c.id END).",
       "solution_sql": "SELECT YEAR(c.signup_date) AS cohort_year,\n       COUNT(DISTINCT c.customer_id) AS customers,\n       COUNT(DISTINCT CASE WHEN t.transaction_id IS NOT NULL\n                           THEN c.customer_id END) AS active_2026\nFROM customers c\nLEFT JOIN accounts a ON a.customer_id = c.customer_id\nLEFT JOIN transactions t ON t.account_id = a.account_id\n                        AND YEAR(t.transaction_date) = 2026\nGROUP BY cohort_year\nORDER BY cohort_year;",
       "evaluation": {
@@ -506,7 +506,7 @@
       "source_index": 34,
       "topic": "Core interview patterns",
       "title": "R8: Share of total spend",
-      "prompt_html": "Return each customer's <code>name</code>, total spend rounded to 2 decimals, and their percent of all customers' spend rounded to 1 decimal (<code>pct_of_total</code>), highest spender first. <em>Percent-of-total with a window over an aggregate is a favorite senior-level pattern.</em>",
+      "prompt_html": "Using <code>customers</code>, <code>accounts</code>, and <code>transactions</code>, calculate total spend for each customer with transactions. Return the customer's name, spend rounded to two decimals, and percentage of all included customers' spend rounded to one decimal (<code>pct_of_total</code>), highest spend first. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>, <code>transactions</code>",
       "hint": "Aggregate per customer in a CTE, then divide by SUM(total) OVER () - an empty OVER () spans everything.",
       "solution_sql": "WITH per_cust AS (\n  SELECT c.name, SUM(t.amount) AS total\n  FROM customers c\n  JOIN accounts a ON a.customer_id = c.customer_id\n  JOIN transactions t ON t.account_id = a.account_id\n  GROUP BY c.customer_id, c.name\n)\nSELECT name, ROUND(total, 2) AS total,\n       ROUND(100.0 * total / SUM(total) OVER (), 1) AS pct_of_total\nFROM per_cust\nORDER BY total DESC;",
       "evaluation": {
@@ -521,7 +521,7 @@
       "source_index": 35,
       "topic": "Core interview patterns",
       "title": "R9: Clean the duplicates",
-      "prompt_html": "Return the <code>transaction_id</code> of the extra duplicate rows that should be removed - for each (account_id, transaction_date, amount) group that appears more than once, keep the lowest transaction_id and return the rest. <em>Interviewers explicitly reward calling out NULL and duplicate handling.</em>",
+      "prompt_html": "Using <code>transactions</code>, identify duplicate rows based on the combination of account ID, transaction date, and amount. Keep the row with the lowest transaction ID in each group; return the transaction IDs of the additional rows. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "ROW_NUMBER() OVER (PARTITION BY the natural key ORDER BY transaction_id); rows with rn > 1 are the extras.",
       "solution_sql": "SELECT transaction_id\nFROM (\n  SELECT transaction_id,\n         ROW_NUMBER() OVER (PARTITION BY account_id, transaction_date, amount\n                            ORDER BY transaction_id) AS rn\n  FROM transactions\n) x\nWHERE rn > 1;",
       "evaluation": {
@@ -536,7 +536,7 @@
       "source_index": 36,
       "topic": "Core interview patterns",
       "title": "R10: Challenge - 3+ consecutive active months",
-      "prompt_html": "Return the <code>customer_id</code> of customers who had transactions in at least 3 consecutive calendar months. <em>This is the classic \"gaps and islands\" pattern - the hardest thing likely to appear; even a clearly narrated partial attempt scores well.</em>",
+      "prompt_html": "Using <code>accounts</code> and <code>transactions</code>, find customers with transactions in at least three consecutive calendar months. Return each qualifying <code>customer_id</code> once. <strong>Tables:</strong> <code>accounts</code>, <code>transactions</code>",
       "hint": "Turn each active month into a number (YEAR*12 + MONTH), dedupe per customer, then month_number minus ROW_NUMBER() is constant within a consecutive run. GROUP BY that constant, HAVING COUNT(*) >= 3.",
       "solution_sql": "WITH months AS (\n  SELECT DISTINCT a.customer_id,\n         YEAR(t.transaction_date) * 12 + MONTH(t.transaction_date) AS mn\n  FROM accounts a\n  JOIN transactions t ON t.account_id = a.account_id\n),\nruns AS (\n  SELECT customer_id, mn,\n         mn - ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY mn) AS grp\n  FROM months\n)\nSELECT DISTINCT customer_id\nFROM runs\nGROUP BY customer_id, grp\nHAVING COUNT(*) >= 3;",
       "evaluation": {
@@ -551,7 +551,7 @@
       "source_index": 37,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B1: Same-city customer pairs",
-      "prompt_html": "Using a self-join, return every pair of customers who live in the same city: <code>cust1</code> (name), <code>cust2</code> (name), <code>city</code>. Each pair should appear once (no self-pairs, no reversed duplicates).",
+      "prompt_html": "Using <code>customers</code>, pair customers who live in the same city. Return both names as <code>cust1</code> and <code>cust2</code>, plus the city. Exclude a customer paired with themself and avoid returning the same pair in reverse order. <strong>Tables:</strong> <code>customers</code>",
       "hint": "Join customers to itself on city, and require a.customer_id < b.customer_id to kill self-pairs and mirror duplicates.",
       "solution_sql": "SELECT a.name AS cust1, b.name AS cust2, a.city\nFROM customers a\nJOIN customers b ON b.city = a.city\n               AND a.customer_id < b.customer_id;",
       "evaluation": {
@@ -566,7 +566,7 @@
       "source_index": 38,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B2: Fully active customers",
-      "prompt_html": "Return the <code>name</code> of customers who have at least one account and whose accounts are ALL active (not a single closed one).",
+      "prompt_html": "Using <code>customers</code> and <code>accounts</code>, find customers who have at least one account and whose every account has status <code>active</code>. Return their names; exclude customers with any non-active account. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>",
       "hint": "Group by customer; the 'none closed' condition is SUM(CASE WHEN status <> 'active' THEN 1 ELSE 0 END) = 0 in HAVING.",
       "solution_sql": "SELECT c.name\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING SUM(CASE WHEN a.status <> 'active' THEN 1 ELSE 0 END) = 0;",
       "evaluation": {
@@ -581,7 +581,7 @@
       "source_index": 39,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B3: Above the city average",
-      "prompt_html": "Return <code>account_id</code>, the owner's <code>city</code>, and <code>credit_limit</code> for accounts whose limit is strictly above the average credit limit of all accounts in that same city.",
+      "prompt_html": "Using <code>accounts</code> and <code>customers</code>, find accounts whose credit limit is strictly greater than the average credit limit of accounts owned by customers in the same city. Return account ID, owner's city, and credit limit. <strong>Tables:</strong> <code>accounts</code>, <code>customers</code>",
       "hint": "Attach AVG(credit_limit) OVER (PARTITION BY city) to every row in a subquery, then filter outside. A correlated subquery also works.",
       "solution_sql": "SELECT account_id, city, credit_limit\nFROM (\n  SELECT a.account_id, c.city, a.credit_limit,\n         AVG(a.credit_limit) OVER (PARTITION BY c.city) AS city_avg\n  FROM accounts a\n  JOIN customers c ON c.customer_id = a.customer_id\n) x\nWHERE credit_limit > city_avg;",
       "evaluation": {
