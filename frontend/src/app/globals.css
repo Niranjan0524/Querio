@@ -890,10 +890,15 @@ footer { font-size: 14px; }
 .ide-workspace .sample-table-name { margin-left: 4px; color: var(--olive); font-weight: 650; }
 .ide-workspace .sample-table-wrap { min-height: 0; max-height: none; flex: 1 1 auto; overflow: auto; }
 @media (min-width: 901px) {
-  .ide-workspace { min-height: calc(100vh - 230px); }
+  .ide-workspace { min-height: 0; }
   .ide-workspace .ide-question-panel,
   .ide-workspace .ide-database-panel,
-  .ide-workspace .playground-card { min-height: calc(100vh - 230px); }
+  .ide-workspace .playground-card {
+    height: clamp(460px, 72vh, 680px);
+    min-height: 0;
+  }
+  .ide-workspace .ide-question-panel,
+  .ide-workspace .ide-database-panel { overflow: hidden; }
   .ide-workspace .sql-editor { min-height: clamp(180px, 30vh, 340px); }
   .ide-workspace .result-panel { height: clamp(180px, 21vh, 240px); min-height: 180px; }
 }
