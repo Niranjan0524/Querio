@@ -17,11 +17,11 @@ const PANE_LABELS: Record<PracticePaneId, string> = { problem: "Problem", editor
 const ZONES: Dock[] = ["left", "center", "right", "bottom"];
 const ALL_PANES = Object.keys(PANE_LABELS) as PracticePaneId[];
 
-interface SavedLayout { placements: PanePlacements; weights: ZoneWeights; bottomHeight: number; stackWeights: StackWeights }
+interface SavedLayout { placements: PanePlacements; weights: ZoneWeights; bottomHeight: number; stackWeights: StackWeights; workspaceHeight: number | null }
 interface WorkspaceLayoutProps { panes: Record<PracticePaneId, ReactNode>; visiblePanes?: PracticePaneId[] }
 
 function readLayout(): SavedLayout {
-  const fallback: SavedLayout = { placements: DEFAULT_PLACEMENTS, weights: DEFAULT_WEIGHTS, bottomHeight: 34, stackWeights: DEFAULT_STACK_WEIGHTS };
+  const fallback: SavedLayout = { placements: DEFAULT_PLACEMENTS, weights: DEFAULT_WEIGHTS, bottomHeight: 34, stackWeights: DEFAULT_STACK_WEIGHTS, workspaceHeight: null };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<SavedLayout> | null;
     if (!saved?.placements) return fallback;
@@ -35,6 +35,7 @@ function readLayout(): SavedLayout {
       weights: { ...DEFAULT_WEIGHTS, ...saved.weights },
       bottomHeight: Math.max(20, Math.min(55, saved.bottomHeight ?? 34)),
       stackWeights: { ...DEFAULT_STACK_WEIGHTS, ...saved.stackWeights },
+      workspaceHeight: saved.workspaceHeight ? Math.max(560, Math.min(1000, saved.workspaceHeight)) : null,
     };
   } catch {
     return fallback;
@@ -49,7 +50,7 @@ function updatePair<T extends string>(keys: T[], weights: Record<T, number>, fir
   return Object.fromEntries(keys.map((key) => [key, updated[key] * 100 / sum])) as Record<T, number>;
 }
 
-function ResizeHandle({ orientation, onResize }: { orientation: "horizontal" | "vertical"; onResize: (delta: number) => void }) {
+function ResizeHandle({ orientation, onResize, className = "" }: { orientation: "horizontal" | "vertical"; onResize: (delta: number) => void; className?: string }) {
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     const negative = orientation === "horizontal" ? event.key === "ArrowLeft" : event.key === "ArrowUp";
     const positive = orientation === "horizontal" ? event.key === "ArrowRight" : event.key === "ArrowDown";
@@ -84,7 +85,7 @@ function ResizeHandle({ orientation, onResize }: { orientation: "horizontal" | "
     window.addEventListener("pointerup", end, { once: true });
     window.addEventListener("pointercancel", end, { once: true });
   }
-  return <div className={`practice-resize-handle ${orientation}`} role="separator" tabIndex={0} aria-label={`Resize ${orientation === "horizontal" ? "columns" : "panels"}`} aria-orientation={orientation === "horizontal" ? "vertical" : "horizontal"} onPointerDown={startDrag} onKeyDown={onKeyDown} />;
+  return <div className={`practice-resize-handle ${orientation} ${className}`} role="separator" tabIndex={0} aria-label={className === "workspace-height-handle" ? "Resize all workspace columns" : `Resize ${orientation === "horizontal" ? "columns" : "panels"}`} aria-orientation={orientation === "horizontal" ? "vertical" : "horizontal"} onPointerDown={startDrag} onKeyDown={onKeyDown} />;
 }
 
 function PaneDockSelect({ pane, value, onChange }: { pane: PracticePaneId; value: Dock; onChange: (dock: Dock) => void }) {
@@ -101,7 +102,7 @@ function Pane({ id, dock, children, onDockChange, weight }: { id: PracticePaneId
 }
 
 export function PracticeWorkspaceLayout({ panes, visiblePanes = ALL_PANES }: WorkspaceLayoutProps) {
-  const [layout, setLayout] = useState<SavedLayout>({ placements: DEFAULT_PLACEMENTS, weights: DEFAULT_WEIGHTS, bottomHeight: 34, stackWeights: DEFAULT_STACK_WEIGHTS });
+  const [layout, setLayout] = useState<SavedLayout>({ placements: DEFAULT_PLACEMENTS, weights: DEFAULT_WEIGHTS, bottomHeight: 34, stackWeights: DEFAULT_STACK_WEIGHTS, workspaceHeight: null });
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   useEffect(() => { setLayout(readLayout()); setPreferencesLoaded(true); }, []);
   useEffect(() => {
@@ -129,8 +130,8 @@ export function PracticeWorkspaceLayout({ panes, visiblePanes = ALL_PANES }: Wor
     </div>;
   };
 
-  return <div className={`practice-pane-layout${panesByZone.bottom.length ? " has-bottom" : ""}${!topZones.length ? " bottom-only" : ""}`}>
-    <div className="practice-layout-toolbar"><span>Workspace layout</span><small>Drag dividers to resize · Choose a position to move a pane</small><button type="button" onClick={() => setLayout({ placements: DEFAULT_PLACEMENTS, weights: DEFAULT_WEIGHTS, bottomHeight: 34, stackWeights: DEFAULT_STACK_WEIGHTS })}>Reset layout</button></div>
+  return <div className={`practice-pane-layout${panesByZone.bottom.length ? " has-bottom" : ""}${!topZones.length ? " bottom-only" : ""}`} style={layout.workspaceHeight ? { height: `${layout.workspaceHeight}px` } : undefined}>
+    <div className="practice-layout-toolbar"><span>Workspace layout</span><small>Drag dividers to resize · Drag the bottom edge to resize all panes · Choose a position to move a pane</small><button type="button" onClick={() => setLayout({ placements: DEFAULT_PLACEMENTS, weights: DEFAULT_WEIGHTS, bottomHeight: 34, stackWeights: DEFAULT_STACK_WEIGHTS, workspaceHeight: null })}>Reset layout</button></div>
     <div className="practice-pane-main-row">
       {topZones.map((zone, index) => <div className="practice-zone-slot" key={zone} style={{ flex: `${layout.weights[zone]} 1 0%` }}>
         {index > 0 && <ResizeHandle orientation="horizontal" onResize={(delta) => setZoneWeights(index - 1, delta)} />}
@@ -141,5 +142,9 @@ export function PracticeWorkspaceLayout({ panes, visiblePanes = ALL_PANES }: Wor
       <ResizeHandle orientation="vertical" onResize={(delta) => setLayout((current) => ({ ...current, bottomHeight: Math.max(20, Math.min(55, current.bottomHeight - delta)) }))} />
       {renderZone("bottom")}
     </>}
+    <ResizeHandle orientation="vertical" className="workspace-height-handle" onResize={(delta) => setLayout((current) => {
+      const currentHeight = current.workspaceHeight ?? Math.max(560, Math.min(840, window.innerHeight * 0.88));
+      return { ...current, workspaceHeight: Math.max(560, Math.min(1000, currentHeight + delta * currentHeight / 100)) };
+    })} />
   </div>;
 }
