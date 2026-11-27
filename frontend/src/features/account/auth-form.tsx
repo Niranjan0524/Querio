@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { accountRequest, type AccountUser, useAuth } from "@/features/account/auth-context";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 type AuthField = "displayName" | "email" | "password";
 
@@ -70,7 +71,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   return <main className="auth-page page-shell">
     <nav className="topbar" aria-label="Main navigation">
       <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
-      <div className="auth-topbar-actions"><a className="nav-note" href="/practice">Browse questions</a><a className="auth-mode-link" href={modeLink}>{isRegister ? "Sign in" : "Create account"}<span aria-hidden="true">↗</span></a></div>
+      <div className="auth-topbar-actions"><a className="nav-note" href="/practice">Browse questions</a><a className="auth-mode-link" href={modeLink}>{isRegister ? "Sign in" : "Create account"}<span aria-hidden="true">↗</span></a><ThemeToggle /></div>
     </nav>
 
     <section className="auth-experience" aria-labelledby="auth-title">

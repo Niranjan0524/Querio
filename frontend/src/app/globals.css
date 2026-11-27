@@ -886,6 +886,13 @@ footer { font-size: 14px; }
   .auth-copy h1 { font-size: clamp(40px, 5vw, 54px); }
 }
 @media (max-width: 680px) {
+  .auth-page > .topbar { gap: 8px; padding-right: 10px; padding-left: 10px; }
+  .auth-page .brand { gap: 7px; font-size: 22px; }
+  .auth-page .brand-mark { width: 36px; height: 36px; font-size: 22px; }
+  .auth-topbar-actions { gap: 8px; }
+  .auth-mode-link { min-height: 38px; gap: 5px; padding: 0 9px; font-size: 12px; }
+  .auth-page .theme-toggle { gap: 2px; padding: 3px; }
+  .auth-page .theme-option { min-height: 32px; gap: 4px; padding: 0 7px; font-size: 12px; }
   .auth-experience { width: 100%; grid-template-columns: 1fr; gap: 26px; padding: 43px 0 48px; }
   .auth-copy { max-width: 580px; }
   .auth-copy .eyebrow { margin-bottom: 13px; }
@@ -909,6 +916,7 @@ footer { font-size: 14px; }
   .auth-page footer { min-height: 66px; flex-wrap: wrap; }
 }
 @media (max-width: 390px) {
+  .auth-mode-link { display: none; }
   .auth-editor-state { font-size: 0; }
   .auth-editor-state i { width: 8px; height: 8px; }
   .auth-editor-intro span:last-child { font-size: 9px; }
@@ -1196,3 +1204,16 @@ footer { font-size: 14px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--muted) 42%, transparent); background-clip: padding-box; }
 *:hover::-webkit-scrollbar-thumb, *:focus-within::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--muted) 70%, transparent); }
+
+@media (max-width: 680px) {
+  .auth-page > .topbar { gap: 8px; padding-right: 10px; padding-left: 10px; }
+  .auth-page .brand { gap: 7px; font-size: 22px; }
+  .auth-page .brand-mark { width: 36px; height: 36px; font-size: 22px; }
+  .auth-topbar-actions { gap: 8px; }
+  .auth-mode-link { min-height: 38px; gap: 5px; padding: 0 9px; font-size: 12px; }
+  .auth-page .theme-toggle { gap: 2px; padding: 3px; }
+  .auth-page .theme-option { min-height: 32px; gap: 4px; padding: 0 7px; font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .auth-mode-link { display: none; }
+}
