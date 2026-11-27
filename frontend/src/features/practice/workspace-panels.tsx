@@ -38,19 +38,20 @@ interface DatabasePanelProps {
   error: string | null;
   onToggle: () => void;
   onSelectTable: (tableName: string) => void;
+  showBrowser?: boolean;
 }
 
-export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manifest, groups, databaseOpen, selectedTable, preview, loading, error, onToggle, onSelectTable }: DatabasePanelProps) {
+export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manifest, groups, databaseOpen, selectedTable, preview, loading, error, onToggle, onSelectTable, showBrowser = true }: DatabasePanelProps) {
   const relatedTableCount = groups.reduce((sum, group) => sum + group.tables.length, 0);
   return <>
     {activeQuestion && <button className="ide-database-toggle" aria-expanded={databaseOpen} onClick={onToggle} type="button">
       <span><strong>Practice database</strong><small>{manifest ? `${relatedTableCount} related ${relatedTableCount === 1 ? "table" : "tables"} · ${manifest.database.row_count.toLocaleString()} dataset rows` : "Loading schema…"}</small></span>
       <span>{databaseOpen ? "Hide tables ↑" : "Show tables ↓"}</span>
     </button>}
-    {manifest && (!activeQuestion || databaseOpen) && <div className={activeQuestion ? "ide-database-panel" : ""}>
+    {showBrowser && manifest && (!activeQuestion || databaseOpen) && <div className={activeQuestion ? "ide-database-panel" : ""}>
       <DatabaseBrowser groups={groups} selectedTable={selectedTable} preview={preview} loading={loading} error={error} onSelectTable={onSelectTable} />
     </div>}
-    {!manifest && activeQuestion && <div className="ide-database-panel" aria-live="polite">Loading practice database…</div>}
+    {showBrowser && !manifest && activeQuestion && <div className="ide-database-panel" aria-live="polite">Loading practice database…</div>}
   </>;
 });
 

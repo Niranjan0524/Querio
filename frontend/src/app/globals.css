@@ -953,6 +953,65 @@ footer { font-size: 14px; }
   .topic-practice-heading .how-it-works-banner { width: 100%; }
 }
 
+/* Practice panes can be resized and docked into left, center, right, or bottom zones. */
+.ide-workspace { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.ide-workspace .ide-database-toggle { flex: 0 0 auto; }
+.practice-pane-layout { display: flex; height: clamp(520px, 80vh, 760px); min-height: 0; flex-direction: column; gap: 8px; }
+.practice-layout-toolbar { display: flex; min-height: 30px; flex: 0 0 auto; align-items: center; gap: 12px; color: var(--ink); font-size: 12px; font-weight: 600; }
+.practice-layout-toolbar small { flex: 1; color: var(--muted); font-size: 11px; font-weight: 400; }
+.practice-layout-toolbar button { padding: 5px 9px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: var(--surface); font: inherit; cursor: pointer; }
+.practice-layout-toolbar button:hover { color: var(--ink); border-color: var(--olive); }
+.practice-pane-main-row { display: flex; min-height: 0; flex: 1 1 0; gap: 8px; }
+.practice-zone-slot { position: relative; display: flex; min-width: 0; min-height: 0; }
+.practice-pane-zone { display: flex; min-width: 0; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 8px; }
+.practice-pane-slot { position: relative; display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+.adjustable-practice-pane { display: flex; min-width: 0; min-height: 0; flex: 1 1 0; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.adjustable-pane-heading { display: flex; min-height: 43px; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 10px 5px 13px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 13px; }
+.pane-dock-control { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); font-size: 11px; font-weight: 500; }
+.pane-dock-control select { max-width: 92px; padding: 4px 18px 4px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--surface); font: inherit; cursor: pointer; }
+.adjustable-pane-content { display: flex; min-width: 0; min-height: 0; flex: 1 1 0; overflow: hidden; }
+.adjustable-pane-content > * { min-width: 0; min-height: 0; flex: 1 1 auto; }
+.adjustable-pane-content > .ide-question-panel { height: 100%; min-height: 0; overflow: auto; border: 0; border-radius: 0; }
+.adjustable-pane-content > .playground-card { height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+.adjustable-pane-content .database-browser { height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+.adjustable-pane-content .database-browser-heading { min-height: 60px; padding: 10px 13px; }
+.adjustable-pane-content .database-browser-mode-tables .database-browser-layout { min-height: 0; flex: 1 1 auto; }
+.adjustable-pane-content .database-browser-mode-tables .table-groups { max-height: none; flex: 1 1 auto; border: 0; }
+.adjustable-pane-content .database-browser-mode-details .database-browser-layout { min-height: 0; flex: 1 1 auto; }
+.adjustable-pane-content .database-browser-mode-details .table-inspector { min-height: 0; flex: 1 1 auto; padding-top: 10px; }
+.practice-resize-handle { z-index: 4; flex: 0 0 8px; touch-action: none; background: transparent; transition: background-color 140ms ease; }
+.practice-resize-handle:hover, .practice-resize-handle:active { background: color-mix(in srgb, var(--olive) 55%, transparent); }
+.practice-resize-handle.horizontal { position: absolute; top: 0; bottom: 0; left: -8px; width: 16px; cursor: col-resize; }
+.practice-resize-handle.horizontal::after { position: absolute; top: 50%; left: 6px; width: 3px; height: 40px; border-radius: 4px; background: var(--line); content: ""; transform: translateY(-50%); }
+.practice-resize-handle.vertical { height: 8px; cursor: row-resize; }
+.practice-resize-handle.vertical::after { display: block; width: 42px; height: 3px; margin: 2px auto; border-radius: 4px; background: var(--line); content: ""; }
+.practice-resize-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.workspace-resizing, .workspace-resizing * { cursor: col-resize !important; user-select: none !important; }
+.workspace-resizing:has(.practice-resize-handle.vertical:active), .workspace-resizing:has(.practice-resize-handle.vertical:active) * { cursor: row-resize !important; }
+.practice-pane-layout.has-bottom .zone-bottom { min-height: 170px; }
+.practice-pane-layout.has-bottom .zone-bottom { flex-direction: row; }
+.practice-pane-layout.has-bottom .zone-bottom .practice-pane-slot { flex-direction: row; }
+.practice-pane-layout.bottom-only .practice-pane-main-row,
+.practice-pane-layout.bottom-only > .practice-resize-handle { display: none; }
+.practice-pane-layout.bottom-only .zone-bottom { min-height: 0; flex: 1 1 auto !important; }
+
+@media (max-width: 900px) {
+  .practice-pane-layout { height: auto; min-height: 0; }
+  .practice-pane-main-row { flex-wrap: wrap; overflow: visible; }
+  .practice-zone-slot { min-height: 440px; flex: 1 1 46% !important; }
+  .practice-resize-handle.horizontal { display: none; }
+  .practice-pane-layout.has-bottom .zone-bottom { flex-direction: column; }
+  .practice-pane-layout.has-bottom .zone-bottom .practice-pane-slot { flex-direction: column; }
+  .practice-pane-layout.has-bottom .zone-bottom { min-height: 400px; }
+}
+@media (max-width: 680px) {
+  .practice-pane-main-row { flex-direction: column; }
+  .practice-zone-slot { min-height: 520px; flex: 1 1 auto !important; }
+  .practice-pane-layout.has-bottom .zone-bottom { min-height: 480px; }
+  .pane-dock-control span { display: none; }
+  .practice-layout-toolbar small { display: none; }
+}
+
 /* Nested table disclosure: animate the schema open/closed without shifting other workspace panels. */
 .table-select { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
 .table-chevron { display: inline-block; margin-left: auto; color: var(--muted); font-size: 19px; line-height: 1; transform: rotate(0deg); transition: transform 200ms cubic-bezier(.2, .75, .25, 1), color 160ms ease; }

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadDatasetManifest, type DatasetManifest, type ReferenceQuestion } from "@/lib/content";
 import { recordQuestionAttempt } from "@/features/progress/progress-store";
 import { DatabasePanel, PlaygroundCard, QuestionPanel, type PracticeEngineState, type PracticeQueryOutput } from "./workspace-panels";
+import { DatabaseBrowser } from "@/features/database/database-browser";
+import { PracticeWorkspaceLayout } from "./workspace-layout";
 import type {
   QueryResultData,
   SqlWorkerResponse,
@@ -347,9 +349,18 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
 
   return (
     <div className={`practice-workspace ${activeQuestion ? `ide-workspace ${databaseOpen ? "database-expanded" : "database-collapsed"}` : "sample-workspace"}`}>
-      <DatabasePanel activeQuestion={activeQuestion} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} />
-      <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
-      {activeQuestion && <QuestionPanel key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} />}
+      {activeQuestion ? <>
+        <DatabasePanel activeQuestion={activeQuestion} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} showBrowser={false} />
+        <PracticeWorkspaceLayout visiblePanes={databaseOpen ? ["problem", "editor", "tables", "details"] : ["problem", "editor"]} panes={{
+          problem: <QuestionPanel key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} />,
+          editor: <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />,
+          tables: manifest ? <DatabaseBrowser groups={displayGroups} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onSelectTable={selectTable} mode="tables" /> : <p className="table-message">Loading practice tables…</p>,
+          details: manifest ? <DatabaseBrowser groups={displayGroups} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onSelectTable={selectTable} mode="details" /> : <p className="table-message">Loading selected table details…</p>,
+        }} />
+      </> : <>
+        <DatabasePanel activeQuestion={null} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} />
+        <PlaygroundCard activeQuestion={null} engineState={engineState} tableCount={tableCount} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
+      </>}
     </div>
   );
 }
