@@ -296,6 +296,11 @@ h2 { margin: 0; font-size: clamp(27px, 3vw, 38px); font-weight: 500; letter-spac
 .question-prompt { padding: 17px 0 22px; border-top: 1px solid var(--line); }
 .detail-label { color: var(--muted); font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.8px; text-transform: uppercase; }
 .question-prompt p { margin: 12px 0 0; color: var(--ink); font-size: 14px; line-height: 1.8; }
+.question-related-tables { display: grid; gap: 9px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--olive) 38%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--olive-soft) 58%, var(--surface)); }
+.related-tables-label { color: var(--olive); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.related-table-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.related-table-chip { display: inline-flex; min-height: 30px; align-items: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--surface); font: 600 13px/1.3 var(--font-geist-mono), ui-monospace, monospace; }
+.catalogue-related-tables { margin-top: -8px; margin-bottom: 20px; }
 .inline-sql { padding: 2px 5px; border-radius: 3px; color: var(--accent); background: var(--surface-soft); font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; }
 .hint-area { margin-top: 5px; }
 .hint-toggle { display: inline-flex; min-height: 38px; gap: 8px; align-items: center; padding: 0 11px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: transparent; cursor: pointer; font-size: 11px; }
@@ -452,7 +457,7 @@ h2 { margin: 0; font-size: clamp(27px, 3vw, 38px); font-weight: 500; letter-spac
 .expected-output-table th, .expected-output-table td { max-width: 190px; padding: 8px 9px; }
 .expected-output-table th { font-size: 8px; }
 .expected-output-card .result-limit { padding: 8px 9px; }
-.ide-question-prompt { margin: 13px 0 21px; color: var(--ink); font-size: 15px; line-height: 1.75; }
+.ide-question-prompt { margin: 13px 0 15px; color: var(--ink); font-size: 15px; line-height: 1.75; }
 .ide-hint-toggle { min-height: 40px; }
 .ide-side-note { background: color-mix(in srgb, var(--surface) 76%, var(--page)); }
 .ide-side-note p { color: var(--muted); font-size: 12px; line-height: 1.7; }

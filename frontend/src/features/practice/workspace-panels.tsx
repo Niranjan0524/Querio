@@ -3,6 +3,7 @@
 import { memo, useState } from "react";
 import { DatabaseBrowser } from "@/features/database/database-browser";
 import type { DatasetManifest, ReferenceQuestion, DatasetTableGroup } from "@/lib/content";
+import { splitQuestionPrompt } from "@/lib/question-prompt";
 import type { TablePreviewMessage, QueryResultData, QueryResultMessage, AnswerCheckErrorMessage, AnswerCheckResultMessage } from "./sql-worker-protocol";
 
 export type PracticeEngineState = "loading" | "ready" | "error" | "restarting";
@@ -107,11 +108,13 @@ interface QuestionPanelProps { question: ReferenceQuestion; expected: ExpectedOu
 
 export const QuestionPanel = memo(function QuestionPanel({ question, expected }: QuestionPanelProps) {
   const [hintOpen, setHintOpen] = useState(false);
-  const questionPrompt = question.prompt_html.replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, " ")
+  const { descriptionHtml, tables } = splitQuestionPrompt(question.prompt_html);
+  const questionPrompt = descriptionHtml.replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, " ")
     .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"')
     .replace(/&#39;|&#x27;/gi, "'").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
   return <aside className="ide-question-panel" aria-label="Question details">
     <div className="ide-question-card"><span className="detail-label">Your challenge</span><p className="ide-question-prompt">{questionPrompt}</p>
+      {tables.length > 0 && <div className="question-related-tables" aria-label="Tables used in this question"><span className="related-tables-label">Tables to use</span><div className="related-table-list">{tables.map((table) => <code className="related-table-chip" key={table}>{table}</code>)}</div></div>}
       <button className="hint-toggle ide-hint-toggle" aria-expanded={hintOpen} onClick={() => setHintOpen((open) => !open)} type="button"><span aria-hidden="true">✳</span>{hintOpen ? "Hide hint" : "Get a hint"}<span className="hint-chevron">{hintOpen ? "−" : "+"}</span></button>
       {hintOpen && <p className="hint-content">{question.hint}</p>}
     </div>

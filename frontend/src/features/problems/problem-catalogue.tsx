@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { loadReferenceQuestionBank, type ReferenceQuestion, type ReferenceQuestionBank } from "@/lib/content";
+import { splitQuestionPrompt } from "@/lib/question-prompt";
 
 interface ProblemCatalogueProps {
   activeQuestionId: string | null;
@@ -30,6 +31,14 @@ function renderPrompt(html: string) {
     }
     return <Fragment key={index}>{decodeEntities(part.replace(/<[^>]*>/g, ""))}</Fragment>;
   });
+}
+
+function renderRelatedTables(tables: string[]) {
+  if (!tables.length) return null;
+  return <div className="question-related-tables catalogue-related-tables" aria-label="Tables used in this question">
+    <span className="related-tables-label">Tables to use</span>
+    <div className="related-table-list">{tables.map((table) => <code className="related-table-chip" key={table}>{table}</code>)}</div>
+  </div>;
 }
 
 export function ProblemCatalogue({ activeQuestionId, onPracticeQuestion }: ProblemCatalogueProps) {
@@ -80,6 +89,7 @@ export function ProblemCatalogue({ activeQuestionId, onPracticeQuestion }: Probl
 
   const selectedQuestion: ReferenceQuestion | null =
     filteredQuestions.find((question) => question.id === selectedId) ?? filteredQuestions[0] ?? null;
+  const selectedPrompt = selectedQuestion ? splitQuestionPrompt(selectedQuestion.prompt_html) : null;
 
   return (
     <div className="catalogue-shell">
@@ -154,8 +164,9 @@ export function ProblemCatalogue({ activeQuestionId, onPracticeQuestion }: Probl
                 <h3>{selectedQuestion.title}</h3>
                 <div className="question-prompt">
                   <span className="detail-label">Problem</span>
-                  <p>{renderPrompt(selectedQuestion.prompt_html)}</p>
+                  <p>{renderPrompt(selectedPrompt?.descriptionHtml ?? selectedQuestion.prompt_html)}</p>
                 </div>
+                {renderRelatedTables(selectedPrompt?.tables ?? [])}
                 <div className="hint-area">
                   <button
                     aria-expanded={openHintId === selectedQuestion.id}
