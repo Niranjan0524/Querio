@@ -1766,7 +1766,7 @@
       "source_index": 118,
       "topic": "Top 100 - Dates and time",
       "title": "T62: Hired in the last 6 months",
-      "prompt_html": "Using 2026-06-30 as today: return name and hire_date of employees hired in the last 6 months.",
+      "prompt_html": "Using <code>employees</code> and June 30, 2026 as the reference date, find employees hired on or after the date six months earlier. Return each employee's name and hire date. <strong>Tables:</strong> <code>employees</code>",
       "hint": "hire_date >= DATE_SUB of the fixed date.",
       "solution_sql": "SELECT name, hire_date\nFROM employees\nWHERE hire_date >= DATE_SUB('2026-06-30', INTERVAL 6 MONTH);",
       "evaluation": {
@@ -1781,7 +1781,7 @@
       "source_index": 119,
       "topic": "Top 100 - Dates and time",
       "title": "T63: First and last order per customer",
-      "prompt_html": "Return customer_id, first order_date, last order_date for every customer with orders.",
+      "prompt_html": "Using <code>orders</code>, find the earliest and latest order date for every customer who has placed at least one order. Return customer ID, first order date, and last order date. <strong>Tables:</strong> <code>orders</code>",
       "hint": "MIN and MAX in one grouped query.",
       "solution_sql": "SELECT customer_id,\n       MIN(order_date) AS first_order,\n       MAX(order_date) AS last_order\nFROM orders\nGROUP BY customer_id;",
       "evaluation": {
@@ -1796,7 +1796,7 @@
       "source_index": 120,
       "topic": "Top 100 - Dates and time",
       "title": "T64: First order only",
-      "prompt_html": "Return customer_id and their earliest order_date (<code>first_order</code>).",
+      "prompt_html": "Using <code>orders</code>, find the earliest order date for each customer with an order. Return customer ID and the date as <code>first_order</code>. <strong>Tables:</strong> <code>orders</code>",
       "hint": "MIN(order_date) per customer.",
       "solution_sql": "SELECT customer_id, MIN(order_date) AS first_order\nFROM orders\nGROUP BY customer_id;",
       "evaluation": {
@@ -1811,7 +1811,7 @@
       "source_index": 121,
       "topic": "Top 100 - Dates and time",
       "title": "T65: Most recent order (MAX version)",
-      "prompt_html": "Return customer_id and their latest order_date using MAX (no window functions).",
+      "prompt_html": "Using <code>orders</code>, find the latest order date for each customer with an order. Return customer ID and the date as <code>last_order</code>, using an aggregate rather than a window function. <strong>Tables:</strong> <code>orders</code>",
       "hint": "MAX(order_date) per customer.",
       "solution_sql": "SELECT customer_id, MAX(order_date) AS last_order\nFROM orders\nGROUP BY customer_id;",
       "evaluation": {
@@ -1826,7 +1826,7 @@
       "source_index": 122,
       "topic": "Top 100 - Dates and time",
       "title": "T66: Customer activity span",
-      "prompt_html": "Return customer_id and the number of days between their first and last order (<code>span_days</code>).",
+      "prompt_html": "Using <code>orders</code>, calculate the number of days between each customer's first and last order. Return customer ID and the elapsed days as <code>span_days</code>. <strong>Tables:</strong> <code>orders</code>",
       "hint": "DATEDIFF(MAX, MIN) grouped by customer.",
       "solution_sql": "SELECT customer_id,\n       DATEDIFF(MAX(order_date), MIN(order_date)) AS span_days\nFROM orders\nGROUP BY customer_id;",
       "evaluation": {
@@ -1841,7 +1841,7 @@
       "source_index": 123,
       "topic": "Top 100 - Dates and time",
       "title": "T67: Stale customers",
-      "prompt_html": "Using 2026-06-30 as today: return customer_id and last order_date of customers whose LAST order is more than a year old.",
+      "prompt_html": "Using <code>orders</code> and June 30, 2026 as the reference date, find customers whose most recent order was more than one year earlier. Return customer ID and last order date. <strong>Tables:</strong> <code>orders</code>",
       "hint": "MAX date per customer, HAVING it before the fixed date minus 1 year.",
       "solution_sql": "SELECT customer_id, MAX(order_date) AS last_order\nFROM orders\nGROUP BY customer_id\nHAVING MAX(order_date) < DATE_SUB('2026-06-30', INTERVAL 1 YEAR);",
       "evaluation": {
@@ -1856,7 +1856,7 @@
       "source_index": 124,
       "topic": "Top 100 - Dates and time",
       "title": "T68: Average gap between orders",
-      "prompt_html": "For customers with 2+ orders: return customer_id and the average days between consecutive orders rounded to 1 decimal (<code>avg_gap</code>).",
+      "prompt_html": "Using <code>orders</code>, calculate the average number of days between consecutive orders for each customer with at least two orders. Return customer ID and average gap rounded to one decimal place as <code>avg_gap</code>. <strong>Tables:</strong> <code>orders</code>",
       "hint": "LAG date per customer in a CTE, DATEDIFF, then AVG (NULL first-gap is skipped automatically).",
       "solution_sql": "WITH g AS (\n  SELECT customer_id,\n         DATEDIFF(order_date,\n                  LAG(order_date) OVER (PARTITION BY customer_id\n                                        ORDER BY order_date, order_id)) AS gap\n  FROM orders\n)\nSELECT customer_id, ROUND(AVG(gap), 1) AS avg_gap\nFROM g\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
       "evaluation": {
@@ -1871,7 +1871,7 @@
       "source_index": 125,
       "topic": "Top 100 - Dates and time",
       "title": "T69: Longest gap between orders",
-      "prompt_html": "For customers with 2+ orders: return customer_id and their LONGEST gap in days between consecutive orders (<code>max_gap</code>).",
+      "prompt_html": "Using <code>orders</code>, find the longest gap in days between consecutive orders for each customer with at least two orders. Return customer ID and the maximum gap as <code>max_gap</code>. <strong>Tables:</strong> <code>orders</code>",
       "hint": "Same LAG CTE; MAX instead of AVG.",
       "solution_sql": "WITH g AS (\n  SELECT customer_id,\n         DATEDIFF(order_date,\n                  LAG(order_date) OVER (PARTITION BY customer_id\n                                        ORDER BY order_date, order_id)) AS gap\n  FROM orders\n)\nSELECT customer_id, MAX(gap) AS max_gap\nFROM g\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
       "evaluation": {
@@ -1886,7 +1886,7 @@
       "source_index": 126,
       "topic": "Top 100 - Dates and time",
       "title": "T70: Days from signup to first order",
-      "prompt_html": "Join customers to orders: return each ordering customers name and the days between their signup_date and their first order (<code>days_to_first</code>).",
+      "prompt_html": "Using <code>customers</code> and <code>orders</code>, find each customer's first order and calculate the days from signup to that order. Return the name and elapsed days as <code>days_to_first</code>; customers without orders are excluded. <strong>Tables:</strong> <code>customers</code>, <code>orders</code>",
       "hint": "MIN(order_date) per customer, DATEDIFF against signup_date.",
       "solution_sql": "SELECT c.name,\n       DATEDIFF(MIN(o.order_date), c.signup_date) AS days_to_first\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name, c.signup_date;",
       "evaluation": {
@@ -1901,7 +1901,7 @@
       "source_index": 127,
       "topic": "Top 100 - Above-average and subqueries",
       "title": "T71: Above company average",
-      "prompt_html": "Return name and salary of employees earning more than the company average.",
+      "prompt_html": "Using <code>employees</code>, find employees whose salary is greater than the average salary across the company. Return each matching name and salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Scalar subquery in WHERE.",
       "solution_sql": "SELECT name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);",
       "evaluation": {
@@ -1916,7 +1916,7 @@
       "source_index": 128,
       "topic": "Top 100 - Above-average and subqueries",
       "title": "T72: Above department average (correlated)",
-      "prompt_html": "Return name, department_id, salary of employees earning more than THEIR OWN departments average, using a correlated subquery.",
+      "prompt_html": "Using <code>employees</code>, find employees whose salary is greater than the average salary in their own department. Return name, department ID, and salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "The inner query references the outer rows department_id.",
       "solution_sql": "SELECT e.name, e.department_id, e.salary\nFROM employees e\nWHERE e.salary > (SELECT AVG(salary) FROM employees d\n                  WHERE d.department_id = e.department_id);",
       "evaluation": {
@@ -1931,7 +1931,7 @@
       "source_index": 129,
       "topic": "Top 100 - Above-average and subqueries",
       "title": "T73: Above department, below company",
-      "prompt_html": "Return name and salary of employees above their departments average but below the company average.",
+      "prompt_html": "Using <code>employees</code>, find employees whose salary is above their department's average but below the company-wide average. Return name and salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Two subqueries: one correlated, one scalar.",
       "solution_sql": "SELECT e.name, e.salary\nFROM employees e\nWHERE e.salary > (SELECT AVG(salary) FROM employees d\n                  WHERE d.department_id = e.department_id)\n  AND e.salary < (SELECT AVG(salary) FROM employees);",
       "evaluation": {
@@ -1946,7 +1946,7 @@
       "source_index": 130,
       "topic": "Top 100 - Above-average and subqueries",
       "title": "T74: Spent above their city average",
-      "prompt_html": "Per-customer total spend vs their citys average customer spend: return name, city, total_spend for customers strictly above their city average.",
+      "prompt_html": "Using <code>customers</code> and <code>orders</code>, total each customer's order amount, then compare each total with the average customer total in that city. Return customers strictly above their city average with name, city, and total spend. <strong>Tables:</strong> <code>customers</code>, <code>orders</code>",
       "hint": "Per-customer totals CTE joined to customers, then a window AVG per city, filter outside.",
       "solution_sql": "WITH spend AS (\n  SELECT c.customer_id, c.name, c.city, SUM(o.amount) AS total_spend\n  FROM customers c\n  JOIN orders o ON o.customer_id = c.customer_id\n  GROUP BY c.customer_id, c.name, c.city\n)\nSELECT name, city, total_spend\nFROM (\n  SELECT s.*, AVG(total_spend) OVER (PARTITION BY city) AS city_avg\n  FROM spend s\n) x\nWHERE total_spend > city_avg;",
       "evaluation": {
@@ -1961,7 +1961,7 @@
       "source_index": 131,
       "topic": "Top 100 - Above-average and subqueries",
       "title": "T75: Above everyone in Finance",
-      "prompt_html": "Return name and salary of employees earning more than ALL employees in department_id 3.",
+      "prompt_html": "Using <code>employees</code>, find employees whose salary is greater than the salary of every employee in department 3 (Finance). Return name and salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Compare against the subquery MAX, or use > ALL.",
       "solution_sql": "SELECT name, salary\nFROM employees\nWHERE salary > (SELECT MAX(salary) FROM employees\n                WHERE department_id = 3);",
       "evaluation": {
@@ -1976,7 +1976,7 @@
       "source_index": 132,
       "topic": "Top 100 - Above-average and subqueries",
       "title": "T76: Within 10 percent of the department max",
-      "prompt_html": "Return name, department_id, salary of employees whose salary is at least 90 percent of their departments maximum.",
+      "prompt_html": "Using <code>employees</code>, find employees earning at least 90% of the maximum salary in their own department. Return name, department ID, and salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Correlated MAX subquery times 0.9.",
       "solution_sql": "SELECT e.name, e.department_id, e.salary\nFROM employees e\nWHERE e.salary >= 0.9 * (SELECT MAX(salary) FROM employees d\n                         WHERE d.department_id = e.department_id);",
       "evaluation": {
@@ -1991,7 +1991,7 @@
       "source_index": 133,
       "topic": "Top 100 - Above-average and subqueries",
       "title": "T77: Average excluding the top 5 percent",
-      "prompt_html": "Return one number: the average order amount EXCLUDING the top 5 percent largest orders, rounded to 2 decimals (<code>trimmed_avg</code>).",
+      "prompt_html": "Using <code>orders</code>, calculate the average order amount after excluding the largest 5% of orders by amount. Return one value rounded to two decimals as <code>trimmed_avg</code>. <strong>Tables:</strong> <code>orders</code>",
       "hint": "PERCENT_RANK over amount in a subquery; average the rows with pr < 0.95.",
       "solution_sql": "SELECT ROUND(AVG(amount), 2) AS trimmed_avg\nFROM (\n  SELECT amount, PERCENT_RANK() OVER (ORDER BY amount) AS pr\n  FROM orders\n) x\nWHERE pr < 0.95;",
       "evaluation": {
@@ -2006,7 +2006,7 @@
       "source_index": 134,
       "topic": "Top 100 - Membership and set logic",
       "title": "T78: Bought from every category",
-      "prompt_html": "Return customer_ids that have purchased products from EVERY category in the products table.",
+      "prompt_html": "Using <code>orders</code>, <code>order_items</code>, and <code>products</code>, find customers who purchased at least one product from every category represented in the products table. Return each qualifying customer ID. <strong>Tables:</strong> <code>orders</code>, <code>order_items</code>, <code>products</code>",
       "hint": "Count distinct categories per customer; compare to total distinct categories via a scalar subquery in HAVING.",
       "solution_sql": "SELECT o.customer_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.category) = (SELECT COUNT(DISTINCT category) FROM products);",
       "evaluation": {
@@ -2021,7 +2021,7 @@
       "source_index": 135,
       "topic": "Top 100 - Membership and set logic",
       "title": "T79: Bought all Grocery products",
-      "prompt_html": "Return customer_ids that have purchased EVERY product in the Grocery category.",
+      "prompt_html": "Using <code>orders</code>, <code>order_items</code>, and <code>products</code>, find customers who purchased every product in the Grocery category. Return each qualifying customer ID. <strong>Tables:</strong> <code>orders</code>, <code>order_items</code>, <code>products</code>",
       "hint": "Filter to Grocery, count distinct products per customer, compare to the Grocery product count.",
       "solution_sql": "SELECT o.customer_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE p.category = 'Grocery'\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.product_id) = (SELECT COUNT(*) FROM products WHERE category = 'Grocery');",
       "evaluation": {
@@ -2036,7 +2036,7 @@
       "source_index": 136,
       "topic": "Top 100 - Membership and set logic",
       "title": "T80: Bought both AlphaPad and BetaPhone",
-      "prompt_html": "Return customer_ids that have purchased BOTH product AlphaPad and product BetaPhone.",
+      "prompt_html": "Using <code>orders</code>, <code>order_items</code>, and <code>products</code>, find customers who purchased both AlphaPad and BetaPhone. Return each qualifying customer ID. <strong>Tables:</strong> <code>orders</code>, <code>order_items</code>, <code>products</code>",
       "hint": "Filter to the two names, group by customer, HAVING COUNT(DISTINCT product) = 2.",
       "solution_sql": "SELECT o.customer_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE p.product_name IN ('AlphaPad', 'BetaPhone')\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.product_name) = 2;",
       "evaluation": {
@@ -2051,7 +2051,7 @@
       "source_index": 137,
       "topic": "Top 100 - Membership and set logic",
       "title": "T81: January but not February",
-      "prompt_html": "Return customer_ids with at least one order in January 2026 but NONE in February 2026.",
+      "prompt_html": "Using <code>orders</code>, find customers with at least one order in January 2026 and no orders in February 2026. Return each customer ID once. <strong>Tables:</strong> <code>orders</code>",
       "hint": "January set minus February set: IN plus NOT IN (or EXISTS / NOT EXISTS).",
       "solution_sql": "SELECT DISTINCT customer_id\nFROM orders\nWHERE order_date BETWEEN '2026-01-01' AND '2026-01-31'\n  AND customer_id NOT IN (\n    SELECT customer_id FROM orders\n    WHERE order_date BETWEEN '2026-02-01' AND '2026-02-28'\n  );",
       "evaluation": {
@@ -2066,7 +2066,7 @@
       "source_index": 138,
       "topic": "Top 100 - Membership and set logic",
       "title": "T82: Ordered every month of 2026 H1",
-      "prompt_html": "Return customer_ids that placed at least one order in EVERY month from January through June 2026.",
+      "prompt_html": "Using <code>orders</code>, find customers who placed at least one order in every month from January through June 2026. Return each qualifying customer ID once. <strong>Tables:</strong> <code>orders</code>",
       "hint": "Distinct months per customer in the window must equal 6.",
       "solution_sql": "SELECT customer_id\nFROM orders\nWHERE order_date BETWEEN '2026-01-01' AND '2026-06-30'\nGROUP BY customer_id\nHAVING COUNT(DISTINCT MONTH(order_date)) = 6;",
       "evaluation": {
@@ -2081,7 +2081,7 @@
       "source_index": 139,
       "topic": "Top 100 - Membership and set logic",
       "title": "T83: Sold in every quarter of 2025",
-      "prompt_html": "Return product_names sold (via order_items) in ALL four quarters of 2025.",
+      "prompt_html": "Using <code>order_items</code>, <code>orders</code>, and <code>products</code>, find products sold in all four quarters of 2025. Return each product name. <strong>Tables:</strong> <code>order_items</code>, <code>orders</code>, <code>products</code>",
       "hint": "QUARTER(order_date) distinct count = 4 per product.",
       "solution_sql": "SELECT p.product_name\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE YEAR(o.order_date) = 2025\nGROUP BY p.product_id, p.product_name\nHAVING COUNT(DISTINCT QUARTER(o.order_date)) = 4;",
       "evaluation": {
@@ -2096,7 +2096,7 @@
       "source_index": 140,
       "topic": "Top 100 - Membership and set logic",
       "title": "T84: At least 3 categories",
-      "prompt_html": "Return customer_ids that purchased from at least 3 different categories.",
+      "prompt_html": "Using <code>orders</code>, <code>order_items</code>, and <code>products</code>, find customers who purchased products from at least three distinct categories. Return each qualifying customer ID. <strong>Tables:</strong> <code>orders</code>, <code>order_items</code>, <code>products</code>",
       "hint": "COUNT(DISTINCT category) >= 3 in HAVING.",
       "solution_sql": "SELECT o.customer_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY o.customer_id\nHAVING COUNT(DISTINCT p.category) >= 3;",
       "evaluation": {
@@ -2111,7 +2111,7 @@
       "source_index": 141,
       "topic": "Top 100 - Membership and set logic",
       "title": "T85: Product bought by every buyer",
-      "prompt_html": "Return product_names purchased by EVERY customer who has ever placed an order (relational division).",
+      "prompt_html": "Using <code>order_items</code>, <code>orders</code>, and <code>products</code>, find products purchased by every customer who has placed an order. Return each matching product name. <strong>Tables:</strong> <code>order_items</code>, <code>orders</code>, <code>products</code>",
       "hint": "Distinct buyers per product must equal the count of distinct ordering customers.",
       "solution_sql": "SELECT p.product_name\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.product_id, p.product_name\nHAVING COUNT(DISTINCT o.customer_id) = (SELECT COUNT(DISTINCT customer_id) FROM orders);",
       "evaluation": {
@@ -2126,7 +2126,7 @@
       "source_index": 142,
       "topic": "Top 100 - Gaps, islands and streaks",
       "title": "T86: Longest login streak per user",
-      "prompt_html": "Return user_id and the length of their longest run of CONSECUTIVE daily logins (<code>longest_streak</code>).",
+      "prompt_html": "Using <code>logins</code>, calculate each user's longest streak of logins on consecutive calendar days. Return user ID and streak length as <code>longest_streak</code>. <strong>Tables:</strong> <code>logins</code>",
       "hint": "Gaps-and-islands: date minus ROW_NUMBER (as a day index via DATEDIFF from a fixed date) is constant within a streak.",
       "solution_sql": "WITH d AS (\n  SELECT DISTINCT user_id, login_date,\n         DATEDIFF(login_date, '2026-01-01') AS di\n  FROM logins\n),\nruns AS (\n  SELECT user_id,\n         di - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY di) AS grp\n  FROM d\n)\nSELECT user_id, MAX(cnt) AS longest_streak\nFROM (SELECT user_id, grp, COUNT(*) AS cnt FROM runs GROUP BY user_id, grp) x\nGROUP BY user_id;",
       "evaluation": {
@@ -2141,7 +2141,7 @@
       "source_index": 143,
       "topic": "Top 100 - Gaps, islands and streaks",
       "title": "T87: Gaps in the order_id sequence",
-      "prompt_html": "Return each order_id that has NO order_id + 1 following it, excluding the maximum id - these mark where gaps start.",
+      "prompt_html": "Using <code>orders</code>, find order IDs that are followed by a gap in the ID sequence. Return each such ID as <code>gap_after</code>, excluding the maximum order ID. <strong>Tables:</strong> <code>orders</code>",
       "hint": "Self anti-join: LEFT JOIN orders b ON b.order_id = a.order_id + 1, keep NULLs, exclude MAX.",
       "solution_sql": "SELECT a.order_id AS gap_after\nFROM orders a\nLEFT JOIN orders b ON b.order_id = a.order_id + 1\nWHERE b.order_id IS NULL\n  AND a.order_id < (SELECT MAX(order_id) FROM orders);",
       "evaluation": {
@@ -2156,7 +2156,7 @@
       "source_index": 144,
       "topic": "Top 100 - Gaps, islands and streaks",
       "title": "T88: Login gap starters",
-      "prompt_html": "Return user_id and login_date for logins where the user did NOT log in the next calendar day (excluding each users final login).",
+      "prompt_html": "Using <code>logins</code>, find each login that was not followed by a login for the same user on the next calendar day. Return user ID and login date, excluding each user's final login. <strong>Tables:</strong> <code>logins</code>",
       "hint": "Anti self-join on user and date + 1 day; exclude the per-user MAX date.",
       "solution_sql": "SELECT a.user_id, a.login_date\nFROM logins a\nLEFT JOIN logins b ON b.user_id = a.user_id\n                  AND b.login_date = DATE_ADD(a.login_date, INTERVAL 1 DAY)\nWHERE b.login_id IS NULL\n  AND a.login_date < (SELECT MAX(login_date) FROM logins m WHERE m.user_id = a.user_id);",
       "evaluation": {
@@ -2171,7 +2171,7 @@
       "source_index": 145,
       "topic": "Top 100 - Gaps, islands and streaks",
       "title": "T89: Consecutive 500-plus days",
-      "prompt_html": "Return pairs of CONSECUTIVE calendar dates (day1, day2) where the total order amount exceeded 500 on BOTH days.",
+      "prompt_html": "Using <code>orders</code>, total order amounts by date and find pairs of consecutive calendar dates on which the total exceeded $500 on both days. Return the two dates as <code>day1</code> and <code>day2</code>. <strong>Tables:</strong> <code>orders</code>",
       "hint": "Daily totals CTE, self-join day to day + 1, both totals > 500.",
       "solution_sql": "WITH daily AS (\n  SELECT order_date, SUM(amount) AS total\n  FROM orders GROUP BY order_date\n)\nSELECT a.order_date AS day1, b.order_date AS day2\nFROM daily a\nJOIN daily b ON b.order_date = DATE_ADD(a.order_date, INTERVAL 1 DAY)\nWHERE a.total > 500 AND b.total > 500;",
       "evaluation": {
@@ -2186,7 +2186,7 @@
       "source_index": 146,
       "topic": "Top 100 - Gaps, islands and streaks",
       "title": "T90: Three months of rising revenue",
-      "prompt_html": "Return product_ids whose monthly revenue (quantity * price) rose in BOTH month-over-month steps across 2026 Jan, Feb, Mar.",
+      "prompt_html": "Using <code>order_items</code>, <code>orders</code>, and <code>products</code>, calculate product revenue (quantity multiplied by product price) for January, February, and March 2026. Return product IDs whose revenue increased at each step: February above January and March above February. <strong>Tables:</strong> <code>order_items</code>, <code>orders</code>, <code>products</code>",
       "hint": "Monthly revenue CTE, LAG twice (or LAG at offsets 1 and 2), keep rows where curr > prev > prev2 in March.",
       "solution_sql": "WITH mrev AS (\n  SELECT oi.product_id, MONTH(o.order_date) AS m,\n         SUM(oi.quantity * p.price) AS rev\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN products p ON p.product_id = oi.product_id\n  WHERE o.order_date BETWEEN '2026-01-01' AND '2026-03-31'\n  GROUP BY oi.product_id, m\n),\nlagged AS (\n  SELECT product_id, m, rev,\n         LAG(rev, 1) OVER (PARTITION BY product_id ORDER BY m) AS prev1,\n         LAG(rev, 2) OVER (PARTITION BY product_id ORDER BY m) AS prev2\n  FROM mrev\n)\nSELECT product_id\nFROM lagged\nWHERE m = 3 AND rev > prev1 AND prev1 > prev2;",
       "evaluation": {
@@ -2201,7 +2201,7 @@
       "source_index": 147,
       "topic": "Top 100 - Duplicates and data quality",
       "title": "T91: Duplicate employee names",
-      "prompt_html": "Return each name appearing more than once in employees, with its count.",
+      "prompt_html": "Using <code>employees</code>, find names that occur on more than one employee row. Return each repeated name and its occurrence count. <strong>Tables:</strong> <code>employees</code>",
       "hint": "GROUP BY name, HAVING COUNT(*) > 1.",
       "solution_sql": "SELECT name, COUNT(*) AS occurrences\nFROM employees\nGROUP BY name\nHAVING COUNT(*) > 1;",
       "evaluation": {
@@ -2216,7 +2216,7 @@
       "source_index": 148,
       "topic": "Top 100 - Duplicates and data quality",
       "title": "T92: Duplicate orders on multiple columns",
-      "prompt_html": "Return customer_id, order_date, amount combinations appearing in MORE than one order, with counts.",
+      "prompt_html": "Using <code>orders</code>, find customer ID, order date, and amount combinations that appear in more than one order. Return each repeated combination and its count. <strong>Tables:</strong> <code>orders</code>",
       "hint": "GROUP BY all three, HAVING COUNT(*) > 1.",
       "solution_sql": "SELECT customer_id, order_date, amount, COUNT(*) AS occurrences\nFROM orders\nGROUP BY customer_id, order_date, amount\nHAVING COUNT(*) > 1;",
       "evaluation": {
@@ -2231,7 +2231,7 @@
       "source_index": 149,
       "topic": "Top 100 - Duplicates and data quality",
       "title": "T93: Multiple orders same day",
-      "prompt_html": "Return customer_id and order_date where a customer placed MORE than one order that day, with the count.",
+      "prompt_html": "Using <code>orders</code>, find customer and date combinations where the customer placed more than one order that day. Return customer ID, order date, and order count. <strong>Tables:</strong> <code>orders</code>",
       "hint": "GROUP BY customer and date; HAVING count > 1.",
       "solution_sql": "SELECT customer_id, order_date, COUNT(*) AS orders_that_day\nFROM orders\nGROUP BY customer_id, order_date\nHAVING COUNT(*) > 1;",
       "evaluation": {
@@ -2246,7 +2246,7 @@
       "source_index": 150,
       "topic": "Top 100 - Duplicates and data quality",
       "title": "T94: Same product twice in one day",
-      "prompt_html": "Return customer_id, product_id, order_date where the same customer bought the same product in MORE than one order on the same date.",
+      "prompt_html": "Using <code>orders</code> and <code>order_items</code>, find cases where the same customer bought the same product in multiple orders on the same date. Return customer ID, product ID, and order date for each matching combination. <strong>Tables:</strong> <code>orders</code>, <code>order_items</code>",
       "hint": "Join orders to order_items; group by customer, product, date; HAVING COUNT(DISTINCT order_id) > 1.",
       "solution_sql": "SELECT o.customer_id, oi.product_id, o.order_date\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nGROUP BY o.customer_id, oi.product_id, o.order_date\nHAVING COUNT(DISTINCT o.order_id) > 1;",
       "evaluation": {
@@ -2261,7 +2261,7 @@
       "source_index": 151,
       "topic": "Top 100 - Duplicates and data quality",
       "title": "T95: Diff two tables both ways",
-      "prompt_html": "Compare employees to employees_archive: return emp_id, name, and a <code>side</code> column (<code>live_only</code> or <code>archive_only</code>) for rows whose FULL column set does not match the other table. Changed rows appear on both sides; missing or extra rows on one.",
+      "prompt_html": "Using <code>employees</code> and <code>employees_archive</code>, compare rows across all employee columns. Return employee ID, name, and a <code>side</code> label (<code>live_only</code> or <code>archive_only</code>) for rows without an identical counterpart. Changed records should appear once on each side; missing records appear only on their existing side. <strong>Tables:</strong> <code>employees</code>, <code>employees_archive</code>",
       "hint": "Two anti-joins matching on every column, glued with UNION ALL. NOT EXISTS with all columns compared is cleanest.",
       "solution_sql": "SELECT e.emp_id, e.name, 'live_only' AS side\nFROM employees e\nWHERE NOT EXISTS (\n  SELECT 1 FROM employees_archive a\n  WHERE a.emp_id = e.emp_id AND a.name = e.name\n    AND a.department_id = e.department_id\n    AND COALESCE(a.manager_id, -1) = COALESCE(e.manager_id, -1)\n    AND a.salary = e.salary AND a.hire_date = e.hire_date\n    AND a.job_title = e.job_title AND a.gender = e.gender\n)\nUNION ALL\nSELECT a.emp_id, a.name, 'archive_only'\nFROM employees_archive a\nWHERE NOT EXISTS (\n  SELECT 1 FROM employees e\n  WHERE e.emp_id = a.emp_id AND e.name = a.name\n    AND e.department_id = a.department_id\n    AND COALESCE(e.manager_id, -1) = COALESCE(a.manager_id, -1)\n    AND e.salary = a.salary AND e.hire_date = a.hire_date\n    AND e.job_title = a.job_title AND e.gender = a.gender\n);",
       "evaluation": {
@@ -2276,7 +2276,7 @@
       "source_index": 152,
       "topic": "Top 100 - Advanced and misc",
       "title": "T96: Median salary without percentile functions",
-      "prompt_html": "Return the median employee salary (<code>median_salary</code>) using ROW_NUMBER and COUNT - no percentile functions.",
+      "prompt_html": "Using <code>employees</code>, calculate the median salary without percentile functions. Return one value aliased <code>median_salary</code>; for an even number of employees, the median is the average of the two middle salaries. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Number the sorted rows, count them in the same window, average the middle one or two: rn IN ((c+1)/2, (c+2)/2).",
       "solution_sql": "WITH ranked AS (\n  SELECT salary,\n         ROW_NUMBER() OVER (ORDER BY salary) AS rn,\n         COUNT(*) OVER () AS c\n  FROM employees\n)\nSELECT AVG(salary) AS median_salary\nFROM ranked\nWHERE rn IN ((c + 1) / 2, (c + 2) / 2);",
       "evaluation": {
@@ -2291,7 +2291,7 @@
       "source_index": 153,
       "topic": "Top 100 - Advanced and misc",
       "title": "T97: Recursive reporting chain",
-      "prompt_html": "Return the management chain of Jack Cole up to the CEO: name and level (1 = Jack himself), in level order.",
+      "prompt_html": "Using <code>employees</code>, start with Jack Cole and follow the manager relationship upward through the reporting chain. Return each person's name and level, with Jack at level 1, in chain order. <strong>Tables:</strong> <code>employees</code>",
       "hint": "WITH RECURSIVE: anchor is Jack; each step joins the current persons manager_id to emp_id.",
       "solution_sql": "WITH RECURSIVE chain AS (\n  SELECT emp_id, name, manager_id, 1 AS lvl\n  FROM employees WHERE name = 'Jack Cole'\n  UNION ALL\n  SELECT e.emp_id, e.name, e.manager_id, c.lvl + 1\n  FROM employees e\n  JOIN chain c ON e.emp_id = c.manager_id\n)\nSELECT name, lvl FROM chain ORDER BY lvl;",
       "evaluation": {
@@ -2306,7 +2306,7 @@
       "source_index": 154,
       "topic": "Top 100 - Advanced and misc",
       "title": "T98: Overlapping bookings",
-      "prompt_html": "Return pairs of booking_ids in the SAME room whose date ranges overlap (a.start <= b.end AND b.start <= a.end). Each pair once (a.id < b.id).",
+      "prompt_html": "Using <code>bookings</code>, find pairs of bookings in the same room whose date ranges overlap, including bookings that touch on a boundary date. Return both booking IDs and room ID; include each pair once. <strong>Tables:</strong> <code>bookings</code>",
       "hint": "Self-join on room with the two-inequality overlap test.",
       "solution_sql": "SELECT a.booking_id AS booking_a, b.booking_id AS booking_b, a.room_id\nFROM bookings a\nJOIN bookings b ON b.room_id = a.room_id\n              AND a.booking_id < b.booking_id\nWHERE a.start_date <= b.end_date\n  AND b.start_date <= a.end_date;",
       "evaluation": {
@@ -2321,7 +2321,7 @@
       "source_index": 155,
       "topic": "Top 100 - Advanced and misc",
       "title": "T99: Names per department (GROUP_CONCAT)",
-      "prompt_html": "Return department_id and all employee names in it as one comma-separated string (<code>members</code>).",
+      "prompt_html": "Using <code>employees</code>, combine all employee names in each department into one comma-separated value. Return department ID and the names as <code>members</code>. <strong>Tables:</strong> <code>employees</code>",
       "hint": "GROUP_CONCAT(name) - MySQLs string aggregation.",
       "solution_sql": "SELECT department_id, GROUP_CONCAT(name) AS members\nFROM employees\nGROUP BY department_id;",
       "evaluation": {
@@ -2336,7 +2336,7 @@
       "source_index": 156,
       "topic": "Top 100 - Advanced and misc",
       "title": "T100: First letter equals last letter",
-      "prompt_html": "Return employee names whose first and last letters match, case-insensitively.",
+      "prompt_html": "Using <code>employees</code>, find names whose first and last characters match when compared without regard to letter case. Return each matching name. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Compare LOWER(SUBSTR(name, 1, 1)) with LOWER(SUBSTR(name, -1)) - a negative SUBSTR start reads from the end, and unlike LEFT it is not a reserved word in this engine.",
       "solution_sql": "SELECT name\nFROM employees\nWHERE LOWER(SUBSTR(name, 1, 1)) = LOWER(SUBSTR(name, -1));",
       "evaluation": {
