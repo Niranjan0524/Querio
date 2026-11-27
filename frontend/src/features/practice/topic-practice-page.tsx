@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
+import { HowItWorksBanner } from "@/features/practice/workspace-panels";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
 
@@ -63,8 +64,10 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: To
         <div className="ide-topbar-actions"><a className="ide-back-link" href="/practice">← All topics</a><a className="ide-back-link" href="/dashboard">Progress</a><AccountActions /><ThemeToggle /></div>
       </nav>
       <header className="topic-practice-heading">
-        <div><p className="eyebrow">Topic practice</p><h1>{topicName ?? "SQL practice"}</h1><p>{questions.length} {questions.length === 1 ? "question" : "questions"} in this topic · Difficulty levels are estimates</p></div>
-        <span className="topic-practice-count">{activeQuestion ? `Question ${questions.indexOf(activeQuestion) + 1} of ${questions.length}` : ""}</span>
+        <div className="topic-practice-title-group"><div><p className="eyebrow">Topic practice</p><h1>{topicName ?? "SQL practice"}</h1><p>{questions.length} {questions.length === 1 ? "question" : "questions"} in this topic · Difficulty levels are estimates</p></div>
+          <span className="topic-practice-count">{activeQuestion ? `Question ${questions.indexOf(activeQuestion) + 1} of ${questions.length}` : ""}</span>
+        </div>
+        <HowItWorksBanner />
       </header>
       {loading ? <div className="catalogue-message" role="status">Loading topic questions…</div> : error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !questions.length ? (
         <div className="catalogue-message catalogue-error" role="alert">This topic could not be found. <a href="/practice">Browse all topics</a>.</div>
