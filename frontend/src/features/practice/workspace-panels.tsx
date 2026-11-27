@@ -12,6 +12,17 @@ export type PracticeQueryOutput = QueryResultMessage
   | AnswerCheckErrorMessage;
 export interface ExpectedOutputState { status: "idle" | "loading" | "ready" | "error"; result?: QueryResultData; message?: string }
 
+export const HowItWorksBanner = memo(function HowItWorksBanner() {
+  return <aside className="how-it-works-banner" aria-label="How practice works">
+    <span className="how-it-works-icon" aria-hidden="true">✳</span>
+    <div>
+      <span className="detail-label">How it works</span>
+      <p>Write one SQL statement, run it to inspect your output, then check it against the expected result.</p>
+      <span className="ide-local-note"><i /> Runs privately in your browser</span>
+    </div>
+  </aside>;
+});
+
 function displayCell(value: string | number | null) {
   return value === null ? "NULL" : String(value);
 }
@@ -103,7 +114,6 @@ export const QuestionPanel = memo(function QuestionPanel({ question, expected }:
       <button className="hint-toggle ide-hint-toggle" aria-expanded={hintOpen} onClick={() => setHintOpen((open) => !open)} type="button"><span aria-hidden="true">✳</span>{hintOpen ? "Hide hint" : "Get a hint"}<span className="hint-chevron">{hintOpen ? "−" : "+"}</span></button>
       {hintOpen && <p className="hint-content">{question.hint}</p>}
     </div>
-    <div className="ide-side-note"><span className="detail-label">How it works</span><p>Write one SQL statement, run it to inspect your output, then check it against the expected result.</p><span className="ide-local-note"><i /> Runs privately in your browser</span></div>
     <section className="expected-output-card" aria-labelledby="expected-output-title" aria-live="polite">
       <div className="expected-output-heading"><h2 id="expected-output-title">Expected output</h2>{expected.status === "ready" && expected.result && <span>{expected.result.rows.length}{expected.result.truncated ? "+" : ""} rows</span>}</div>
       {expected.status === "loading" && <p className="expected-output-message" role="status">Loading expected result…</p>}

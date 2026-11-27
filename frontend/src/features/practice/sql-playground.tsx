@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadDatasetManifest, type DatasetManifest, type ReferenceQuestion } from "@/lib/content";
 import { recordQuestionAttempt } from "@/features/progress/progress-store";
-import { DatabasePanel, PlaygroundCard, QuestionPanel, type PracticeEngineState, type PracticeQueryOutput } from "./workspace-panels";
+import { DatabasePanel, HowItWorksBanner, PlaygroundCard, QuestionPanel, type PracticeEngineState, type PracticeQueryOutput } from "./workspace-panels";
 import type {
   QueryResultData,
   SqlWorkerResponse,
@@ -347,6 +347,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
 
   return (
     <div className={`practice-workspace ${activeQuestion ? `ide-workspace ${databaseOpen ? "database-expanded" : "database-collapsed"}` : "sample-workspace"}`}>
+      {activeQuestion && <HowItWorksBanner />}
       <DatabasePanel activeQuestion={activeQuestion} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} />
       <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
       {activeQuestion && <QuestionPanel key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} />}

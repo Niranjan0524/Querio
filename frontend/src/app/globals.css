@@ -812,12 +812,13 @@ footer { font-size: 14px; }
 /* In the question workspace, keep the challenge beside the editor and the DB to its right. */
 .ide-workspace.database-expanded {
   grid-template-columns: minmax(250px, 0.9fr) minmax(390px, 1.8fr) minmax(200px, 0.73fr);
-  grid-template-areas: "toggle toggle toggle" "question editor database";
+  grid-template-areas: "banner banner banner" "toggle toggle toggle" "question editor database";
 }
 .ide-workspace.database-collapsed {
   grid-template-columns: minmax(250px, 0.9fr) minmax(390px, 1.8fr);
-  grid-template-areas: "toggle toggle" "question editor";
+  grid-template-areas: "banner banner" "toggle toggle" "question editor";
 }
+.ide-workspace .how-it-works-banner { grid-area: banner; }
 .ide-workspace .ide-database-toggle { grid-area: toggle; }
 .ide-workspace .ide-database-panel { grid-area: database; }
 .ide-workspace .playground-card { grid-area: editor; }
@@ -826,19 +827,20 @@ footer { font-size: 14px; }
 @media (max-width: 900px) and (min-width: 681px) {
   .ide-workspace.database-expanded {
     grid-template-columns: minmax(230px, 0.9fr) minmax(0, 1.5fr);
-    grid-template-areas: "toggle toggle" "question editor" "database database";
+    grid-template-areas: "banner banner" "toggle toggle" "question editor" "database database";
   }
   .ide-workspace.database-collapsed {
     grid-template-columns: minmax(230px, 0.9fr) minmax(0, 1.5fr);
-    grid-template-areas: "toggle toggle" "question editor";
+    grid-template-areas: "banner banner" "toggle toggle" "question editor";
   }
 }
 
 @media (max-width: 680px) {
-  .ide-workspace .ide-database-toggle { order: 0; }
-  .ide-workspace .ide-question-panel { order: 1; }
-  .ide-workspace .playground-card { order: 2; }
-  .ide-workspace .ide-database-panel { order: 3; }
+  .ide-workspace .how-it-works-banner { order: 0; }
+  .ide-workspace .ide-database-toggle { order: 1; }
+  .ide-workspace .ide-question-panel { order: 2; }
+  .ide-workspace .playground-card { order: 3; }
+  .ide-workspace .ide-database-panel { order: 4; }
 }
 
 /* Bound the output area so large result sets scroll without stretching the workspace. */
@@ -894,13 +896,56 @@ footer { font-size: 14px; }
   .ide-workspace .ide-question-panel,
   .ide-workspace .ide-database-panel,
   .ide-workspace .playground-card {
-    height: clamp(460px, 72vh, 680px);
+    height: clamp(520px, 80vh, 760px);
     min-height: 0;
   }
   .ide-workspace .ide-question-panel,
   .ide-workspace .ide-database-panel { overflow: hidden; }
   .ide-workspace .sql-editor { min-height: clamp(180px, 30vh, 340px); }
   .ide-workspace .result-panel { height: clamp(180px, 21vh, 240px); min-height: 180px; }
+}
+
+.how-it-works-banner {
+  position: relative;
+  display: flex;
+  width: min(430px, 100%);
+  min-height: 88px;
+  gap: 14px;
+  align-items: flex-start;
+  margin: 0 12px 4px auto;
+  padding: 15px 18px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface) 90%, var(--olive) 10%);
+  box-shadow: var(--shadow);
+}
+.how-it-works-banner::before {
+  position: absolute;
+  top: -20px;
+  left: 26px;
+  width: 1px;
+  height: 20px;
+  background: var(--olive);
+  content: "";
+}
+.how-it-works-banner::after {
+  position: absolute;
+  top: -25px;
+  left: 22px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--olive);
+  border-radius: 50%;
+  background: var(--surface);
+  content: "";
+}
+.how-it-works-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--accent); background: var(--page); }
+.how-it-works-banner .detail-label { display: block; margin-bottom: 4px; }
+.how-it-works-banner p { margin: 0 0 7px; color: var(--ink); font-size: 13px; line-height: 1.45; }
+.how-it-works-banner .ide-local-note { font-size: 11px; }
+
+@media (max-width: 680px) {
+  .how-it-works-banner { width: min(100%, 430px); margin-right: 0; padding: 12px 14px; }
 }
 
 /* Nested table disclosure: animate the schema open/closed without shifting other workspace panels. */
