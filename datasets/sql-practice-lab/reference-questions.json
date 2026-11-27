@@ -596,7 +596,7 @@
       "source_index": 40,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B4: Spiky categories",
-      "prompt_html": "Return each <code>merchant_category</code> whose largest single transaction is more than 3 times its average transaction, with both numbers (max and average, average rounded to 2 decimals).",
+      "prompt_html": "Using <code>transactions</code>, calculate the largest transaction amount and average amount for each merchant category. Return categories whose maximum is more than three times their average; round the average to two decimals. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "Two aggregates in one HAVING: MAX(amount) > 3 * AVG(amount).",
       "solution_sql": "SELECT merchant_category, MAX(amount) AS max_amt,\n       ROUND(AVG(amount), 2) AS avg_amt\nFROM transactions\nGROUP BY merchant_category\nHAVING MAX(amount) > 3 * AVG(amount);",
       "evaluation": {
@@ -611,7 +611,7 @@
       "source_index": 41,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B5: Account activity span",
-      "prompt_html": "For each account with transactions, return <code>account_id</code>, first transaction date, last transaction date, and the number of days between them (<code>span_days</code>).",
+      "prompt_html": "Using <code>transactions</code>, find the first and last transaction dates for each account that has transactions. Return the account ID, both dates, and the number of days between them as <code>span_days</code>. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "MIN, MAX, and DATEDIFF(MAX(...), MIN(...)) in one grouped query.",
       "solution_sql": "SELECT account_id,\n       MIN(transaction_date) AS first_txn,\n       MAX(transaction_date) AS last_txn,\n       DATEDIFF(MAX(transaction_date), MIN(transaction_date)) AS span_days\nFROM transactions\nGROUP BY account_id;",
       "evaluation": {
@@ -626,7 +626,7 @@
       "source_index": 42,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B6: Approval rate per product",
-      "prompt_html": "From <code>applications</code> (the <code>approved</code> column is 1 or 0), return each <code>product_id</code> with its number of applications and approval rate as a percent rounded to 1 decimal.",
+      "prompt_html": "Using <code>applications</code>, calculate the number of applications and approval rate for each product ID. Treat <code>approved</code> as 1 for approved and 0 otherwise; return the rate as a percentage rounded to one decimal place. <strong>Tables:</strong> <code>applications</code>",
       "hint": "SUM(approved) is the approved count; divide by COUNT(*) with a 100.0 multiplier.",
       "solution_sql": "SELECT product_id, COUNT(*) AS num_apps,\n       ROUND(100.0 * SUM(approved) / COUNT(*), 1) AS approval_rate\nFROM applications\nGROUP BY product_id;",
       "evaluation": {
@@ -641,7 +641,7 @@
       "source_index": 43,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B7: Did both A and B",
-      "prompt_html": "Return the <code>customer_id</code> of customers who have transactions in BOTH the <code>grocery</code> and <code>travel</code> categories.",
+      "prompt_html": "Using <code>accounts</code> and <code>transactions</code>, find customers with transactions in both the grocery and travel categories. Return each qualifying <code>customer_id</code> once. <strong>Tables:</strong> <code>accounts</code>, <code>transactions</code>",
       "hint": "Filter to the two categories, group by customer, HAVING COUNT(DISTINCT category) = 2.",
       "solution_sql": "SELECT a.customer_id\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE t.merchant_category IN ('grocery', 'travel')\nGROUP BY a.customer_id\nHAVING COUNT(DISTINCT t.merchant_category) = 2;",
       "evaluation": {
@@ -656,7 +656,7 @@
       "source_index": 44,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B8: Busiest day of the week",
-      "prompt_html": "Return the single day of the week (e.g. <code>Monday</code>) with the most transactions, and its count. Break ties alphabetically by day name.",
+      "prompt_html": "Using <code>transactions</code>, count transactions by day of the week. Return the day with the highest count and that count; if days tie, choose the day name that comes first alphabetically. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "DAYNAME(transaction_date), GROUP BY it, ORDER BY count DESC then day name, LIMIT 1.",
       "solution_sql": "SELECT DAYNAME(transaction_date) AS day_name, COUNT(*) AS num_txns\nFROM transactions\nGROUP BY day_name\nORDER BY num_txns DESC, day_name\nLIMIT 1;",
       "evaluation": {
@@ -671,7 +671,7 @@
       "source_index": 45,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B9: Cumulative customer growth",
-      "prompt_html": "Return each signup month (<code>YYYY-MM</code>), the number of new customers that month, and the running total of customers so far (<code>running_customers</code>), in chronological order.",
+      "prompt_html": "Using <code>customers</code>, count new signups by month. Return each month as <code>YYYY-MM</code>, its signup count, and the cumulative number of customers through that month as <code>running_customers</code>, in chronological order. <strong>Tables:</strong> <code>customers</code>",
       "hint": "Monthly counts in a CTE, then SUM(cnt) OVER (ORDER BY month) for the running total.",
       "solution_sql": "WITH monthly AS (\n  SELECT DATE_FORMAT(signup_date, '%Y-%m') AS m, COUNT(*) AS new_customers\n  FROM customers\n  GROUP BY m\n)\nSELECT m, new_customers,\n       SUM(new_customers) OVER (ORDER BY m) AS running_customers\nFROM monthly\nORDER BY m;",
       "evaluation": {
@@ -686,7 +686,7 @@
       "source_index": 46,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B10: Largest payment per method",
-      "prompt_html": "For each payment <code>method</code>, return the method, the <code>customer_id</code> who made the single largest payment, and that <code>amount</code>.",
+      "prompt_html": "Using <code>payments</code>, find the single largest payment for each payment method. Return the method, the paying customer's ID, and the payment amount. <strong>Tables:</strong> <code>payments</code>",
       "hint": "ROW_NUMBER() OVER (PARTITION BY method ORDER BY amount DESC) in a subquery; keep rn = 1.",
       "solution_sql": "SELECT method, customer_id, amount\nFROM (\n  SELECT p.*, ROW_NUMBER() OVER (PARTITION BY method\n                                 ORDER BY amount DESC, payment_id) AS rn\n  FROM payments p\n) x\nWHERE rn = 1;",
       "evaluation": {
@@ -701,7 +701,7 @@
       "source_index": 47,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B11: Unified activity feed (UNION)",
-      "prompt_html": "Build one activity feed for customer 1: a row per event with <code>event_type</code> ('transaction' or 'payment'), <code>event_date</code>, and <code>amount</code>. Transactions come through the accounts join; payments directly. Order by date.",
+      "prompt_html": "Using <code>accounts</code>, <code>transactions</code>, and <code>payments</code>, build one activity feed for customer 1. Include one row per transaction or payment with event type, event date, and amount; order by event date. <strong>Tables:</strong> <code>accounts</code>, <code>transactions</code>, <code>payments</code>",
       "hint": "Two SELECTs with matching column lists glued by UNION ALL, then one ORDER BY at the end. Literal strings make the event_type column.",
       "solution_sql": "SELECT 'transaction' AS event_type, t.transaction_date AS event_date, t.amount\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE a.customer_id = 1\nUNION ALL\nSELECT 'payment', payment_date, amount\nFROM payments\nWHERE customer_id = 1\nORDER BY event_date;",
       "evaluation": {
@@ -716,7 +716,7 @@
       "source_index": 48,
       "topic": "Bonus drills (mixed difficulty)",
       "title": "B12: Second-largest per account",
-      "prompt_html": "For each account with at least 2 transactions, return <code>account_id</code> and the amount of its SECOND-largest transaction. Break amount ties by lower transaction_id first.",
+      "prompt_html": "Using <code>transactions</code>, find the second-largest transaction for every account with at least two transactions. Return the account ID and amount; when amounts tie, rank the lower transaction ID first. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "Same ROW_NUMBER pattern as top-1, but keep rn = 2. Accounts with fewer than 2 transactions drop out naturally.",
       "solution_sql": "SELECT account_id, amount AS second_largest\nFROM (\n  SELECT t.*, ROW_NUMBER() OVER (PARTITION BY account_id\n                                 ORDER BY amount DESC, transaction_id) AS rn\n  FROM transactions t\n) x\nWHERE rn = 2;",
       "evaluation": {
@@ -731,7 +731,7 @@
       "source_index": 49,
       "topic": "Servicing and risk analytics",
       "title": "N1: Payment gap report",
-      "prompt_html": "Servicing teams track how long since each customer last paid. Using 2026-06-30 as \"today\": return <code>customer_id</code>, their latest <code>payment_date</code>, and <code>days_since</code> for customers whose most recent payment is MORE than 45 days old. <em>Days-since-last-activity reports are bread and butter in servicing analytics.</em>",
+      "prompt_html": "Using <code>payments</code>, find customers whose most recent payment was more than 45 days before June 30, 2026. Return customer ID, most recent payment date, and elapsed days as <code>days_since</code>. <strong>Tables:</strong> <code>payments</code>",
       "hint": "Group payments by customer, take MAX(payment_date), compute DATEDIFF against 2026-06-30, filter in HAVING. A customer at exactly 45 days does not qualify.",
       "solution_sql": "SELECT customer_id,\n       MAX(payment_date) AS last_payment,\n       DATEDIFF('2026-06-30', MAX(payment_date)) AS days_since\nFROM payments\nGROUP BY customer_id\nHAVING DATEDIFF('2026-06-30', MAX(payment_date)) > 45;",
       "evaluation": {
@@ -746,7 +746,7 @@
       "source_index": 50,
       "topic": "Servicing and risk analytics",
       "title": "N2: KYC completeness report",
-      "prompt_html": "Build a data-quality exceptions report with columns <code>customer_id</code>, <code>name</code>, <code>issue_type</code>. One row per issue: 'missing_score' for customers with a NULL credit score, and 'no_account' for customers with no accounts. A customer with both issues appears twice. <em>KYC work is largely finding exactly these gaps.</em>",
+      "prompt_html": "Using <code>customers</code> and <code>accounts</code>, create a data-quality report with customer ID, name, and issue type. Report <code>missing_score</code> for a NULL credit score and <code>no_account</code> when the customer has no account. Show a separate row for each issue, so a customer may appear twice. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>",
       "hint": "Two SELECTs with a literal issue_type column, glued with UNION ALL. The second one is the anti-join pattern.",
       "solution_sql": "SELECT customer_id, name, 'missing_score' AS issue_type\nFROM customers\nWHERE credit_score IS NULL\nUNION ALL\nSELECT c.customer_id, c.name, 'no_account' AS issue_type\nFROM customers c\nLEFT JOIN accounts a ON a.customer_id = c.customer_id\nWHERE a.account_id IS NULL;",
       "evaluation": {
@@ -761,7 +761,7 @@
       "source_index": 51,
       "topic": "Servicing and risk analytics",
       "title": "N3: Payer retention March to April",
-      "prompt_html": "Of the customers who made a payment in March 2026, what percent also made a payment in April 2026? Return one number rounded to 1 decimal, aliased <code>retention_pct</code>. <em>Month-over-month retention is a core loss-mitigation and servicing metric.</em>",
+      "prompt_html": "Using <code>payments</code>, calculate payment retention from March to April 2026: of the customers who paid in March, what percentage also paid in April? Return one value rounded to one decimal place as <code>retention_pct</code>. <strong>Tables:</strong> <code>payments</code>",
       "hint": "CTE of distinct March payers. Then 100.0 * count of those who appear among distinct April payers / count of March payers. An IN subquery inside a CASE works well.",
       "solution_sql": "WITH mar AS (\n  SELECT DISTINCT customer_id FROM payments\n  WHERE payment_date BETWEEN '2026-03-01' AND '2026-03-31'\n),\napr AS (\n  SELECT DISTINCT customer_id FROM payments\n  WHERE payment_date BETWEEN '2026-04-01' AND '2026-04-30'\n)\nSELECT ROUND(100.0 * SUM(CASE WHEN m.customer_id IN (SELECT customer_id FROM apr)\n                              THEN 1 ELSE 0 END) / COUNT(*), 1) AS retention_pct\nFROM mar m;",
       "evaluation": {
@@ -776,7 +776,7 @@
       "source_index": 52,
       "topic": "Servicing and risk analytics",
       "title": "N4: Exposure by account status",
-      "prompt_html": "Return each account <code>status</code>, the total <code>credit_limit</code> in that status, and its percent of all credit limit, rounded to 1 decimal (<code>pct_of_exposure</code>). <em>\"How much exposure sits in each bucket\" is the first question in any loss conversation.</em>",
+      "prompt_html": "Using <code>accounts</code>, total credit limits by account status and calculate each status's percentage of the total credit limit. Return status, total limit, and percentage as <code>pct_of_exposure</code>, rounded to one decimal place. <strong>Tables:</strong> <code>accounts</code>",
       "hint": "GROUP BY status; for the percent, divide by SUM(SUM(credit_limit)) OVER () - a window over an aggregate - or use a scalar subquery.",
       "solution_sql": "SELECT status,\n       SUM(credit_limit) AS total_limit,\n       ROUND(100.0 * SUM(credit_limit) / SUM(SUM(credit_limit)) OVER (), 1) AS pct_of_exposure\nFROM accounts\nGROUP BY status;",
       "evaluation": {
@@ -791,7 +791,7 @@
       "source_index": 53,
       "topic": "Servicing and risk analytics",
       "title": "N5: Payment cadence",
-      "prompt_html": "For each customer with at least 2 payments, return <code>customer_id</code> and their average number of days between consecutive payments, rounded to 1 decimal (<code>avg_gap_days</code>). <em>Payment cadence changes are an early delinquency signal.</em>",
+      "prompt_html": "Using <code>payments</code>, calculate the average number of days between consecutive payments for each customer with at least two payments. Return customer ID and the average gap rounded to one decimal place as <code>avg_gap_days</code>. <strong>Tables:</strong> <code>payments</code>",
       "hint": "LAG(payment_date) per customer ordered by date in a CTE, DATEDIFF current vs previous, then AVG per customer (the first payment has a NULL gap and AVG skips it). HAVING COUNT filters the 1-payment customers.",
       "solution_sql": "WITH gaps AS (\n  SELECT customer_id,\n         DATEDIFF(payment_date,\n                  LAG(payment_date) OVER (PARTITION BY customer_id\n                                          ORDER BY payment_date, payment_id)) AS gap\n  FROM payments\n)\nSELECT customer_id, ROUND(AVG(gap), 1) AS avg_gap_days\nFROM gaps\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
       "evaluation": {
@@ -806,7 +806,7 @@
       "source_index": 54,
       "topic": "Servicing and risk analytics",
       "title": "N6: High-risk flag list",
-      "prompt_html": "Return the <code>name</code> of customers with a credit score below 650 who ALSO have at least one closed account. <em>Combining a risk attribute with a behavior attribute is the standard segmentation shape.</em>",
+      "prompt_html": "Using <code>customers</code> and <code>accounts</code>, find customers with a credit score below 650 who have at least one closed account. Return each matching customer name once. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>",
       "hint": "Join customers to accounts, filter score < 650 (NULL scores fail this comparison, which is correct here) and status = closed. DISTINCT in case of multiple closed accounts.",
       "solution_sql": "SELECT DISTINCT c.name\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nWHERE c.credit_score < 650\n  AND a.status = 'closed';",
       "evaluation": {
@@ -821,7 +821,7 @@
       "source_index": 55,
       "topic": "Servicing and risk analytics",
       "title": "N7: Pareto of spend",
-      "prompt_html": "Rank merchant categories by total spend (highest first) and add a running cumulative percent of all spend, rounded to 1 decimal (<code>cum_pct</code>). Return category, total spend rounded to 2 decimals, and cum_pct. <em>The \"which categories make up 80% of volume\" Pareto view is a senior-analyst staple.</em>",
+      "prompt_html": "Using <code>transactions</code>, rank merchant categories by total spend from highest to lowest. Return each category, its total spend rounded to two decimals, and its cumulative share of all spend as <code>cum_pct</code>, rounded to one decimal place. <strong>Tables:</strong> <code>transactions</code>",
       "hint": "Aggregate per category in a CTE, then SUM(spend) OVER (ORDER BY spend DESC) / SUM(spend) OVER () - a running window divided by a full window.",
       "solution_sql": "WITH cat AS (\n  SELECT merchant_category, SUM(amount) AS spend\n  FROM transactions\n  GROUP BY merchant_category\n)\nSELECT merchant_category, ROUND(spend, 2) AS spend,\n       ROUND(100.0 * SUM(spend) OVER (ORDER BY spend DESC)\n             / SUM(spend) OVER (), 1) AS cum_pct\nFROM cat\nORDER BY spend DESC;",
       "evaluation": {
@@ -836,7 +836,7 @@
       "source_index": 56,
       "topic": "Servicing and risk analytics",
       "title": "N8: Cash share by month",
-      "prompt_html": "For each month (<code>YYYY-MM</code>) of payments, return the percent of payment DOLLARS that came in as cash, rounded to 1 decimal (<code>cash_pct</code>), in chronological order. <em>Payment-mix shifts are a servicing health indicator.</em>",
+      "prompt_html": "Using <code>payments</code>, calculate for each payment month the percentage of payment dollars received in cash. Return the month as <code>YYYY-MM</code> and <code>cash_pct</code> rounded to one decimal place, in chronological order. <strong>Tables:</strong> <code>payments</code>",
       "hint": "Conditional aggregation inside a percent: SUM(CASE WHEN method = cash THEN amount ELSE 0 END) / SUM(amount), grouped by DATE_FORMAT month.",
       "solution_sql": "SELECT DATE_FORMAT(payment_date, '%Y-%m') AS pay_month,\n       ROUND(100.0 * SUM(CASE WHEN method = 'cash' THEN amount ELSE 0 END)\n             / SUM(amount), 1) AS cash_pct\nFROM payments\nGROUP BY pay_month\nORDER BY pay_month;",
       "evaluation": {
@@ -851,7 +851,7 @@
       "source_index": 57,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T1: Second highest salary",
-      "prompt_html": "Return the second highest distinct salary in <code>employees</code>, aliased <code>second_highest</code>.",
+      "prompt_html": "Using <code>employees</code>, find the second-highest distinct salary in the company. Return one value aliased <code>second_highest</code>. <strong>Tables:</strong> <code>employees</code>",
       "hint": "MAX below MAX, or ORDER BY DESC LIMIT 1 OFFSET 1 on DISTINCT salaries.",
       "solution_sql": "SELECT MAX(salary) AS second_highest\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);",
       "evaluation": {
@@ -866,7 +866,7 @@
       "source_index": 58,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T2: RANK vs DENSE_RANK demo",
-      "prompt_html": "For Engineering (department_id 1), return name, salary, RANK() and DENSE_RANK() by salary descending. Notice how the 95,000 tie affects each.",
+      "prompt_html": "Using <code>employees</code>, rank Engineering employees (department ID 1) by salary from highest to lowest. Return each name and salary with both <code>RANK</code> and <code>DENSE_RANK</code> values so the effect of tied salaries is visible. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Two window functions side by side, same ORDER BY.",
       "solution_sql": "SELECT name, salary,\n       RANK()       OVER (ORDER BY salary DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk\nFROM employees\nWHERE department_id = 1;",
       "evaluation": {
@@ -881,7 +881,7 @@
       "source_index": 59,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T3: Third highest distinct salary",
-      "prompt_html": "Return the third highest DISTINCT salary using DENSE_RANK, aliased <code>third_highest</code>.",
+      "prompt_html": "Using <code>employees</code>, find the third-highest distinct salary in the company. Return one value aliased <code>third_highest</code>. <strong>Tables:</strong> <code>employees</code>",
       "hint": "DENSE_RANK over distinct salaries in a subquery; keep rank 3.",
       "solution_sql": "SELECT salary AS third_highest\nFROM (\n  SELECT DISTINCT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS r\n  FROM employees\n) x\nWHERE r = 3;",
       "evaluation": {
@@ -896,7 +896,7 @@
       "source_index": 60,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T4: Fifth highest with LIMIT OFFSET",
-      "prompt_html": "Return the 5th highest distinct salary using ORDER BY with LIMIT and OFFSET, aliased <code>fifth_highest</code>.",
+      "prompt_html": "Using <code>employees</code>, find the fifth-highest distinct salary in the company. Return one value using <code>LIMIT</code> and <code>OFFSET</code>, aliased <code>fifth_highest</code>. <strong>Tables:</strong> <code>employees</code>",
       "hint": "DISTINCT first, sort descending, skip 4, take 1.",
       "solution_sql": "SELECT DISTINCT salary AS fifth_highest\nFROM employees\nORDER BY salary DESC\nLIMIT 1 OFFSET 4;",
       "evaluation": {
@@ -911,7 +911,7 @@
       "source_index": 61,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T5: Second highest per department, no windows",
-      "prompt_html": "For each department_id, return the second highest DISTINCT salary WITHOUT window functions, aliased <code>second_sal</code>.",
+      "prompt_html": "Using <code>employees</code>, find the second-highest distinct salary in every department without using window functions. Return department ID and salary as <code>second_sal</code>; departments without a second distinct salary do not produce a row. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Per department: MAX(salary) below that departments MAX - a correlated subquery inside a grouped query.",
       "solution_sql": "SELECT department_id, MAX(salary) AS second_sal\nFROM employees e\nWHERE salary < (SELECT MAX(salary) FROM employees m\n                WHERE m.department_id = e.department_id)\nGROUP BY department_id;",
       "evaluation": {
@@ -926,7 +926,7 @@
       "source_index": 62,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T6: Top 3 products by quantity per category",
-      "prompt_html": "Using order_items and products: return each categorys top 3 products by total quantity sold: category, product_name, total_qty. Break ties alphabetically by product name.",
+      "prompt_html": "Using <code>order_items</code> and <code>products</code>, total units sold for each product within each category. Return the three highest-selling products per category with category, product name, and quantity as <code>total_qty</code>; break ties alphabetically by product name. <strong>Tables:</strong> <code>order_items</code>, <code>products</code>",
       "hint": "Aggregate per product in a CTE, ROW_NUMBER partitioned by category, keep rn <= 3.",
       "solution_sql": "WITH pq AS (\n  SELECT p.category, p.product_name, SUM(oi.quantity) AS total_qty\n  FROM order_items oi\n  JOIN products p ON p.product_id = oi.product_id\n  GROUP BY p.category, p.product_name\n)\nSELECT category, product_name, total_qty\nFROM (\n  SELECT pq.*, ROW_NUMBER() OVER (PARTITION BY category\n                                  ORDER BY total_qty DESC, product_name) AS rn\n  FROM pq\n) x\nWHERE rn <= 3;",
       "evaluation": {
@@ -941,7 +941,7 @@
       "source_index": 63,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T7: Top 5 paid per department",
-      "prompt_html": "Return the top 5 highest paid employees per department: department_id, name, salary. Break salary ties by name.",
+      "prompt_html": "Using <code>employees</code>, find the five highest-paid employees in each department. Return department ID, employee name, and salary; break salary ties alphabetically by name. <strong>Tables:</strong> <code>employees</code>",
       "hint": "ROW_NUMBER partitioned by department, rn <= 5.",
       "solution_sql": "SELECT department_id, name, salary\nFROM (\n  SELECT e.*, ROW_NUMBER() OVER (PARTITION BY department_id\n                                 ORDER BY salary DESC, name) AS rn\n  FROM employees e\n) x\nWHERE rn <= 5;",
       "evaluation": {
@@ -956,7 +956,7 @@
       "source_index": 64,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T8: Top 10 percent in department",
-      "prompt_html": "Return name, department_id, salary of employees in the top 10 percent of salary WITHIN their department (PERCENT_RANK >= 0.9).",
+      "prompt_html": "Using <code>employees</code>, find employees in the top 10 percent of salaries within their own department. Return name, department ID, and salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "PERCENT_RANK() OVER (PARTITION BY dept ORDER BY salary) in a subquery; filter outside.",
       "solution_sql": "SELECT name, department_id, salary\nFROM (\n  SELECT e.*, PERCENT_RANK() OVER (PARTITION BY department_id\n                                   ORDER BY salary) AS pr\n  FROM employees e\n) x\nWHERE pr >= 0.9;",
       "evaluation": {
@@ -971,7 +971,7 @@
       "source_index": 65,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T9: Top 5 percent company-wide",
-      "prompt_html": "Return name and salary of employees in the top 5 percent of salaries company-wide (PERCENT_RANK >= 0.95).",
+      "prompt_html": "Using <code>employees</code>, find employees in the top 5 percent of salaries across the company. Return each employee's name and salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Same pattern without the PARTITION BY.",
       "solution_sql": "SELECT name, salary\nFROM (\n  SELECT name, salary, PERCENT_RANK() OVER (ORDER BY salary) AS pr\n  FROM employees\n) x\nWHERE pr >= 0.95;",
       "evaluation": {
@@ -986,7 +986,7 @@
       "source_index": 66,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T10: Second most expensive per category",
-      "prompt_html": "Return each categorys second most expensive product: category, product_name, price.",
+      "prompt_html": "Using <code>products</code>, find the second-most-expensive product in each category. Return category, product name, and price. <strong>Tables:</strong> <code>products</code>",
       "hint": "ROW_NUMBER by price descending within category; keep rn = 2.",
       "solution_sql": "SELECT category, product_name, price\nFROM (\n  SELECT p.*, ROW_NUMBER() OVER (PARTITION BY category\n                                 ORDER BY price DESC) AS rn\n  FROM products p\n) x\nWHERE rn = 2;",
       "evaluation": {
@@ -1001,7 +1001,7 @@
       "source_index": 67,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T11: Second most recent order per customer",
-      "prompt_html": "For customers with 2+ orders: return customer_id and the order_date of their SECOND most recent order. Break same-date ties by higher order_id first.",
+      "prompt_html": "Using <code>orders</code>, find the second-most-recent order for every customer with at least two orders. Return customer ID and order date; for orders on the same date, rank the higher order ID first. <strong>Tables:</strong> <code>orders</code>",
       "hint": "ROW_NUMBER per customer ordered by date DESC, order_id DESC; keep rn = 2.",
       "solution_sql": "SELECT customer_id, order_date\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id\n                                 ORDER BY order_date DESC, order_id DESC) AS rn\n  FROM orders o\n) x\nWHERE rn = 2;",
       "evaluation": {
@@ -1016,7 +1016,7 @@
       "source_index": 68,
       "topic": "Top 100 - Ranking and Top-N",
       "title": "T12: Highest paid employee per department",
-      "prompt_html": "Return department_id, name, salary of the employee(s) earning the department maximum (include both if tied).",
+      "prompt_html": "Using <code>employees</code>, find the highest-paid employee or employees in each department. Return department ID, name, and salary; include all employees tied for the department maximum. <strong>Tables:</strong> <code>employees</code>",
       "hint": "RANK (not ROW_NUMBER) so ties both appear, or a correlated MAX comparison.",
       "solution_sql": "SELECT department_id, name, salary\nFROM (\n  SELECT e.*, RANK() OVER (PARTITION BY department_id\n                           ORDER BY salary DESC) AS r\n  FROM employees e\n) x\nWHERE r = 1;",
       "evaluation": {
@@ -1031,7 +1031,7 @@
       "source_index": 69,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T13: Earn more than their manager",
-      "prompt_html": "Return employee name, their salary, manager name, manager salary for employees earning strictly more than their manager.",
+      "prompt_html": "Using <code>employees</code>, find employees who earn more than their manager. Return the employee's name and salary alongside the manager's name and salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Self-join employees to employees on manager_id = emp_id.",
       "solution_sql": "SELECT e.name AS employee, e.salary,\n       m.name AS manager, m.salary AS manager_salary\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nWHERE e.salary > m.salary;",
       "evaluation": {
@@ -1046,7 +1046,7 @@
       "source_index": 70,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T14: Same salary as their manager",
-      "prompt_html": "Return the names of employees whose salary equals their managers salary.",
+      "prompt_html": "Using <code>employees</code>, find employees whose salary exactly matches their manager's salary. Return their names. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Same self-join, equality condition.",
       "solution_sql": "SELECT e.name\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nWHERE e.salary = m.salary;",
       "evaluation": {
@@ -1061,7 +1061,7 @@
       "source_index": 71,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T15: Employee and manager names",
-      "prompt_html": "Return each employees name and their managers name (employees with no manager excluded), aliased <code>employee</code> and <code>manager</code>.",
+      "prompt_html": "Using <code>employees</code>, pair each employee with their manager. Return the employee and manager names as <code>employee</code> and <code>manager</code>; omit employees who have no manager. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Plain INNER self-join.",
       "solution_sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id;",
       "evaluation": {
@@ -1076,7 +1076,7 @@
       "source_index": 72,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T16: Hired before their manager",
-      "prompt_html": "Return employee name, their hire_date, manager name, manager hire_date for employees hired BEFORE their manager.",
+      "prompt_html": "Using <code>employees</code>, find employees hired before their manager. Return both names and hire dates, labeling the manager's date <code>manager_hire</code>. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Self-join and compare hire dates.",
       "solution_sql": "SELECT e.name AS employee, e.hire_date,\n       m.name AS manager, m.hire_date AS manager_hire\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nWHERE e.hire_date < m.hire_date;",
       "evaluation": {
@@ -1091,7 +1091,7 @@
       "source_index": 73,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T17: Salary gap to manager",
-      "prompt_html": "Return employee name, salary, and the difference manager_salary - employee_salary aliased <code>gap_to_manager</code> for all employees with a manager.",
+      "prompt_html": "Using <code>employees</code>, calculate the salary difference between each employee and their manager. For employees with a manager, return the employee name, employee salary, and manager salary minus employee salary as <code>gap_to_manager</code>. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Self-join; subtraction in SELECT.",
       "solution_sql": "SELECT e.name, e.salary,\n       m.salary - e.salary AS gap_to_manager\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id;",
       "evaluation": {
@@ -1106,7 +1106,7 @@
       "source_index": 74,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T18: Earn more than all subordinates",
-      "prompt_html": "Return the names of managers (anyone with at least one report) who earn strictly more than EVERY one of their direct reports.",
+      "prompt_html": "Using <code>employees</code>, find managers who have at least one direct report and earn more than every direct report. Return the manager names. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Join manager to reports, group by manager, HAVING manager salary > MAX(report salary).",
       "solution_sql": "SELECT m.name\nFROM employees m\nJOIN employees e ON e.manager_id = m.emp_id\nGROUP BY m.emp_id, m.name, m.salary\nHAVING m.salary > MAX(e.salary);",
       "evaluation": {
@@ -1121,7 +1121,7 @@
       "source_index": 75,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T19: Same-department pairs",
-      "prompt_html": "Return every pair of employees in the same department: name_a, name_b, department_id, each pair once, no self-pairs.",
+      "prompt_html": "Using <code>employees</code>, list every pair of employees in the same department. Return both names and department ID; exclude self-pairs and include each pair only once, not again in reverse order. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Self-join on department with a.emp_id < b.emp_id.",
       "solution_sql": "SELECT a.name AS name_a, b.name AS name_b, a.department_id\nFROM employees a\nJOIN employees b ON b.department_id = a.department_id\n               AND a.emp_id < b.emp_id;",
       "evaluation": {
@@ -1136,7 +1136,7 @@
       "source_index": 76,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T20: Most direct reports",
-      "prompt_html": "Return the manager name with the most direct reports, and the count. Break ties alphabetically.",
+      "prompt_html": "Using <code>employees</code>, find the manager with the most direct reports. Return the manager name and report count; break ties alphabetically by manager name. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Join reports to managers, GROUP BY manager, ORDER BY count DESC LIMIT 1.",
       "solution_sql": "SELECT m.name, COUNT(*) AS reports\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nGROUP BY m.emp_id, m.name\nORDER BY reports DESC, m.name\nLIMIT 1;",
       "evaluation": {
@@ -1151,7 +1151,7 @@
       "source_index": 77,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T21: Managers managing no one",
-      "prompt_html": "Return the names of employees with job_title = <code>Manager</code> to whom NO other employee reports.",
+      "prompt_html": "Using <code>employees</code>, find employees with the job title <code>Manager</code> who have no direct reports. Return their names. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Anti-join: LEFT JOIN reports and keep NULLs, or NOT EXISTS.",
       "solution_sql": "SELECT m.name\nFROM employees m\nLEFT JOIN employees e ON e.manager_id = m.emp_id\nWHERE m.job_title = 'Manager'\n  AND e.emp_id IS NULL;",
       "evaluation": {
@@ -1166,7 +1166,7 @@
       "source_index": 78,
       "topic": "Top 100 - Joins and self-joins",
       "title": "T22: Most common product pairs",
-      "prompt_html": "Using order_items: return pairs of product_ids that appear together in the same order, with how many orders they co-occur in, most frequent first (break ties by the pair ids). Each pair once (a < b).",
+      "prompt_html": "Using <code>order_items</code>, find pairs of different products that occur together in the same order. Return both product IDs and the number of orders containing the pair, most frequent first; break ties by product IDs and include each pair once. <strong>Tables:</strong> <code>order_items</code>",
       "hint": "Self-join order_items on order_id with a.product_id < b.product_id, then GROUP BY the pair.",
       "solution_sql": "SELECT a.product_id AS prod_a, b.product_id AS prod_b, COUNT(*) AS together\nFROM order_items a\nJOIN order_items b ON b.order_id = a.order_id\n                  AND a.product_id < b.product_id\nGROUP BY a.product_id, b.product_id\nORDER BY together DESC, prod_a, prod_b;",
       "evaluation": {
