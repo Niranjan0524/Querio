@@ -1,8 +1,10 @@
 package config
 
 import (
+	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -16,6 +18,10 @@ type Config struct {
 }
 
 func Load() (Config, error) {
+	if err := loadDotEnv(); err != nil {
+		return Config{}, err
+	}
+
 	cfg := Config{
 		APIAddr:       envOr("API_ADDR", ":8080"),
 		MySQLDSN:      strings.TrimSpace(os.Getenv("MYSQL_DSN")),
@@ -41,6 +47,71 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("API_ALLOWED_ORIGIN must not be empty")
 	}
 	return cfg, nil
+}
+
+// loadDotEnv loads a local .env file without overriding variables already set
+// in the process environment. It supports launching from either backend/ or
+// the repository root.
+func loadDotEnv() error {
+	workingDir, err := os.Getwd()
+	if err != nil {
+		return fmt.Errorf("find working directory for .env: %w", err)
+	}
+
+	for _, candidate := range []string{filepath.Join(workingDir, ".env"), filepath.Join(workingDir, "backend", ".env")} {
+		if _, err := os.Stat(candidate); err == nil {
+			return loadDotEnvFile(candidate)
+		} else if !os.IsNotExist(err) {
+			return fmt.Errorf("check %s: %w", candidate, err)
+		}
+	}
+	return nil
+}
+
+func loadDotEnvFile(path string) error {
+	file, err := os.Open(path)
+	if err != nil {
+		return fmt.Errorf("open local environment file: %w", err)
+	}
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	for lineNumber := 1; scanner.Scan(); lineNumber++ {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+
+		key, value, found := strings.Cut(line, "=")
+		key = strings.TrimSpace(key)
+		if !found || key == "" {
+			return fmt.Errorf("invalid entry in local environment file at line %d", lineNumber)
+		}
+		if _, exists := os.LookupEnv(key); exists {
+			continue
+		}
+
+		value = strings.TrimSpace(value)
+		if strings.HasPrefix(value, "\"") {
+			unquoted, err := strconv.Unquote(value)
+			if err != nil {
+				return fmt.Errorf("invalid quoted value in local environment file at line %d", lineNumber)
+			}
+			value = unquoted
+		} else if len(value) >= 2 && strings.HasPrefix(value, "'") && strings.HasSuffix(value, "'") {
+			value = value[1 : len(value)-1]
+		} else if comment := strings.Index(value, " #"); comment >= 0 {
+			value = strings.TrimSpace(value[:comment])
+		}
+
+		if err := os.Setenv(key, value); err != nil {
+			return fmt.Errorf("load local environment variable %s: %w", key, err)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return fmt.Errorf("read local environment file: %w", err)
+	}
+	return nil
 }
 
 func envOr(key, fallback string) string {
