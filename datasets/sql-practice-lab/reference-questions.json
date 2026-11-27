@@ -1181,7 +1181,7 @@
       "source_index": 79,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T23: Departments with no employees",
-      "prompt_html": "Return department_name of departments that have no employees.",
+      "prompt_html": "Using <code>departments</code> and <code>employees</code>, find departments that have no employees. Return each department name. <strong>Tables:</strong> <code>departments</code>, <code>employees</code>",
       "hint": "LEFT JOIN employees, keep the NULL side.",
       "solution_sql": "SELECT d.department_name\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nWHERE e.emp_id IS NULL;",
       "evaluation": {
@@ -1196,7 +1196,7 @@
       "source_index": 80,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T24: Customers with no orders",
-      "prompt_html": "Return the names of customers who have never placed an order.",
+      "prompt_html": "Using <code>customers</code> and <code>orders</code>, find customers who have never placed an order. Return their names. <strong>Tables:</strong> <code>customers</code>, <code>orders</code>",
       "hint": "LEFT JOIN orders on customer_id; IS NULL filter.",
       "solution_sql": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_id IS NULL;",
       "evaluation": {
@@ -1211,7 +1211,7 @@
       "source_index": 81,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T25: Products never sold (LEFT JOIN)",
-      "prompt_html": "Return product_name of products with no rows in order_items, using the LEFT JOIN pattern.",
+      "prompt_html": "Using <code>products</code> and <code>order_items</code>, find products with no matching order-item rows. Return the product names using a left-join approach. <strong>Tables:</strong> <code>products</code>, <code>order_items</code>",
       "hint": "LEFT JOIN order_items; WHERE item is NULL.",
       "solution_sql": "SELECT p.product_name\nFROM products p\nLEFT JOIN order_items oi ON oi.product_id = p.product_id\nWHERE oi.item_id IS NULL;",
       "evaluation": {
@@ -1226,7 +1226,7 @@
       "source_index": 82,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T26: Products never sold (NOT EXISTS)",
-      "prompt_html": "Same result as the previous question, but written with NOT EXISTS instead of a LEFT JOIN.",
+      "prompt_html": "Using <code>products</code> and <code>order_items</code>, find products that have never appeared in an order item. Return the product names using <code>NOT EXISTS</code>. <strong>Tables:</strong> <code>products</code>, <code>order_items</code>",
       "hint": "Correlated NOT EXISTS subquery on order_items.",
       "solution_sql": "SELECT p.product_name\nFROM products p\nWHERE NOT EXISTS (\n  SELECT 1 FROM order_items oi\n  WHERE oi.product_id = p.product_id\n);",
       "evaluation": {
@@ -1241,7 +1241,7 @@
       "source_index": 83,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T27: Sales reps with no sales",
-      "prompt_html": "Return the names of employees with job_title <code>Sales Rep</code> who appear as rep_id on ZERO orders.",
+      "prompt_html": "Using <code>employees</code> and <code>orders</code>, find employees whose job title is <code>Sales Rep</code> and who are not listed as the representative on any order. Return their names. <strong>Tables:</strong> <code>employees</code>, <code>orders</code>",
       "hint": "Anti-join employees (filtered to reps) against orders.rep_id.",
       "solution_sql": "SELECT e.name\nFROM employees e\nLEFT JOIN orders o ON o.rep_id = e.emp_id\nWHERE e.job_title = 'Sales Rep'\n  AND o.order_id IS NULL;",
       "evaluation": {
@@ -1256,7 +1256,7 @@
       "source_index": 84,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T28: Employees with no salary history",
-      "prompt_html": "Return the names of employees with no rows in salary_history.",
+      "prompt_html": "Using <code>employees</code> and <code>salary_history</code>, find employees with no salary-history records. Return their names. <strong>Tables:</strong> <code>employees</code>, <code>salary_history</code>",
       "hint": "LEFT JOIN salary_history; IS NULL.",
       "solution_sql": "SELECT e.name\nFROM employees e\nLEFT JOIN salary_history sh ON sh.emp_id = e.emp_id\nWHERE sh.hist_id IS NULL;",
       "evaluation": {
@@ -1271,7 +1271,7 @@
       "source_index": 85,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T29: Users who never logged in",
-      "prompt_html": "Return the names of customers with no rows in logins (logins.user_id matches customers.customer_id).",
+      "prompt_html": "Using <code>customers</code> and <code>logins</code>, find customers who have never logged in. Match <code>logins.user_id</code> to <code>customers.customer_id</code> and return customer names. <strong>Tables:</strong> <code>customers</code>, <code>logins</code>",
       "hint": "Anti-join customers to logins.",
       "solution_sql": "SELECT c.name\nFROM customers c\nLEFT JOIN logins l ON l.user_id = c.customer_id\nWHERE l.login_id IS NULL;",
       "evaluation": {
@@ -1286,7 +1286,7 @@
       "source_index": 86,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T30: Employees with no manager",
-      "prompt_html": "Return the names of employees whose manager_id is NULL.",
+      "prompt_html": "Using <code>employees</code>, find employees whose <code>manager_id</code> is NULL. Return their names. <strong>Tables:</strong> <code>employees</code>",
       "hint": "A simple IS NULL filter - no join needed.",
       "solution_sql": "SELECT name\nFROM employees\nWHERE manager_id IS NULL;",
       "evaluation": {
@@ -1301,7 +1301,7 @@
       "source_index": 87,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T31: Department headcounts including zero",
-      "prompt_html": "Return every department_name with its employee count, INCLUDING departments with zero employees, largest first then name.",
+      "prompt_html": "Using <code>departments</code> and <code>employees</code>, return every department with its employee headcount, including departments with no employees. Sort by headcount from highest to lowest, then department name alphabetically. <strong>Tables:</strong> <code>departments</code>, <code>employees</code>",
       "hint": "LEFT JOIN and COUNT the employee key (not COUNT(*)).",
       "solution_sql": "SELECT d.department_name, COUNT(e.emp_id) AS headcount\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nGROUP BY d.department_id, d.department_name\nORDER BY headcount DESC, d.department_name;",
       "evaluation": {
@@ -1316,7 +1316,7 @@
       "source_index": 88,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T32: Everyone plus manager, NULL-safe",
-      "prompt_html": "Return every employees name and their managers name, showing NULL for those without a manager.",
+      "prompt_html": "Using <code>employees</code>, return every employee's name and their manager's name. Include employees without a manager, showing NULL for the manager name. <strong>Tables:</strong> <code>employees</code>",
       "hint": "LEFT self-join instead of INNER.",
       "solution_sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.emp_id = e.manager_id;",
       "evaluation": {
@@ -1331,7 +1331,7 @@
       "source_index": 89,
       "topic": "Top 100 - Anti-joins and missing data",
       "title": "T33: Bought once, never reordered",
-      "prompt_html": "Return customer_id and product_name for customer-product combinations purchased in EXACTLY one order.",
+      "prompt_html": "Using <code>orders</code>, <code>order_items</code>, and <code>products</code>, find customer-product pairs where the product was purchased in exactly one distinct order. Return customer ID and product name. <strong>Tables:</strong> <code>orders</code>, <code>order_items</code>, <code>products</code>",
       "hint": "Join orders to order_items, group by customer and product, HAVING COUNT(DISTINCT order_id) = 1.",
       "solution_sql": "SELECT o.customer_id, p.product_name\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY o.customer_id, p.product_id, p.product_name\nHAVING COUNT(DISTINCT o.order_id) = 1;",
       "evaluation": {
@@ -1346,7 +1346,7 @@
       "source_index": 90,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T34: Departments with more than 3 employees",
-      "prompt_html": "Return department_id and employee count for departments with more than 3 employees.",
+      "prompt_html": "Using <code>employees</code>, count employees in each department. Return department ID and count only for departments with more than three employees. <strong>Tables:</strong> <code>employees</code>",
       "hint": "GROUP BY plus HAVING COUNT(*).",
       "solution_sql": "SELECT department_id, COUNT(*) AS num_employees\nFROM employees\nGROUP BY department_id\nHAVING COUNT(*) > 3;",
       "evaluation": {
@@ -1361,7 +1361,7 @@
       "source_index": 91,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T35: Department with highest average salary",
-      "prompt_html": "Return the department_id and average salary of the single department with the highest average salary.",
+      "prompt_html": "Using <code>employees</code>, calculate average salary for each department and return the department with the highest average and that average salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "GROUP BY, ORDER BY the average descending, LIMIT 1.",
       "solution_sql": "SELECT department_id, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department_id\nORDER BY avg_salary DESC\nLIMIT 1;",
       "evaluation": {
@@ -1376,7 +1376,7 @@
       "source_index": 92,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T36: Headcount per job title",
-      "prompt_html": "Return each job_title and how many employees hold it.",
+      "prompt_html": "Using <code>employees</code>, count employees by job title. Return one row per title with its employee count. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Simple GROUP BY count.",
       "solution_sql": "SELECT job_title, COUNT(*) AS num_employees\nFROM employees\nGROUP BY job_title;",
       "evaluation": {
@@ -1391,7 +1391,7 @@
       "source_index": 93,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T37: Biggest department",
-      "prompt_html": "Return the department_id with the most employees and the count.",
+      "prompt_html": "Using <code>employees</code>, find the department with the largest employee headcount. Return its department ID and count. <strong>Tables:</strong> <code>employees</code>",
       "hint": "GROUP BY, ORDER BY count DESC, LIMIT 1.",
       "solution_sql": "SELECT department_id, COUNT(*) AS headcount\nFROM employees\nGROUP BY department_id\nORDER BY headcount DESC\nLIMIT 1;",
       "evaluation": {
@@ -1406,7 +1406,7 @@
       "source_index": 94,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T38: Average salary by department and title",
-      "prompt_html": "Return department_id, job_title, and average salary for each combination.",
+      "prompt_html": "Using <code>employees</code>, calculate average salary for every department and job-title combination. Return department ID, job title, and average salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "GROUP BY two columns.",
       "solution_sql": "SELECT department_id, job_title, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department_id, job_title;",
       "evaluation": {
@@ -1421,7 +1421,7 @@
       "source_index": 95,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T39: Hires per year",
-      "prompt_html": "Return each hire year and the number of employees hired that year, in year order.",
+      "prompt_html": "Using <code>employees</code>, count hires by calendar year. Return each hire year and its count, ordered by year. <strong>Tables:</strong> <code>employees</code>",
       "hint": "GROUP BY YEAR(hire_date).",
       "solution_sql": "SELECT YEAR(hire_date) AS hire_year, COUNT(*) AS hires\nFROM employees\nGROUP BY hire_year\nORDER BY hire_year;",
       "evaluation": {
@@ -1436,7 +1436,7 @@
       "source_index": 96,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T40: Departments beating the company average",
-      "prompt_html": "Return department_id and average salary for departments whose average exceeds the overall company average.",
+      "prompt_html": "Using <code>employees</code>, calculate average salary by department and compare it with the overall company average. Return departments whose average is higher, along with their department ID and average salary. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Scalar subquery for the overall average inside HAVING.",
       "solution_sql": "SELECT department_id, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department_id\nHAVING AVG(salary) > (SELECT AVG(salary) FROM employees);",
       "evaluation": {
@@ -1451,7 +1451,7 @@
       "source_index": 97,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T41: Majority earning above 70k",
-      "prompt_html": "Return department_ids where MORE than 50 percent of employees earn above 70,000.",
+      "prompt_html": "Using <code>employees</code>, find departments where more than half of employees earn over $70,000. Return each qualifying department ID. <strong>Tables:</strong> <code>employees</code>",
       "hint": "AVG of a CASE (1/0) gives the share directly; compare in HAVING.",
       "solution_sql": "SELECT department_id\nFROM employees\nGROUP BY department_id\nHAVING AVG(CASE WHEN salary > 70000 THEN 1.0 ELSE 0 END) > 0.5;",
       "evaluation": {
@@ -1466,7 +1466,7 @@
       "source_index": 98,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T42: Share of workforce per department",
-      "prompt_html": "Return department_id, headcount, and its percent of all employees rounded to 1 decimal (<code>pct</code>).",
+      "prompt_html": "Using <code>employees</code>, return each department's headcount and its percentage of all employees, rounded to one decimal place and aliased <code>pct</code>. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Divide by a window SUM over the aggregate, or a scalar subquery COUNT.",
       "solution_sql": "SELECT department_id, COUNT(*) AS headcount,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct\nFROM employees\nGROUP BY department_id;",
       "evaluation": {
@@ -1481,7 +1481,7 @@
       "source_index": 99,
       "topic": "Top 100 - Aggregation and HAVING",
       "title": "T43: Revenue and orders per city",
-      "prompt_html": "Join orders to customers: return each city with total order amount and number of orders.",
+      "prompt_html": "Using <code>orders</code> and <code>customers</code>, calculate total order amount and order count for each customer city. Return city, revenue, and number of orders. <strong>Tables:</strong> <code>orders</code>, <code>customers</code>",
       "hint": "Two aggregates after one join, grouped by city.",
       "solution_sql": "SELECT c.city, SUM(o.amount) AS revenue, COUNT(*) AS num_orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.city;",
       "evaluation": {
@@ -1496,7 +1496,7 @@
       "source_index": 100,
       "topic": "Top 100 - Conditional aggregation and pivots",
       "title": "T44: Gender counts per department",
-      "prompt_html": "Return department_id with two columns: males and females (counts), one row per department.",
+      "prompt_html": "Using <code>employees</code>, count male and female employees within each department. Return one row per department represented in the employee table, with counts in <code>males</code> and <code>females</code> columns. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Two SUM(CASE WHEN gender = ... THEN 1 ELSE 0 END) columns.",
       "solution_sql": "SELECT department_id,\n       SUM(CASE WHEN gender = 'M' THEN 1 ELSE 0 END) AS males,\n       SUM(CASE WHEN gender = 'F' THEN 1 ELSE 0 END) AS females\nFROM employees\nGROUP BY department_id;",
       "evaluation": {
@@ -1511,7 +1511,7 @@
       "source_index": 101,
       "topic": "Top 100 - Conditional aggregation and pivots",
       "title": "T45: Male to female ratio",
-      "prompt_html": "Return department_id and the ratio males / females rounded to 2 decimals (<code>mf_ratio</code>). Use NULLIF so a zero-female department returns NULL instead of erroring.",
+      "prompt_html": "Using <code>employees</code>, calculate the male-to-female employee count ratio for each department. Return department ID and the ratio rounded to two decimals as <code>mf_ratio</code>; return NULL when the department has no female employees. <strong>Tables:</strong> <code>employees</code>",
       "hint": "Divide the two conditional sums; wrap the denominator in NULLIF(x, 0).",
       "solution_sql": "SELECT department_id,\n       ROUND(1.0 * SUM(CASE WHEN gender = 'M' THEN 1 ELSE 0 END)\n           / NULLIF(SUM(CASE WHEN gender = 'F' THEN 1 ELSE 0 END), 0), 2) AS mf_ratio\nFROM employees\nGROUP BY department_id;",
       "evaluation": {
@@ -1526,7 +1526,7 @@
       "source_index": 102,
       "topic": "Top 100 - Conditional aggregation and pivots",
       "title": "T46: Pivot: monthly revenue per product",
-      "prompt_html": "For 2026 Jan-Mar: return product_name with three columns jan_rev, feb_rev, mar_rev = SUM(quantity * price) in each month. Products with no 2026 Q1 sales excluded (INNER joins are fine).",
+      "prompt_html": "Using <code>order_items</code>, <code>orders</code>, and <code>products</code>, calculate product revenue for January, February, and March 2026, where revenue is quantity multiplied by product price. Return product name and monthly totals as <code>jan_rev</code>, <code>feb_rev</code>, and <code>mar_rev</code>. Exclude products with no sales in the quarter. <strong>Tables:</strong> <code>order_items</code>, <code>orders</code>, <code>products</code>",
       "hint": "Three SUM(CASE WHEN MONTH(...) = m THEN oi.quantity * p.price ELSE 0 END) columns.",
       "solution_sql": "SELECT p.product_name,\n       SUM(CASE WHEN MONTH(o.order_date) = 1 THEN oi.quantity * p.price ELSE 0 END) AS jan_rev,\n       SUM(CASE WHEN MONTH(o.order_date) = 2 THEN oi.quantity * p.price ELSE 0 END) AS feb_rev,\n       SUM(CASE WHEN MONTH(o.order_date) = 3 THEN oi.quantity * p.price ELSE 0 END) AS mar_rev\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.order_date BETWEEN '2026-01-01' AND '2026-03-31'\nGROUP BY p.product_id, p.product_name;",
       "evaluation": {
@@ -1541,7 +1541,7 @@
       "source_index": 103,
       "topic": "Top 100 - Conditional aggregation and pivots",
       "title": "T47: Unpivot quarterly columns",
-      "prompt_html": "You are given this wide CTE. Unpivot it into rows (product, quarter, revenue):<br><code>WITH wide AS (SELECT \"AlphaPad\" AS product, 100 AS q1, 200 AS q2, 150 AS q3, 300 AS q4)</code>",
+      "prompt_html": "Using the provided inline <code>wide</code> common table expression (no database tables), reshape its single product row into four rows. Return product, quarter (<code>Q1</code>–<code>Q4</code>), and that quarter's revenue. <strong>Tables:</strong> None (self-contained CTE)",
       "hint": "One SELECT per quarter with a literal quarter label, glued by UNION ALL.",
       "solution_sql": "WITH wide AS (SELECT 'AlphaPad' AS product, 100 AS q1, 200 AS q2, 150 AS q3, 300 AS q4)\nSELECT product, 'Q1' AS quarter, q1 AS revenue FROM wide\nUNION ALL SELECT product, 'Q2', q2 FROM wide\nUNION ALL SELECT product, 'Q3', q3 FROM wide\nUNION ALL SELECT product, 'Q4', q4 FROM wide;",
       "evaluation": {
@@ -1556,7 +1556,7 @@
       "source_index": 104,
       "topic": "Top 100 - Conditional aggregation and pivots",
       "title": "T48: Weekend vs weekday orders",
-      "prompt_html": "Return two columns in one row: weekend_orders and weekday_orders (counts) across all orders.",
+      "prompt_html": "Using <code>orders</code>, count orders placed on weekends and weekdays. Return both counts in one row as <code>weekend_orders</code> and <code>weekday_orders</code>. <strong>Tables:</strong> <code>orders</code>",
       "hint": "DAYNAME(order_date) IN (Saturday, Sunday) inside conditional sums.",
       "solution_sql": "SELECT SUM(CASE WHEN DAYNAME(order_date) IN ('Saturday','Sunday') THEN 1 ELSE 0 END) AS weekend_orders,\n       SUM(CASE WHEN DAYNAME(order_date) IN ('Saturday','Sunday') THEN 0 ELSE 1 END) AS weekday_orders\nFROM orders;",
       "evaluation": {
@@ -1571,7 +1571,7 @@
       "source_index": 105,
       "topic": "Top 100 - Conditional aggregation and pivots",
       "title": "T49: Discounted share per month",
-      "prompt_html": "For 2026 orders: return each month (YYYY-MM) and the percent of orders with discount > 0, rounded to 1 decimal, in month order.",
+      "prompt_html": "Using <code>orders</code>, calculate for each month of 2026 the percentage of orders with a discount greater than zero. Return month as <code>YYYY-MM</code> and the percentage rounded to one decimal place, in chronological order. <strong>Tables:</strong> <code>orders</code>",
       "hint": "Conditional count over total count, grouped by DATE_FORMAT month.",
       "solution_sql": "SELECT DATE_FORMAT(order_date, '%Y-%m') AS m,\n       ROUND(100.0 * SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct_discounted\nFROM orders\nWHERE YEAR(order_date) = 2026\nGROUP BY m\nORDER BY m;",
       "evaluation": {
@@ -1586,7 +1586,7 @@
       "source_index": 106,
       "topic": "Top 100 - Window functions",
       "title": "T50: Running total of salaries by department",
-      "prompt_html": "Return department_id, name, salary, and a running total of salary within the department ordered by salary descending then name.",
+      "prompt_html": "Using <code>employees</code>, return each employee's department ID, name, and salary, plus a running salary total within their department. Calculate the running total in descending salary order, breaking ties by name. <strong>Tables:</strong> <code>employees</code>",
       "hint": "SUM(salary) OVER (PARTITION BY dept ORDER BY salary DESC, name).",
       "solution_sql": "SELECT department_id, name, salary,\n       SUM(salary) OVER (PARTITION BY department_id\n                         ORDER BY salary DESC, name) AS running_total\nFROM employees;",
       "evaluation": {
@@ -1601,7 +1601,7 @@
       "source_index": 107,
       "topic": "Top 100 - Window functions",
       "title": "T51: Running total of sales by date",
-      "prompt_html": "Return each order_date with that days total amount and a running cumulative total across dates, in date order.",
+      "prompt_html": "Using <code>orders</code>, total order amounts for each order date, then calculate a cumulative total across dates. Return each date, its daily total, and the running total in date order. <strong>Tables:</strong> <code>orders</code>",
       "hint": "Daily totals in a CTE, then SUM OVER (ORDER BY date).",
       "solution_sql": "WITH daily AS (\n  SELECT order_date, SUM(amount) AS day_total\n  FROM orders GROUP BY order_date\n)\nSELECT order_date, day_total,\n       SUM(day_total) OVER (ORDER BY order_date) AS running_total\nFROM daily\nORDER BY order_date;",
       "evaluation": {
@@ -1616,7 +1616,7 @@
       "source_index": 108,
       "topic": "Top 100 - Window functions",
       "title": "T52: Salary delta vs previous hire",
-      "prompt_html": "Order employees by hire_date: return name, hire_date, salary, and salary minus the previous hires salary (<code>delta_vs_prev</code>, NULL for the first).",
+      "prompt_html": "Using <code>employees</code>, order employees by hire date (breaking ties by employee ID). Return name, hire date, salary, and the difference between each salary and the prior hire's salary as <code>delta_vs_prev</code>; the first employee has NULL. <strong>Tables:</strong> <code>employees</code>",
       "hint": "LAG(salary) OVER (ORDER BY hire_date, emp_id).",
       "solution_sql": "SELECT name, hire_date, salary,\n       salary - LAG(salary) OVER (ORDER BY hire_date, emp_id) AS delta_vs_prev\nFROM employees;",
       "evaluation": {
@@ -1631,7 +1631,7 @@
       "source_index": 109,
       "topic": "Top 100 - Window functions",
       "title": "T53: Moving average of last 3 salaries",
-      "prompt_html": "Ordered by hire_date: return name, salary, and the average of this salary and the two hired just before, rounded to 0 decimals (<code>mov_avg_3</code>).",
+      "prompt_html": "Using <code>employees</code>, order employees by hire date, breaking ties by employee ID. Return each name and salary with the average salary for that employee and up to the two preceding hires, rounded to a whole number as <code>mov_avg_3</code>. <strong>Tables:</strong> <code>employees</code>",
       "hint": "AVG(salary) OVER (ORDER BY hire_date, emp_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).",
       "solution_sql": "SELECT name, salary,\n       ROUND(AVG(salary) OVER (ORDER BY hire_date, emp_id\n             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS mov_avg_3\nFROM employees;",
       "evaluation": {
@@ -1646,7 +1646,7 @@
       "source_index": 110,
       "topic": "Top 100 - Window functions",
       "title": "T54: Monthly rep ranking that resets",
-      "prompt_html": "For 2026: return month (YYYY-MM), rep_id, that reps revenue, and their RANK within the month by revenue descending. The rank restarts every month.",
+      "prompt_html": "Using <code>orders</code>, calculate each sales representative's revenue by month in 2026 and rank representatives within each month by revenue from highest to lowest. Return month as <code>YYYY-MM</code>, rep ID, revenue, and monthly rank. <strong>Tables:</strong> <code>orders</code>",
       "hint": "GROUP BY month and rep; RANK() OVER (PARTITION BY month ORDER BY SUM(amount) DESC) - a window over an aggregate.",
       "solution_sql": "SELECT DATE_FORMAT(order_date, '%Y-%m') AS m, rep_id,\n       SUM(amount) AS revenue,\n       RANK() OVER (PARTITION BY DATE_FORMAT(order_date, '%Y-%m')\n                    ORDER BY SUM(amount) DESC) AS month_rank\nFROM orders\nWHERE YEAR(order_date) = 2026\nGROUP BY m, rep_id;",
       "evaluation": {
@@ -1661,7 +1661,7 @@
       "source_index": 111,
       "topic": "Top 100 - Window functions",
       "title": "T55: Product revenue percent change by month",
-      "prompt_html": "For product_id 9 (TrailShoes) in 2026: return month (YYYY-MM), revenue (quantity * price), and percent change vs the previous month rounded to 1 decimal (NULL for the first month), in month order.",
+      "prompt_html": "Using <code>order_items</code>, <code>orders</code>, and <code>products</code>, calculate monthly revenue for product ID 9 during 2026 (quantity multiplied by product price). Return each month, revenue, and percentage change from the previous month rounded to one decimal place; the first month has NULL change. <strong>Tables:</strong> <code>order_items</code>, <code>orders</code>, <code>products</code>",
       "hint": "Monthly revenue CTE, then LAG in the change formula.",
       "solution_sql": "WITH mrev AS (\n  SELECT DATE_FORMAT(o.order_date, '%Y-%m') AS m,\n         SUM(oi.quantity * p.price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN products p ON p.product_id = oi.product_id\n  WHERE oi.product_id = 9 AND YEAR(o.order_date) = 2026\n  GROUP BY m\n)\nSELECT m, revenue,\n       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY m))\n             / LAG(revenue) OVER (ORDER BY m), 1) AS pct_change\nFROM mrev\nORDER BY m;",
       "evaluation": {
@@ -1676,7 +1676,7 @@
       "source_index": 112,
       "topic": "Top 100 - Window functions",
       "title": "T56: Cumulative share of product revenue",
-      "prompt_html": "Return product_name, revenue (quantity * price summed), and cumulative percent of total revenue when products are ranked by revenue descending, rounded to 1 decimal, highest first. Break revenue ties by product name.",
+      "prompt_html": "Using <code>order_items</code> and <code>products</code>, total revenue by product (quantity multiplied by product price). Return products from highest revenue to lowest with product name, revenue, and cumulative percentage of total revenue rounded to one decimal place. Break revenue ties alphabetically by product name. <strong>Tables:</strong> <code>order_items</code>, <code>products</code>",
       "hint": "Per-product CTE, then running SUM OVER (ORDER BY revenue DESC) divided by SUM OVER ().",
       "solution_sql": "WITH pr AS (\n  SELECT p.product_name, SUM(oi.quantity * p.price) AS revenue\n  FROM order_items oi\n  JOIN products p ON p.product_id = oi.product_id\n  GROUP BY p.product_id, p.product_name\n)\nSELECT product_name, revenue,\n       ROUND(100.0 * SUM(revenue) OVER (ORDER BY revenue DESC, product_name)\n             / SUM(revenue) OVER (), 1) AS cum_pct\nFROM pr\nORDER BY revenue DESC, product_name;",
       "evaluation": {
@@ -1691,7 +1691,7 @@
       "source_index": 113,
       "topic": "Top 100 - Window functions",
       "title": "T57: Percent rank within department",
-      "prompt_html": "Return name, department_id, salary, and PERCENT_RANK by salary within the department rounded to 2 decimals.",
+      "prompt_html": "Using <code>employees</code>, calculate each employee's salary percentile rank within their department. Return name, department ID, salary, and <code>PERCENT_RANK</code> rounded to two decimals. <strong>Tables:</strong> <code>employees</code>",
       "hint": "PERCENT_RANK() OVER (PARTITION BY department_id ORDER BY salary).",
       "solution_sql": "SELECT name, department_id, salary,\n       ROUND(PERCENT_RANK() OVER (PARTITION BY department_id\n                                  ORDER BY salary), 2) AS pr\nFROM employees;",
       "evaluation": {
@@ -1706,7 +1706,7 @@
       "source_index": 114,
       "topic": "Top 100 - Window functions",
       "title": "T58: Cumulative orders per customer",
-      "prompt_html": "Return customer_id, order_date, order_id, and a running count of that customers orders so far (<code>order_no</code>), ordered within each customer by date then order_id.",
+      "prompt_html": "Using <code>orders</code>, number each customer's orders chronologically, breaking same-date ties by order ID. Return customer ID, order date, order ID, and the sequence number as <code>order_no</code>. <strong>Tables:</strong> <code>orders</code>",
       "hint": "ROW_NUMBER, or COUNT(*) OVER a growing frame - ROW_NUMBER is simplest.",
       "solution_sql": "SELECT customer_id, order_date, order_id,\n       ROW_NUMBER() OVER (PARTITION BY customer_id\n                          ORDER BY order_date, order_id) AS order_no\nFROM orders;",
       "evaluation": {
@@ -1721,7 +1721,7 @@
       "source_index": 115,
       "topic": "Top 100 - Window functions",
       "title": "T59: Order amount vs previous order",
-      "prompt_html": "Per customer ordered by date then order_id: return customer_id, order_date, amount, and amount minus their previous orders amount (<code>diff_vs_prev</code>, NULL for the first).",
+      "prompt_html": "Using <code>orders</code>, compare each customer's order amount with the amount of their previous order, ordered by date then order ID. Return customer ID, date, amount, and the difference as <code>diff_vs_prev</code>; the first order has NULL. <strong>Tables:</strong> <code>orders</code>",
       "hint": "LAG(amount) partitioned by customer.",
       "solution_sql": "SELECT customer_id, order_date, amount,\n       amount - LAG(amount) OVER (PARTITION BY customer_id\n                                  ORDER BY order_date, order_id) AS diff_vs_prev\nFROM orders;",
       "evaluation": {
@@ -1736,7 +1736,7 @@
       "source_index": 116,
       "topic": "Top 100 - Window functions",
       "title": "T60: Repeat rate month over month",
-      "prompt_html": "Using a month index YEAR*12+MONTH over 2026 orders: for each month, what percent of that months customers ALSO ordered the previous month? Return month_index and pct rounded to 1 decimal, in order.",
+      "prompt_html": "Using <code>orders</code>, calculate month-over-month customer repeat rate for 2026. For each month, find what percentage of customers who ordered also ordered in the immediately preceding month. Return the month index and percentage rounded to one decimal place, in order. <strong>Tables:</strong> <code>orders</code>",
       "hint": "Distinct customer-month CTE, LEFT self-join on customer and index-1, conditional count.",
       "solution_sql": "WITH cm AS (\n  SELECT DISTINCT customer_id,\n         YEAR(order_date) * 12 + MONTH(order_date) AS mi\n  FROM orders\n  WHERE order_date >= '2026-01-01'\n)\nSELECT a.mi AS month_index,\n       ROUND(100.0 * COUNT(b.customer_id) / COUNT(*), 1) AS pct_repeat\nFROM cm a\nLEFT JOIN cm b ON b.customer_id = a.customer_id AND b.mi = a.mi - 1\nGROUP BY a.mi\nORDER BY a.mi;",
       "evaluation": {
@@ -1751,7 +1751,7 @@
       "source_index": 117,
       "topic": "Top 100 - Window functions",
       "title": "T61: Latest order per customer (window)",
-      "prompt_html": "Return the FULL row (customer_id, order_id, order_date, amount) of each customers most recent order. Break same-date ties by higher order_id.",
+      "prompt_html": "Using <code>orders</code>, find each customer's most recent order. Return the full requested details—customer ID, order ID, order date, and amount—and if multiple orders share the latest date, choose the higher order ID. <strong>Tables:</strong> <code>orders</code>",
       "hint": "ROW_NUMBER DESC per customer; rn = 1 outside.",
       "solution_sql": "SELECT customer_id, order_id, order_date, amount\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id\n                                 ORDER BY order_date DESC, order_id DESC) AS rn\n  FROM orders o\n) x\nWHERE rn = 1;",
       "evaluation": {
