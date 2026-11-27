@@ -6,14 +6,14 @@ This SQLite database was extracted from the sample data embedded in `index.html`
 - **Source revision:** `304c63a372bba32cf10de63c43771263443a3773` (2026-07-19)
 - **Source license:** MIT; the original license is included in [`LICENSE`](LICENSE).
 - **Artifact:** [`practice.sqlite`](practice.sqlite)
-- **Reference questions:** [`reference-questions.json`](reference-questions.json), 156 questions
+- **Reference questions:** [`reference-questions.json`](reference-questions.json), 175 questions (156 imported and 19 original)
 - **Contents:** 15 tables, 1,147 rows total.
 - **SHA-256:** `160a05da4cd3c40980c3f32cd3f21ec31e8846892aedb8518cbaa199c82d1ea1`
 - **Format:** SQLite database file; no SQL server is required to open or query it.
 
 The source dataset contained 397 rows. This project added 50 fictional, realistic-looking rows to every table (750 supplemental rows) to provide more practice data. The added records use unique IDs and consistent references between related customers, accounts, transactions, products, orders, employees, and history rows. These supplemental rows are synthetic sample data, not records about real people or transactions.
 
-The companion JSON imports the source project's 156 question prompts, hints, reference SQL answers, topic labels, and answer-checking flags. It preserves the source ordering and records the source revision and license in the file. The source does not provide difficulty labels, so none have been inferred or added.
+The companion JSON contains 156 questions imported from the source project, preserving their order and recording the source revision and license, plus 19 original interview-style questions authored for this project. Each original question includes a SQLite-compatible reference query and table labels verified against the bundled schema. The combined question bank records imported and authored counts separately. The source does not provide difficulty labels, so none have been inferred or added. The topic previously labeled “Reported real-interview questions” is now called “Interview scenarios” because that group also includes original exercises that are not claimed to be historically reported.
 
 Treat these questions as an imported reference bank for initial content review and practice. Review the prompts and SQL against this repository's modified dataset and the browser SQLite engine before publishing them in the app. The platform's separate plan for an original, curated starter bank of approximately 60–100 questions remains in place; these imported questions do not replace that work.
 

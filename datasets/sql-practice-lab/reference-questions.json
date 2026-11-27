@@ -4,7 +4,7 @@
     "revision": "304c63a372bba32cf10de63c43771263443a3773",
     "license": "MIT"
   },
-  "question_count": 156,
+  "question_count": 175,
   "questions": [
     {
       "id": "sql-practice-lab-001",
@@ -354,7 +354,7 @@
     {
       "id": "sql-practice-lab-024",
       "source_index": 24,
-      "topic": "Reported real-interview questions",
+      "topic": "Interview scenarios",
       "title": "T1: Cash received each day",
       "prompt_html": "Using <code>payments</code>, total cash payment dollars for each payment date. Return the date and daily total, ordered by date. <strong>Tables:</strong> <code>payments</code>",
       "hint": "Filter method = 'cash' in WHERE, group by the date.",
@@ -369,7 +369,7 @@
     {
       "id": "sql-practice-lab-025",
       "source_index": 25,
-      "topic": "Reported real-interview questions",
+      "topic": "Interview scenarios",
       "title": "T2: More cash than electronic",
       "prompt_html": "Using <code>payments</code>, find customers whose total cash payment amount is greater than their total electronic payment amount. Return each qualifying <code>customer_id</code>. <strong>Tables:</strong> <code>payments</code>",
       "hint": "Conditional aggregation: build both totals with SUM(CASE WHEN ...) and compare them in HAVING.",
@@ -384,7 +384,7 @@
     {
       "id": "sql-practice-lab-026",
       "source_index": 26,
-      "topic": "Reported real-interview questions",
+      "topic": "Interview scenarios",
       "title": "T3: $10,000 cash in any two days",
       "prompt_html": "Using <code>payments</code>, find customers whose cash payments total more than $10,000 across either one day or a pair of consecutive calendar days. Include a single day over $10,000; return each qualifying customer once. <strong>Tables:</strong> <code>payments</code>",
       "hint": "Step 1: collapse to daily cash totals per customer (CTE). Step 2: self-join each anchor day to itself and the next day; sum and filter with HAVING > 10000.",
@@ -2345,6 +2345,293 @@
         "top_100": true,
         "newly_added": false
       }
+    },
+    {
+      "id": "sql-practice-lab-157",
+      "source_index": 157,
+      "topic": "Aggregates",
+      "title": "Account limits by product",
+      "prompt_html": "Using <code>accounts</code>, summarize accounts by product type. Return the account count, average credit limit rounded to two decimals, and maximum credit limit for each product type. <strong>Tables:</strong> <code>accounts</code>",
+      "hint": "Group by product_type and apply COUNT, AVG, and MAX to each group.",
+      "solution_sql": "SELECT product_type, COUNT(*) AS account_count, ROUND(AVG(credit_limit), 2) AS avg_credit_limit, MAX(credit_limit) AS max_credit_limit FROM accounts GROUP BY product_type ORDER BY product_type;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-158",
+      "source_index": 158,
+      "topic": "Aggregates",
+      "title": "Credit scores by city",
+      "prompt_html": "Using <code>customers</code>, summarize customers in each city. Return total customers, customers with a known credit score, and average known score rounded to one decimal place. <strong>Tables:</strong> <code>customers</code>",
+      "hint": "COUNT(credit_score) excludes NULL scores, as does AVG; group by city.",
+      "solution_sql": "SELECT city, COUNT(*) AS customer_count, COUNT(credit_score) AS scored_customers, ROUND(AVG(credit_score), 1) AS avg_credit_score FROM customers GROUP BY city ORDER BY city;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-159",
+      "source_index": 159,
+      "topic": "Aggregates",
+      "title": "Transaction activity by account",
+      "prompt_html": "Using <code>transactions</code>, summarize each account's activity. Return its transaction count, total amount, and average transaction amount rounded to two decimals; include only accounts with transactions. <strong>Tables:</strong> <code>transactions</code>",
+      "hint": "Group transactions by account_id and calculate the count, sum, and average.",
+      "solution_sql": "SELECT account_id, COUNT(*) AS transaction_count, ROUND(SUM(amount), 2) AS total_amount, ROUND(AVG(amount), 2) AS avg_amount FROM transactions GROUP BY account_id ORDER BY account_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-160",
+      "source_index": 160,
+      "topic": "Basics and filtering",
+      "title": "Mid-priced products",
+      "prompt_html": "Using <code>products</code>, list products priced from $100 through $500 inclusive in the Electronics category. Return product name, category, and price, ordered from lowest price to highest, then by name. <strong>Tables:</strong> <code>products</code>",
+      "hint": "Filter category and use an inclusive BETWEEN range; add both requested sort keys.",
+      "solution_sql": "SELECT product_name, category, price FROM products WHERE category = 'Electronics' AND price BETWEEN 100 AND 500 ORDER BY price, product_name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-161",
+      "source_index": 161,
+      "topic": "Basics and filtering",
+      "title": "Recent customers in two cities",
+      "prompt_html": "Using <code>customers</code>, find customers in Toronto or Ottawa who signed up on or after January 1, 2025 and have a known credit score. Return name, city, signup date, and score, newest signups first. <strong>Tables:</strong> <code>customers</code>",
+      "hint": "Combine an IN city filter, a date lower bound, and IS NOT NULL.",
+      "solution_sql": "SELECT name, city, signup_date, credit_score FROM customers WHERE city IN ('Toronto', 'Ottawa') AND signup_date >= '2025-01-01' AND credit_score IS NOT NULL ORDER BY signup_date DESC, name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-162",
+      "source_index": 162,
+      "topic": "CASE WHEN",
+      "title": "Order value bands",
+      "prompt_html": "Using <code>orders</code>, label each order as <code>Large</code> ($1,000 or more), <code>Medium</code> ($500 to under $1,000), or <code>Small</code> (under $500). Return order ID, amount, and the label as <code>order_band</code>. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "Use CASE with the highest threshold first so each order receives one correct band.",
+      "solution_sql": "SELECT order_id, amount, CASE WHEN amount >= 1000 THEN 'Large' WHEN amount >= 500 THEN 'Medium' ELSE 'Small' END AS order_band FROM orders ORDER BY order_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-163",
+      "source_index": 163,
+      "topic": "CASE WHEN",
+      "title": "Large payments by method",
+      "prompt_html": "Using <code>payments</code>, count payments of at least $500 and payments below $500 for each payment method. Return method, <code>large_payment_count</code>, and <code>standard_payment_count</code>. <strong>Tables:</strong> <code>payments</code>",
+      "hint": "Use conditional SUM expressions to count each amount band inside each method group.",
+      "solution_sql": "SELECT method, SUM(CASE WHEN amount >= 500 THEN 1 ELSE 0 END) AS large_payment_count, SUM(CASE WHEN amount < 500 THEN 1 ELSE 0 END) AS standard_payment_count FROM payments GROUP BY method ORDER BY method;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-164",
+      "source_index": 164,
+      "topic": "Dates",
+      "title": "Time to first account",
+      "prompt_html": "Using <code>customers</code> and <code>accounts</code>, find each customer's earliest account opening date and the number of days from signup to that date. Return customer ID, name, first account date, and <code>days_to_first_account</code>; customers without accounts are excluded. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>",
+      "hint": "Join customers to accounts, take MIN(open_date), and subtract dates with julianday.",
+      "solution_sql": "SELECT c.customer_id, c.name, MIN(a.open_date) AS first_account_date, CAST(julianday(MIN(a.open_date)) - julianday(c.signup_date) AS INTEGER) AS days_to_first_account FROM customers c JOIN accounts a ON a.customer_id = c.customer_id GROUP BY c.customer_id, c.name, c.signup_date ORDER BY c.customer_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-165",
+      "source_index": 165,
+      "topic": "Dates",
+      "title": "Monthly orders in 2026",
+      "prompt_html": "Using <code>orders</code>, count orders and total their amounts for each month of 2026. Return month as <code>YYYY-MM</code>, order count, and total amount rounded to two decimals, in chronological order. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "Use the ISO date range for 2026 and substr(order_date, 1, 7) as the month key.",
+      "solution_sql": "SELECT substr(order_date, 1, 7) AS order_month, COUNT(*) AS order_count, ROUND(SUM(amount), 2) AS total_amount FROM orders WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY order_month ORDER BY order_month;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-166",
+      "source_index": 166,
+      "topic": "Dates",
+      "title": "Days to first salary change",
+      "prompt_html": "Using <code>employees</code> and <code>salary_history</code>, find each employee's first recorded salary change and the number of days from hire to that change. Return employee ID, name, first change date, and <code>days_to_first_change</code>. <strong>Tables:</strong> <code>employees</code>, <code>salary_history</code>",
+      "hint": "Join salary history to employees, use MIN(change_date), then subtract the hire date with julianday.",
+      "solution_sql": "SELECT e.emp_id, e.name, MIN(sh.change_date) AS first_change_date, CAST(julianday(MIN(sh.change_date)) - julianday(e.hire_date) AS INTEGER) AS days_to_first_change FROM employees e JOIN salary_history sh ON sh.emp_id = e.emp_id GROUP BY e.emp_id, e.name, e.hire_date ORDER BY e.emp_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-167",
+      "source_index": 167,
+      "topic": "GROUP BY and HAVING",
+      "title": "Best-selling products",
+      "prompt_html": "Using <code>products</code> and <code>order_items</code>, calculate units sold for each product. Return category, product name, and units sold as <code>units_sold</code> only for products with at least 10 units sold; show the highest unit totals first. <strong>Tables:</strong> <code>products</code>, <code>order_items</code>",
+      "hint": "Join line items to products, sum quantity per product, and filter aggregate totals in HAVING.",
+      "solution_sql": "SELECT p.category, p.product_name, SUM(oi.quantity) AS units_sold FROM products p JOIN order_items oi ON oi.product_id = p.product_id GROUP BY p.product_id, p.category, p.product_name HAVING SUM(oi.quantity) >= 10 ORDER BY units_sold DESC, p.product_name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-168",
+      "source_index": 168,
+      "topic": "GROUP BY and HAVING",
+      "title": "Frequent customers",
+      "prompt_html": "Using <code>orders</code>, find customers who placed at least three orders. Return customer ID, order count, and total order amount rounded to two decimals, highest total first. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "Group by customer_id and use HAVING to keep groups with at least three orders.",
+      "solution_sql": "SELECT customer_id, COUNT(*) AS order_count, ROUND(SUM(amount), 2) AS total_order_amount FROM orders GROUP BY customer_id HAVING COUNT(*) >= 3 ORDER BY total_order_amount DESC, customer_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-169",
+      "source_index": 169,
+      "topic": "Joins",
+      "title": "Employee reporting directory",
+      "prompt_html": "Using <code>employees</code> and <code>departments</code>, list each employee with their department name and manager name. Include employees without a manager, showing NULL for the manager, and order by department then employee name. <strong>Tables:</strong> <code>employees</code>, <code>departments</code>",
+      "hint": "Join the employee row to its department and LEFT JOIN employees again for the manager.",
+      "solution_sql": "SELECT e.name AS employee_name, d.department_name, m.name AS manager_name FROM employees e JOIN departments d ON d.department_id = e.department_id LEFT JOIN employees m ON m.emp_id = e.manager_id ORDER BY d.department_name, e.name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-170",
+      "source_index": 170,
+      "topic": "Interview scenarios",
+      "title": "Monthly repeat customers",
+      "prompt_html": "Using <code>orders</code>, find how many customers placed at least two orders in each calendar month. Return month as <code>YYYY-MM</code> and the number of repeat customers, in chronological order. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "First count orders per customer and month in a CTE, then count qualifying customers by month.",
+      "solution_sql": "WITH monthly_customer_orders AS (SELECT substr(order_date, 1, 7) AS order_month, customer_id, COUNT(DISTINCT order_id) AS order_count FROM orders GROUP BY substr(order_date, 1, 7), customer_id HAVING COUNT(DISTINCT order_id) >= 2) SELECT order_month, COUNT(*) AS repeat_customers FROM monthly_customer_orders GROUP BY order_month ORDER BY order_month;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-171",
+      "source_index": 171,
+      "topic": "Interview scenarios",
+      "title": "Product share within category",
+      "prompt_html": "Using <code>order_items</code> and <code>products</code>, calculate revenue per sold product as quantity multiplied by product price. Return category, product name, revenue, and that product's percentage of its category revenue rounded to one decimal place; order products by category and revenue descending. <strong>Tables:</strong> <code>products</code>, <code>order_items</code>",
+      "hint": "Aggregate revenue per product first, then divide by the category total using a partitioned window sum.",
+      "solution_sql": "WITH product_revenue AS (SELECT p.product_id, p.category, p.product_name, SUM(oi.quantity * p.price) AS revenue FROM products p JOIN order_items oi ON oi.product_id = p.product_id GROUP BY p.product_id, p.category, p.product_name) SELECT category, product_name, ROUND(revenue, 2) AS revenue, ROUND(100.0 * revenue / NULLIF(SUM(revenue) OVER (PARTITION BY category), 0), 1) AS pct_category_revenue FROM product_revenue ORDER BY category, revenue DESC, product_name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-172",
+      "source_index": 172,
+      "topic": "Subqueries and CTEs",
+      "title": "Products above category average",
+      "prompt_html": "Using <code>products</code>, find products priced above the average price of products in their own category. Return product name, category, price, and category average, ordered by category and price descending. <strong>Tables:</strong> <code>products</code>",
+      "hint": "Use a correlated subquery that calculates the average for the current product category.",
+      "solution_sql": "SELECT p.product_name, p.category, p.price, (SELECT ROUND(AVG(p2.price), 2) FROM products p2 WHERE p2.category = p.category) AS category_avg_price FROM products p WHERE p.price > (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p.category) ORDER BY p.category, p.price DESC, p.product_name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-173",
+      "source_index": 173,
+      "topic": "Subqueries and CTEs",
+      "title": "Months above average order revenue",
+      "prompt_html": "Using <code>orders</code>, total order amount by calendar month, then return months whose total is greater than the average monthly total across all months present in the data. Return month and revenue rounded to two decimals, in month order. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "Build monthly totals in a CTE, then compare each total with the average of those totals.",
+      "solution_sql": "WITH monthly AS (SELECT substr(order_date, 1, 7) AS order_month, SUM(amount) AS monthly_revenue FROM orders GROUP BY substr(order_date, 1, 7)) SELECT order_month, ROUND(monthly_revenue, 2) AS monthly_revenue FROM monthly WHERE monthly_revenue > (SELECT AVG(monthly_revenue) FROM monthly) ORDER BY order_month;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-174",
+      "source_index": 174,
+      "topic": "Window functions",
+      "title": "Transaction share by account",
+      "prompt_html": "Using <code>transactions</code>, calculate each transaction's percentage of its account's total transaction amount. Return account ID, transaction ID, amount, and percentage as <code>pct_of_account_total</code> rounded to two decimals, ordered by account and date. <strong>Tables:</strong> <code>transactions</code>",
+      "hint": "Use SUM(amount) OVER (PARTITION BY account_id) to get each account total without collapsing transaction rows.",
+      "solution_sql": "SELECT account_id, transaction_id, transaction_date, amount, ROUND(100.0 * amount / NULLIF(SUM(amount) OVER (PARTITION BY account_id), 0), 2) AS pct_of_account_total FROM transactions ORDER BY account_id, transaction_date, transaction_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-175",
+      "source_index": 175,
+      "topic": "Window functions",
+      "title": "Days between consecutive payments",
+      "prompt_html": "Using <code>payments</code>, calculate the number of days between each customer's consecutive payments. Return customer ID, current payment date, previous payment date, and elapsed days as <code>days_since_previous</code>; omit each customer's first payment. <strong>Tables:</strong> <code>payments</code>",
+      "hint": "Use LAG(payment_date) partitioned by customer and ordered by date and payment ID, then subtract dates with julianday.",
+      "solution_sql": "WITH sequenced AS (SELECT customer_id, payment_id, payment_date, LAG(payment_date) OVER (PARTITION BY customer_id ORDER BY payment_date, payment_id) AS previous_payment_date FROM payments) SELECT customer_id, payment_date, previous_payment_date, CAST(julianday(payment_date) - julianday(previous_payment_date) AS INTEGER) AS days_since_previous FROM sequenced WHERE previous_payment_date IS NOT NULL ORDER BY customer_id, payment_date, payment_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
     }
-  ]
+  ],
+  "imported_question_count": 156,
+  "authored_question_count": 19
 }
