@@ -60,11 +60,19 @@ async function initialize(request: InitializeWorkerRequest) {
       "SELECT COUNT(*) AS count FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
     );
     const tableCount = Number(tableCountResult[0]?.values[0]?.[0] ?? 0);
+    const tableNames = database.exec(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+    )[0]?.values ?? [];
+    const schema = Object.fromEntries(tableNames.map(([name]) => {
+      const tableName = String(name);
+      const columns = database.exec(`PRAGMA table_info(${quoteIdentifier(tableName)})`)[0]?.values ?? [];
+      return [tableName, columns.map((column) => String(column[1] ?? ""))];
+    }));
     database.close();
 
     sqlModule = initializedSql;
     baselineBytes = bytes;
-    post({ type: "ready", tableCount });
+    post({ type: "ready", tableCount, schema });
   } catch (error) {
     post({ type: "initialization_error", message: errorMessage(error) });
   }

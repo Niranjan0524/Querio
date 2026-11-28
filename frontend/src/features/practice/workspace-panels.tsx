@@ -2,6 +2,7 @@
 
 import { memo, useState } from "react";
 import { DatabaseBrowser } from "@/features/database/database-browser";
+import { SqlCodeEditor } from "./sql-code-editor";
 import type { DatasetManifest, ReferenceQuestion, DatasetTableGroup } from "@/lib/content";
 import { splitQuestionPrompt } from "@/lib/question-prompt";
 import type { TablePreviewMessage, QueryResultData, QueryResultMessage, AnswerCheckErrorMessage, AnswerCheckResultMessage } from "./sql-worker-protocol";
@@ -60,6 +61,7 @@ interface PlaygroundCardProps {
   activeQuestion: ReferenceQuestion | null;
   engineState: PracticeEngineState;
   tableCount: number | null;
+  schema: Record<string, string[]>;
   query: string;
   output: PracticeQueryOutput | null;
   running: boolean;
@@ -71,7 +73,7 @@ interface PlaygroundCardProps {
   onRetry: () => void;
 }
 
-export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, engineState, tableCount, query, output, running, checking, ready, onQueryChange, onRun, onCheck, onRetry }: PlaygroundCardProps) {
+export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, engineState, tableCount, schema, query, output, running, checking, ready, onQueryChange, onRun, onCheck, onRetry }: PlaygroundCardProps) {
   const answerCheck = output?.type === "answer_check_result" ? output : null;
   const answerCheckError = output?.type === "answer_check_error" ? output : null;
   const result = output?.type === "query_result" ? output : answerCheck?.candidate ?? answerCheckError?.candidate ?? null;
@@ -84,8 +86,8 @@ export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, eng
         {engineState === "ready" && tableCount !== null ? `SQLite ready · ${tableCount} tables` : engineState === "restarting" ? "Restarting worker…" : engineState === "error" ? "Engine unavailable" : "Loading browser database…"}
       </div>
     </div>
-    <label className="sql-label" htmlFor="sql-query">Your SQL query</label>
-    <textarea id="sql-query" className="sql-editor" aria-describedby="sql-helper" autoCapitalize="off" autoComplete="off" autoCorrect="off" spellCheck={false} value={query} onChange={(event) => onQueryChange(event.target.value)} />
+    <div className="sql-label" id="sql-query-label">Your SQL query</div>
+    <SqlCodeEditor value={query} schema={schema} onChange={onQueryChange} />
     <div className="playground-controls">
       <p id="sql-helper">Runs locally in your browser · One statement · Up to 200 rows</p>
       <div className="playground-actions">

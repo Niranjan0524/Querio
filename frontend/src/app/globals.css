@@ -1205,6 +1205,20 @@ footer { font-size: 14px; }
 *::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--muted) 42%, transparent); background-clip: padding-box; }
 *:hover::-webkit-scrollbar-thumb, *:focus-within::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--muted) 70%, transparent); }
 
+/* CodeMirror editor used in both the sample and challenge workspaces. */
+.sql-code-editor { overflow: auto; padding: 0; resize: vertical; }
+.sql-code-editor .cm-editor { width: 100%; height: 100%; min-height: inherit; border: 0; border-radius: inherit; background: var(--page); color: var(--ink); font-family: var(--font-geist-mono), ui-monospace, monospace; }
+.sql-code-editor .cm-scroller { min-height: inherit; font-family: var(--font-geist-mono), ui-monospace, monospace; }
+.sql-code-editor .cm-content { min-height: 164px; padding: 14px 16px; }
+.sql-code-editor .cm-line { padding: 0; }
+.sql-code-editor .tok-keyword { color: var(--accent); font-weight: 700; }
+.sql-code-editor .tok-typeName, .sql-code-editor .tok-atom { color: var(--olive); }
+.sql-code-editor .tok-number { color: #d99970; }
+.sql-code-editor .tok-string { color: #8fa77c; }
+.sql-code-editor .tok-comment { color: var(--muted); font-style: italic; }
+.sql-code-editor .tok-operator { color: var(--accent); }
+.sql-code-editor .cm-tooltip-autocomplete { z-index: 20; }
+
 @media (max-width: 680px) {
   .auth-page > .topbar { gap: 8px; padding-right: 10px; padding-left: 10px; }
   .auth-page .brand { gap: 7px; font-size: 22px; }

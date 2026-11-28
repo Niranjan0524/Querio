@@ -23,6 +23,7 @@ interface SqlPlaygroundProps {
 }
 
 const EMPTY_TABLE_GROUPS: DatasetManifest["database"]["table_groups"] = [];
+const EMPTY_SCHEMA: Record<string, string[]> = {};
 
 function relatedTableNames(question: ReferenceQuestion | null, groups: DatasetManifest["database"]["table_groups"]) {
   if (!question) return groups.flatMap((group) => group.tables);
@@ -54,6 +55,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const [generation, setGeneration] = useState(0);
   const [engineState, setEngineState] = useState<PracticeEngineState>("loading");
   const [tableCount, setTableCount] = useState<number | null>(null);
+  const [schema, setSchema] = useState<Record<string, string[]>>(EMPTY_SCHEMA);
   const [manifest, setManifest] = useState<DatasetManifest | null>(null);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [tablePreview, setTablePreview] = useState<TablePreviewMessage | null>(null);
@@ -141,6 +143,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       const message = event.data;
       if (message.type === "ready") {
         setTableCount(message.tableCount);
+        setSchema(message.schema);
         setEngineState("ready");
         if (selectedTableRef.current) requestTablePreview(selectedTableRef.current);
         const question = activeQuestionRef.current;
@@ -353,13 +356,13 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         <DatabasePanel activeQuestion={activeQuestion} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} showBrowser={false} />
         <PracticeWorkspaceLayout visiblePanes={databaseOpen ? ["problem", "editor", "tables", "details"] : ["problem", "editor"]} panes={{
           problem: <QuestionPanel key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} />,
-          editor: <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />,
+          editor: <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} schema={schema} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />,
           tables: manifest ? <DatabaseBrowser groups={displayGroups} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onSelectTable={selectTable} mode="tables" /> : <p className="table-message">Loading practice tables…</p>,
           details: manifest ? <DatabaseBrowser groups={displayGroups} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onSelectTable={selectTable} mode="details" /> : <p className="table-message">Loading selected table details…</p>,
         }} />
       </> : <>
         <DatabasePanel activeQuestion={null} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} />
-        <PlaygroundCard activeQuestion={null} engineState={engineState} tableCount={tableCount} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
+        <PlaygroundCard activeQuestion={null} engineState={engineState} tableCount={tableCount} schema={schema} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
       </>}
     </div>
   );
