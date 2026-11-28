@@ -88,13 +88,23 @@ export function ProgressDashboard() {
 
           <section className="progress-breakdowns" aria-label="Progress breakdowns">
             <article className="progress-panel">
-              <div className="progress-panel-heading"><h2>By topic</h2><span>Attempted · solved · total</span></div>
+              <div className="progress-panel-heading"><h2>By topic</h2><span>Question activity and completion</span></div>
               <div className="progress-topic-list">
-                {topicStats.map(([topic, stat]) => (
-                  <a className="progress-topic-row" href={`/practice/topic/${encodeURIComponent(topicSlug(topic))}`} key={topic}>
-                    <span>{topic}</span><div className="progress-topic-bar" aria-label={`${stat.solved} of ${stat.total} solved`}><i style={{ width: `${stat.total ? (stat.solved / stat.total) * 100 : 0}%` }} /></div><small>{stat.attempted} · {stat.solved} · {stat.total}</small>
-                  </a>
-                ))}
+                <table className="progress-topic-table">
+                  <thead><tr><th scope="col">Topic</th><th scope="col">Completion</th><th scope="col">Attempted</th><th scope="col">Solved</th><th scope="col">Total</th></tr></thead>
+                  <tbody>
+                    {topicStats.map(([topic, stat]) => {
+                      const completion = stat.total ? Math.round((stat.solved / stat.total) * 100) : 0;
+                      return <tr key={topic}>
+                        <th scope="row"><a href={`/practice/topic/${encodeURIComponent(topicSlug(topic))}`}>{topic}</a></th>
+                        <td><div className="progress-topic-completion"><div className="progress-topic-bar" role="img" aria-label={`${completion}% complete`}><i style={{ width: `${completion}%` }} /></div><span>{completion}%</span></div></td>
+                        <td>{stat.attempted}</td>
+                        <td className="progress-topic-solved">{stat.solved}</td>
+                        <td className="progress-topic-total">{stat.total}</td>
+                      </tr>;
+                    })}
+                  </tbody>
+                </table>
               </div>
             </article>
             <article className="progress-panel">
