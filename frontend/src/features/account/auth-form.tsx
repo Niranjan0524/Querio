@@ -57,7 +57,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setSucceeded(true);
       await refresh();
       await new Promise((resolve) => window.setTimeout(resolve, 850));
-      router.replace("/dashboard");
+      router.replace("/");
       router.refresh();
     } catch (cause) {
       setServerError(cause instanceof Error ? cause.message : "Unable to complete the request.");
