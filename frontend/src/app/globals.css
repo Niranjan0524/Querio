@@ -328,8 +328,8 @@ h2 { margin: 0; font-size: clamp(27px, 3vw, 38px); font-weight: 500; letter-spac
 .practice-topic-pill { display: inline-flex; min-height: 36px; gap: 9px; align-items: center; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); cursor: pointer; font-size: 10px; transition: border-color 140ms ease, background 140ms ease, transform 140ms ease; }
 .practice-topic-pill:hover { transform: translateY(-1px); border-color: var(--olive); }
 .practice-topic-pill[aria-pressed="true"] { border-color: var(--ink); color: var(--accent-ink); background: var(--ink); }
-.practice-topic-pill span { display: inline-grid; min-width: 19px; height: 19px; place-items: center; padding: 0 5px; border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--page) 75%, var(--surface)); font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.practice-topic-pill[aria-pressed="true"] span { color: var(--ink); background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.practice-topic-count { display: inline-grid; min-width: 19px; height: 19px; place-items: center; padding: 0 5px; border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--page) 75%, var(--surface)); font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.practice-topic-pill[aria-pressed="true"] .practice-topic-count { color: var(--ink); background: color-mix(in srgb, var(--surface) 80%, transparent); }
 .practice-question-browser { overflow: hidden; margin-top: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .practice-list-toolbar { display: flex; gap: 9px; align-items: center; padding: 12px; border-bottom: 1px solid var(--line); }
 .practice-list-search { display: flex; min-width: 180px; min-height: 37px; flex: 1; gap: 8px; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); }
@@ -672,7 +672,7 @@ h2 { font-weight: 650; letter-spacing: -1.1px; line-height: 1.2; }
 .practice-heading > p { max-width: 520px; }
 .practice-topic-pills { gap: 10px; padding: 10px 0 26px; }
 .practice-topic-pill { min-height: 43px; gap: 10px; padding: 0 16px; font-size: 16px; font-weight: 550; }
-.practice-topic-pill span { min-width: 24px; height: 24px; font-size: 13px; }
+.practice-topic-pill .practice-topic-count { min-width: 24px; height: 24px; font-size: 13px; }
 .practice-list-search input, .topic-question-search input, .catalogue-search input { font-size: 18px; }
 .practice-list-select, .topic-question-select { font-size: 14px; }
 .practice-list-select select, .topic-question-select select { font-size: 16px; }
@@ -987,11 +987,11 @@ footer { font-size: 14px; }
   .ide-workspace .ide-database-panel { order: 3; }
 }
 
-/* Bound the output area so large result sets scroll without stretching the workspace. */
+/* Let query output occupy the full remaining editor pane; results scroll within it. */
 .ide-workspace .result-panel {
-  height: clamp(210px, 25vh, 280px);
-  min-height: 210px;
-  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 0;
   overflow: hidden;
 }
 .ide-workspace .result-table-wrap {
@@ -1046,7 +1046,7 @@ footer { font-size: 14px; }
   .ide-workspace .ide-question-panel,
   .ide-workspace .ide-database-panel { overflow: hidden; }
   .ide-workspace .sql-editor { min-height: clamp(180px, 30vh, 340px); }
-  .ide-workspace .result-panel { height: clamp(180px, 21vh, 240px); min-height: 180px; }
+  .ide-workspace .result-panel { height: auto; min-height: 0; flex: 1 1 0; }
 }
 
 .how-it-works-banner {
@@ -1234,9 +1234,35 @@ footer { font-size: 14px; }
 
 /* Keep the catalogue topic chips compact and reduce question-title emphasis slightly. */
 .practice-catalogue-page .practice-topic-pill { min-height: 40px; gap: 8px; padding-right: 13px; padding-left: 13px; font-size: 15px; }
-.practice-catalogue-page .practice-topic-pill span { min-width: 22px; height: 22px; font-size: 12px; }
+.practice-catalogue-page .practice-topic-pill .practice-topic-count { min-width: 22px; height: 22px; font-size: 12px; }
+.practice-catalogue-page .practice-topic-pill.is-interview-set { gap: 8px; border-color: color-mix(in srgb, var(--accent) 34%, var(--line)); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.practice-catalogue-page .practice-topic-pill.is-interview-set:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.practice-catalogue-page .practice-topic-family { display: inline-flex; min-height: 22px; flex: 0 0 auto; align-items: center; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--surface)); font-size: 9px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+.practice-catalogue-page .practice-topic-label { min-width: 0; }
+.practice-catalogue-page .practice-topic-pill.is-interview-set[aria-pressed="true"] { border-color: var(--ink); color: var(--accent-ink); background: var(--ink); }
+.practice-catalogue-page .practice-topic-pill.is-interview-set[aria-pressed="true"] .practice-topic-family { border-color: var(--surface); color: var(--ink); background: var(--surface); }
 .practice-catalogue-page .practice-list-title { font-size: 18px; }
+.practice-topic-guide-row { position: relative; z-index: 3; display: flex; min-height: 37px; align-items: center; justify-content: space-between; gap: 14px; margin-top: 5px; }
+.practice-topic-guide-label { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.practice-topic-about { position: relative; }
+.practice-topic-about summary { display: inline-flex; min-height: 34px; gap: 8px; align-items: center; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--surface) 80%, transparent); font-size: 12px; font-weight: 550; cursor: pointer; list-style: none; transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+.practice-topic-about summary::-webkit-details-marker { display: none; }
+.practice-topic-about summary:hover, .practice-topic-about[open] summary { border-color: color-mix(in srgb, var(--olive) 65%, var(--line)); color: var(--ink); background: var(--surface); }
+.practice-topic-about summary > span:first-child { color: var(--accent); }
+.practice-topic-about-mark { display: inline-grid; width: 17px; height: 17px; place-items: center; border-radius: 50%; color: var(--olive); background: var(--surface-soft); font-size: 13px; line-height: 1; transition: transform 150ms ease; }
+.practice-topic-about[open] .practice-topic-about-mark { transform: rotate(45deg); }
+.practice-topic-about-card { position: absolute; top: calc(100% + 9px); right: 0; z-index: 10; width: min(360px, calc(100vw - 38px)); padding: 19px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); animation: topic-guide-in 150ms ease-out; }
+.practice-topic-about-overline { display: flex; justify-content: space-between; align-items: center; color: var(--olive); font: 600 10px/1.5 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.practice-topic-about-overline i { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: 10px; font-style: normal; letter-spacing: 0; }
+.practice-topic-about-card h2 { margin: 12px 0 7px; font-size: 19px; letter-spacing: -.03em; }
+.practice-topic-about-card > p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.practice-topic-about-note { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 12px; }
+.practice-topic-about-note span { padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--olive); background: color-mix(in srgb, var(--olive-soft) 58%, var(--surface)); font-size: 10px; font-weight: 600; }
+.practice-topic-about-card .practice-topic-about-foot { padding-top: 11px; border-top: 1px solid var(--line); font-size: 11px; }
+@keyframes topic-guide-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 700px) {
+  .practice-topic-guide-row { margin-top: 0; }
   .practice-catalogue-page .practice-topic-pill { min-height: 38px; padding-right: 11px; padding-left: 11px; font-size: 14px; }
+  .practice-catalogue-page .practice-topic-family { min-height: 20px; padding: 0 7px; font-size: 9px; }
   .practice-catalogue-page .practice-list-title { font-size: 16px; }
 }

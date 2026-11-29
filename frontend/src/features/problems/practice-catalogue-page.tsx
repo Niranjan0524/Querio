@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountActions } from "@/features/account/account-actions";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
@@ -13,6 +13,28 @@ export function PracticeCataloguePage() {
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState("all");
   const [sortBy, setSortBy] = useState("source");
+  const topicAboutRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function dismissTopicAbout(event: PointerEvent | KeyboardEvent) {
+      const details = topicAboutRef.current;
+      if (!details?.open) return;
+      if (event instanceof KeyboardEvent && event.key === "Escape") {
+        details.open = false;
+        return;
+      }
+      if (event instanceof PointerEvent && event.target instanceof Node && !details.contains(event.target)) {
+        details.open = false;
+      }
+    }
+
+    document.addEventListener("pointerdown", dismissTopicAbout);
+    document.addEventListener("keydown", dismissTopicAbout);
+    return () => {
+      document.removeEventListener("pointerdown", dismissTopicAbout);
+      document.removeEventListener("keydown", dismissTopicAbout);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -61,9 +83,28 @@ export function PracticeCataloguePage() {
           <div className="catalogue-message" role="status">Loading topics…</div>
         ) : (
           <>
+            <div className="practice-topic-guide-row">
+              <span className="practice-topic-guide-label">Browse by topic</span>
+              <details className="practice-topic-about" ref={topicAboutRef}>
+                <summary><span aria-hidden="true">✳</span> About these questions <span className="practice-topic-about-mark" aria-hidden="true">+</span></summary>
+                <div className="practice-topic-about-card">
+                  <span className="practice-topic-about-overline">Collection guide <i>01</i></span>
+                  <h2>What is the Interview set?</h2>
+                  <p>It groups practice questions around common SQL interview patterns, such as joins, aggregation, and window functions.</p>
+                  <div className="practice-topic-about-note"><span>Not a ranking</span><span>Not a difficulty level</span></div>
+                  <p className="practice-topic-about-foot">Interview set topics group questions by skill area. Querio currently has {bank.question_count} practice questions across all topics.</p>
+                </div>
+              </details>
+            </div>
             <nav className="practice-topic-pills" aria-label="Filter questions by topic">
-              <button aria-pressed={selectedTopic === "all"} className="practice-topic-pill" onClick={() => setSelectedTopic("all")} type="button">All topics <span>{bank.question_count}</span></button>
-              {topics.map((topic) => <button aria-pressed={selectedTopic === topic.slug} className="practice-topic-pill" key={topic.slug} onClick={() => setSelectedTopic(topic.slug)} type="button">{topic.name}<span>{topic.count}</span></button>)}
+              <button aria-pressed={selectedTopic === "all"} className="practice-topic-pill" onClick={() => setSelectedTopic("all")} type="button">All topics <span className="practice-topic-count">{bank.question_count}</span></button>
+              {topics.map((topic) => {
+                const interviewSetTopic = topic.name.match(/^Top 100\s*[-–]\s*(.+)$/i)?.[1];
+                return <button aria-pressed={selectedTopic === topic.slug} className={`practice-topic-pill${interviewSetTopic ? " is-interview-set" : ""}`} key={topic.slug} onClick={() => setSelectedTopic(topic.slug)} type="button">
+                  {interviewSetTopic ? <><span className="practice-topic-family">Interview set</span><span className="practice-topic-label">{interviewSetTopic}</span></> : topic.name}
+                  <span className="practice-topic-count">{topic.count}</span>
+                </button>;
+              })}
             </nav>
             <section className="practice-question-browser" aria-labelledby="practice-questions-title">
               <div className="practice-list-toolbar">

@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/crypto/argon2"
 )
@@ -29,6 +31,19 @@ func hashPassword(password string) (string, error) {
 		argonMemoryKiB, argonIterations, argonParallelism,
 		base64.RawStdEncoding.EncodeToString(salt),
 		base64.RawStdEncoding.EncodeToString(hash)), nil
+}
+
+func validPasswordPolicy(password string) bool {
+	if utf8.RuneCountInString(password) < 6 || len(password) > 128 {
+		return false
+	}
+	var hasUpper, hasLower, hasSpecial bool
+	for _, character := range password {
+		hasUpper = hasUpper || unicode.IsUpper(character)
+		hasLower = hasLower || unicode.IsLower(character)
+		hasSpecial = hasSpecial || unicode.IsPunct(character) || unicode.IsSymbol(character)
+	}
+	return hasUpper && hasLower && hasSpecial
 }
 
 func verifyPassword(encoded, password string) bool {

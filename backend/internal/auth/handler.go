@@ -141,8 +141,8 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_display_name", "Display name must be between 2 and 80 characters.")
 		return
 	}
-	if len(input.Password) < 12 || len(input.Password) > 128 {
-		writeError(w, http.StatusBadRequest, "invalid_password", "Password must be between 12 and 128 bytes.")
+	if !validPasswordPolicy(input.Password) {
+		writeError(w, http.StatusBadRequest, "invalid_password", "Password must be at least 6 characters, no more than 128 bytes, and include an uppercase letter, a lowercase letter, and a special character.")
 		return
 	}
 	passwordHash, err := hashPassword(input.Password)

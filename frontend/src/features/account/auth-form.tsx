@@ -7,6 +7,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 type AuthField = "displayName" | "email" | "password";
 
+function meetsPasswordPolicy(password: string) {
+  return Array.from(password).length >= 6
+    && /\p{Lu}/u.test(password)
+    && /\p{Ll}/u.test(password)
+    && /[\p{P}\p{S}]/u.test(password);
+}
+
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const isRegister = mode === "register";
   const [email, setEmail] = useState("");
@@ -27,8 +34,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const displayNameError = isRegister && touched.displayName && displayName.trim().length < 2
     ? "Use at least 2 characters."
     : null;
-  const passwordError = isRegister && touched.password && password.length < 12
-    ? "Use at least 12 characters."
+  const passwordError = isRegister && touched.password && !meetsPasswordPolicy(password)
+    ? "Use 6+ characters with uppercase, lowercase, and a special character."
     : null;
 
   function markTouched(field: AuthField) {
@@ -45,7 +52,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
     const invalidEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
     const invalidName = isRegister && displayName.trim().length < 2;
-    const invalidPassword = !password || (isRegister && password.length < 12);
+    const invalidPassword = !password || (isRegister && !meetsPasswordPolicy(password));
     if (invalidEmail || invalidName || invalidPassword) return;
 
     setBusy(true);
@@ -114,11 +121,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               {emailError && <p className="auth-field-error" id="auth-email-error">{emailError}</p>}
               <div className="auth-code-line auth-input-line">
                 <span className="auth-line-number">09</span><span className="auth-indent" /><span className="auth-function">hash</span><span className="auth-punctuation">('</span>
-                <input aria-describedby={passwordError ? "auth-password-error" : "auth-password-help"} aria-invalid={Boolean(passwordError)} aria-label="Password" autoComplete="new-password" maxLength={128} minLength={12} onBlur={() => markTouched("password")} onChange={(event) => setPassword(event.target.value)} placeholder="At least 12 characters" required type={showPassword ? "text" : "password"} value={password} />
+                <input aria-describedby={passwordError ? "auth-password-error" : "auth-password-help"} aria-invalid={Boolean(passwordError)} aria-label="Password" autoComplete="new-password" maxLength={128} minLength={6} onBlur={() => markTouched("password")} onChange={(event) => setPassword(event.target.value)} placeholder="6+ chars, mixed case + symbol" required type={showPassword ? "text" : "password"} value={password} />
                 <button aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="auth-password-toggle" onClick={() => setShowPassword((visible) => !visible)} type="button">{showPassword ? "Hide" : "Show"}</button>
                 <span className="auth-punctuation">')</span>
               </div>
-              {passwordError ? <p className="auth-field-error" id="auth-password-error">{passwordError}</p> : <p className="auth-field-hint" id="auth-password-help">Password is hashed by the account service.</p>}
+              {passwordError ? <p className="auth-field-error" id="auth-password-error">{passwordError}</p> : <p className="auth-field-hint" id="auth-password-help">At least 6 characters · uppercase · lowercase · special character</p>}
               <div className="auth-code-line"><span className="auth-line-number">10</span><span className="auth-punctuation">);</span></div>
             </> : <>
               <div className="auth-code-line"><span className="auth-line-number">01</span><span className="auth-keyword">SELECT</span> <span className="auth-column">user_id, display_name</span></div>
