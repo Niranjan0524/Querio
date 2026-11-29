@@ -1,11 +1,63 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountActions } from "@/features/account/account-actions";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type QuestionProgress } from "@/features/progress/progress-store";
 import { loadReferenceQuestionBank, type ReferenceQuestionBank } from "@/lib/content";
+
+interface FilterDropdownOption {
+  value: string;
+  label: string;
+}
+
+function FilterDropdown({ label, value, options, onChange }: {
+  label: string;
+  value: string;
+  options: FilterDropdownOption[];
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const selected = options.find((option) => option.value === value) ?? options[0];
+
+  useEffect(() => {
+    function dismiss(event: PointerEvent | KeyboardEvent) {
+      if (event instanceof KeyboardEvent && event.key === "Escape" && open) {
+        setOpen(false);
+        triggerRef.current?.focus();
+      } else if (event instanceof PointerEvent && event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, [open]);
+
+  return <div className={`practice-filter-dropdown${open ? " is-open" : ""}`} ref={rootRef}>
+    <button aria-controls={menuId} aria-expanded={open} className="practice-filter-trigger" onClick={() => setOpen((current) => !current)} ref={triggerRef} type="button">
+      <span className="practice-filter-label">{label}</span>
+      <span className="practice-filter-value">{selected?.label}</span>
+      <span aria-hidden="true" className="practice-filter-chevron">⌄</span>
+    </button>
+    {open && <div aria-label={`${label} options`} className="practice-filter-menu" id={menuId} role="group">
+      {options.map((option) => <button aria-pressed={value === option.value} className="practice-filter-option" key={option.value} onClick={() => {
+        onChange(option.value);
+        setOpen(false);
+        triggerRef.current?.focus();
+      }} type="button">
+        <span>{option.label}</span><span aria-hidden="true" className="practice-filter-check">{value === option.value ? "✓" : ""}</span>
+      </button>)}
+    </div>}
+  </div>;
+}
 
 export function PracticeCataloguePage() {
   const [bank, setBank] = useState<ReferenceQuestionBank | null>(null);
@@ -151,9 +203,9 @@ export function PracticeCataloguePage() {
             <section className="practice-question-browser" aria-labelledby="practice-questions-title">
               <div className="practice-list-toolbar">
                 <label className="practice-list-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search questions</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search questions" /></label>
-                <label className="practice-list-select"><span>Difficulty</span><select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="all">All levels</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select></label>
-                <label className="practice-list-select"><span>Status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option><option value="not-attempted">Not attempted</option><option value="attempted">Attempted</option><option value="solved">Solved</option></select></label>
-                <label className="practice-list-select"><span>Sort by</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="source">Original order</option><option value="title">Title A–Z</option><option value="easy">Easiest first</option><option value="hard">Hardest first</option></select></label>
+                <FilterDropdown label="Difficulty" value={difficulty} onChange={setDifficulty} options={[{ value: "all", label: "All levels" }, { value: "Easy", label: "Easy" }, { value: "Medium", label: "Medium" }, { value: "Hard", label: "Hard" }]} />
+                <FilterDropdown label="Status" value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All statuses" }, { value: "not-attempted", label: "Not attempted" }, { value: "attempted", label: "Attempted" }, { value: "solved", label: "Solved" }]} />
+                <FilterDropdown label="Sort by" value={sortBy} onChange={setSortBy} options={[{ value: "source", label: "Original order" }, { value: "title", label: "Title A–Z" }, { value: "easy", label: "Easiest first" }, { value: "hard", label: "Hardest first" }]} />
               </div>
               <div className="practice-list-heading"><h2 id="practice-questions-title">Questions</h2><span>{questions.length} / {bank.question_count} · difficulty is estimated from SQL features</span></div>
               <div className="practice-list-columns" aria-hidden="true"><span /><span>Question</span><span>Difficulty</span><span>Status</span><span /></div>
