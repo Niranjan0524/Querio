@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountActions } from "@/features/account/account-actions";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
+import { loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type QuestionProgress } from "@/features/progress/progress-store";
 import { loadReferenceQuestionBank, type ReferenceQuestionBank } from "@/lib/content";
 
 export function PracticeCataloguePage() {
@@ -12,7 +13,9 @@ export function PracticeCataloguePage() {
   const [selectedTopic, setSelectedTopic] = useState("all");
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("source");
+  const [progress, setProgress] = useState<QuestionProgress[]>([]);
   const topicAboutRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -38,6 +41,33 @@ export function PracticeCataloguePage() {
 
   useEffect(() => {
     let active = true;
+    const refreshProgress = () => {
+      void loadQuestionProgress().then((records) => {
+        if (active) setProgress(records);
+      }).catch(() => {
+        if (active) setProgress([]);
+      });
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshProgress();
+    };
+
+    refreshProgress();
+    window.addEventListener("focus", refreshProgress);
+    window.addEventListener("pageshow", refreshProgress);
+    window.addEventListener(QUESTION_PROGRESS_UPDATED, refreshProgress);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshProgress);
+      window.removeEventListener("pageshow", refreshProgress);
+      window.removeEventListener(QUESTION_PROGRESS_UPDATED, refreshProgress);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     void loadReferenceQuestionBank().then((loadedBank) => {
       if (active) setBank(loadedBank);
     }).catch((cause: unknown) => {
@@ -53,20 +83,32 @@ export function PracticeCataloguePage() {
       slug: topicSlug(topic),
     })) : [];
 
+  const progressByQuestion = useMemo(
+    () => new Map(progress.map((record) => [record.questionId, record])),
+    [progress],
+  );
+
   const questions = useMemo(() => {
     if (!bank) return [];
     const term = search.trim().toLocaleLowerCase();
     const filtered = bank.questions.filter((question) => {
       const matchesTopic = selectedTopic === "all" || topicSlug(question.topic) === selectedTopic;
       const searchable = `${question.title} ${question.topic} ${question.prompt_html.replace(/<[^>]*>/g, " ")}`.toLocaleLowerCase();
-      return matchesTopic && (!term || searchable.includes(term)) && (difficulty === "all" || estimateDifficulty(question) === difficulty);
+      const record = progressByQuestion.get(question.id);
+      const matchesStatus = statusFilter === "all"
+        || (statusFilter === "solved" && record?.solved)
+        || (statusFilter === "attempted" && record?.attempted && !record.solved)
+        || (statusFilter === "not-attempted" && !record?.attempted);
+      return matchesTopic && (!term || searchable.includes(term))
+        && (difficulty === "all" || estimateDifficulty(question) === difficulty)
+        && matchesStatus;
     });
     if (sortBy === "title") filtered.sort((a, b) => a.title.localeCompare(b.title));
     else if (sortBy === "easy") filtered.sort((a, b) => ["Easy", "Medium", "Hard"].indexOf(estimateDifficulty(a)) - ["Easy", "Medium", "Hard"].indexOf(estimateDifficulty(b)) || a.source_index - b.source_index);
     else if (sortBy === "hard") filtered.sort((a, b) => ["Hard", "Medium", "Easy"].indexOf(estimateDifficulty(a)) - ["Hard", "Medium", "Easy"].indexOf(estimateDifficulty(b)) || a.source_index - b.source_index);
     else filtered.sort((a, b) => a.source_index - b.source_index);
     return filtered;
-  }, [bank, selectedTopic, search, difficulty, sortBy]);
+  }, [bank, selectedTopic, search, difficulty, statusFilter, sortBy, progressByQuestion]);
 
   return (
     <main className="page-shell">
@@ -77,7 +119,7 @@ export function PracticeCataloguePage() {
       <section className="problem-section practice-catalogue-page topic-directory" aria-labelledby="questions-title">
         <div className="practice-heading">
           <div><p className="eyebrow">Interview practice</p><h1 id="questions-title">Find your next problem.</h1></div>
-          <p>Choose a topic, browse questions, and sort or filter by estimated difficulty.</p>
+          <p>Choose a topic, browse questions, and filter by difficulty or progress status.</p>
         </div>
         {error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !bank ? (
           <div className="catalogue-message" role="status">Loading topics…</div>
@@ -110,18 +152,24 @@ export function PracticeCataloguePage() {
               <div className="practice-list-toolbar">
                 <label className="practice-list-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search questions</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search questions" /></label>
                 <label className="practice-list-select"><span>Difficulty</span><select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="all">All levels</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select></label>
+                <label className="practice-list-select"><span>Status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option><option value="not-attempted">Not attempted</option><option value="attempted">Attempted</option><option value="solved">Solved</option></select></label>
                 <label className="practice-list-select"><span>Sort by</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="source">Original order</option><option value="title">Title A–Z</option><option value="easy">Easiest first</option><option value="hard">Hardest first</option></select></label>
               </div>
               <div className="practice-list-heading"><h2 id="practice-questions-title">Questions</h2><span>{questions.length} / {bank.question_count} · difficulty is estimated from SQL features</span></div>
+              <div className="practice-list-columns" aria-hidden="true"><span /><span>Question</span><span>Difficulty</span><span>Status</span><span /></div>
               <div className="practice-list-rows">
-                {questions.length ? questions.map((question, index) => (
-                  <a className="practice-list-row" href={`/practice/topic/${encodeURIComponent(topicSlug(question.topic))}?question=${encodeURIComponent(question.id)}`} key={question.id}>
+                {questions.length ? questions.map((question, index) => {
+                  const record = progressByQuestion.get(question.id);
+                  const status = record?.solved ? "Solved" : record?.attempted ? "Attempted" : "Not attempted";
+                  const statusClass = record?.solved ? "is-solved" : record?.attempted ? "is-attempted" : "is-not-attempted";
+                  return <a className="practice-list-row" href={`/practice/topic/${encodeURIComponent(topicSlug(question.topic))}?question=${encodeURIComponent(question.id)}`} key={question.id}>
                     <span className="practice-list-index">{String(question.source_index || index + 1).padStart(3, "0")}</span>
                     <span className="practice-list-title">{question.title}<small className="practice-list-tag">{question.topic}</small></span>
                     <span className={`difficulty-badge difficulty-${estimateDifficulty(question).toLocaleLowerCase()}`}>{estimateDifficulty(question)}</span>
+                    <span className={`question-progress-status ${statusClass}`}>{status}</span>
                     <span className="practice-list-arrow" aria-hidden="true">↗</span>
-                  </a>
-                )) : <p className="no-questions">No questions match these filters. Try changing your search or difficulty.</p>}
+                  </a>;
+                }) : <p className="no-questions">No questions match these filters. Try changing your search or difficulty.</p>}
               </div>
             </section>
           </>

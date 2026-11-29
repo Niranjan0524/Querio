@@ -3,6 +3,7 @@ import type { ReferenceQuestion } from "@/lib/content";
 const DATABASE_NAME = "querio-browser-progress";
 const DATABASE_VERSION = 1;
 const PROGRESS_STORE = "question-progress";
+export const QUESTION_PROGRESS_UPDATED = "querio-question-progress-updated";
 
 export interface QuestionProgress {
   questionId: string;
@@ -74,7 +75,10 @@ export async function recordQuestionAttempt(question: ReferenceQuestion, solved 
         store.put(next);
       };
       request.onerror = () => transaction.abort();
-      transaction.oncomplete = () => resolve();
+      transaction.oncomplete = () => {
+        window.dispatchEvent(new Event(QUESTION_PROGRESS_UPDATED));
+        resolve();
+      };
       transaction.onerror = () => reject(transaction.error ?? new Error("Unable to save local progress."));
       transaction.onabort = () => reject(transaction.error ?? new Error("Unable to save local progress."));
     });
