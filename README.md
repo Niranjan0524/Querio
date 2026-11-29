@@ -44,8 +44,10 @@ To create the first administrator, set `MYSQL_DSN`, `ADMIN_BOOTSTRAP_EMAIL`, `AD
 
 The frontend reads `NEXT_PUBLIC_API_BASE_URL` to find the account API and defaults to `http://localhost:8080`. Copy `frontend/.env.example` to `frontend/.env.local` when using a different API address. Registration and sign-in create a browser session cookie; signing out revokes it. Account UI is available at `/register` and `/login`.
 
+Optional product analytics uses PostHog. Configure the public frontend project token and the private API reporting credentials as described in [docs/analytics-setup.md](docs/analytics-setup.md). Visitors are asked before analytics starts; administrators can open `/admin/analytics` after signing in.
+
 Starting the frontend in development or building it prepares the versioned dataset, question bank, source license, and manifest under `frontend/public/datasets/`, and the pinned sql.js WebAssembly engine and license under `frontend/public/wasm/`. These public assets are generated from the canonical dataset files and installed package.
 
 ## Current state
 
-The browser practice flow, topic question browser, local progress dashboard, and Go account/session API are available for local development. Admin content tools and opt-in cloud progress sync remain follow-up work. See [docs/project-plan.md](docs/project-plan.md) for the delivery plan.
+The browser practice flow, topic question browser, local progress dashboard, admin analytics overview, and Go account/session API are available for local development. Admin content tools and opt-in cloud progress sync remain follow-up work. See [docs/project-plan.md](docs/project-plan.md) for the delivery plan.

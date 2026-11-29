@@ -10,11 +10,14 @@ import (
 )
 
 type Config struct {
-	APIAddr       string
-	MySQLDSN      string
-	AllowedOrigin string
-	CookieSecure  bool
-	SessionHours  int
+	APIAddr          string
+	MySQLDSN         string
+	AllowedOrigin    string
+	CookieSecure     bool
+	SessionHours     int
+	PostHogHost      string
+	PostHogProjectID string
+	PostHogAPIKey    string
 }
 
 func Load() (Config, error) {
@@ -23,11 +26,14 @@ func Load() (Config, error) {
 	}
 
 	cfg := Config{
-		APIAddr:       envOr("API_ADDR", ":8080"),
-		MySQLDSN:      strings.TrimSpace(os.Getenv("MYSQL_DSN")),
-		AllowedOrigin: strings.TrimRight(envOr("API_ALLOWED_ORIGIN", "http://localhost:3000"), "/"),
-		CookieSecure:  true,
-		SessionHours:  24,
+		APIAddr:          envOr("API_ADDR", ":8080"),
+		MySQLDSN:         strings.TrimSpace(os.Getenv("MYSQL_DSN")),
+		AllowedOrigin:    strings.TrimRight(envOr("API_ALLOWED_ORIGIN", "http://localhost:3000"), "/"),
+		CookieSecure:     true,
+		SessionHours:     24,
+		PostHogHost:      envOr("POSTHOG_HOST", "https://us.posthog.com"),
+		PostHogProjectID: strings.TrimSpace(os.Getenv("POSTHOG_PROJECT_ID")),
+		PostHogAPIKey:    strings.TrimSpace(os.Getenv("POSTHOG_PERSONAL_API_KEY")),
 	}
 	if value := os.Getenv("SESSION_COOKIE_SECURE"); value != "" {
 		parsed, err := strconv.ParseBool(value)

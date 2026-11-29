@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"querio/backend/internal/analytics"
 	"querio/backend/internal/auth"
 	"querio/backend/internal/config"
 	"querio/backend/internal/database"
@@ -22,6 +23,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	var authHandler *auth.Handler
+	var analyticsHandler *analytics.Handler
 	if cfg.MySQLDSN != "" {
 		db, err := database.Open(cfg.MySQLDSN)
 		if err != nil {
@@ -36,6 +38,7 @@ func main() {
 			log.Fatal(err)
 		}
 		authHandler = auth.NewHandler(db, cfg)
+		analyticsHandler = analytics.NewHandler(db, cfg)
 		problem.NewHandler(db).RegisterRoutes(mux)
 		log.Print("MySQL connected; authentication routes enabled")
 	} else {
@@ -58,6 +61,7 @@ func main() {
 	})
 	if authHandler != nil {
 		authHandler.RegisterRoutes(mux)
+		mux.Handle("GET /api/v1/admin/analytics", authHandler.RequireRole("admin", analyticsHandler))
 	} else {
 		mux.HandleFunc("/api/v1/auth/", serviceUnavailable)
 		mux.HandleFunc("/api/v1/users/", serviceUnavailable)
