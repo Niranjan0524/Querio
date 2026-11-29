@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/features/account/auth-context";
+import { AnalyticsProvider } from "@/features/analytics/analytics-provider";
 import "./globals.css";
+import "@/features/analytics/analytics.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -18,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-theme="dark">
-      <body className={`${geist.variable} ${geistMono.variable}`}><AuthProvider>{children}</AuthProvider></body>
+      <body className={`${geist.variable} ${geistMono.variable}`}><AuthProvider><AnalyticsProvider>{children}</AnalyticsProvider></AuthProvider></body>
     </html>
   );
 }

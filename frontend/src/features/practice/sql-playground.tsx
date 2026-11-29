@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadDatasetManifest, type DatasetManifest, type ReferenceQuestion } from "@/lib/content";
 import { recordQuestionAttempt } from "@/features/progress/progress-store";
+import { trackAnalyticsEvent } from "@/features/analytics/analytics";
 import { DatabasePanel, PlaygroundCard, QuestionPanel, type PracticeEngineState, type PracticeQueryOutput } from "./workspace-panels";
 import { DatabaseBrowser } from "@/features/database/database-browser";
 import { PracticeWorkspaceLayout } from "./workspace-layout";
@@ -50,6 +51,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const expectedRetryDisabledRef = useRef(false);
   const activePreviewIdRef = useRef<number | null>(null);
   const previousQuestionIdRef = useRef<string | null>(activeQuestion?.id ?? null);
+  const questionTimingRef = useRef<{ questionId: string; elapsedMs: number; activeSince: number | null } | null>(null);
   const selectedTableRef = useRef<string | null>(null);
   const requestPreviewRef = useRef<(tableName: string) => void>(() => {});
   const [generation, setGeneration] = useState(0);
@@ -67,6 +69,29 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const [running, setRunning] = useState(false);
   const [checking, setChecking] = useState(false);
   const [expectedOutput, setExpectedOutput] = useState<{ status: "idle" | "loading" | "ready" | "error"; result?: QueryResultData; message?: string }>({ status: activeQuestion ? "loading" : "idle" });
+
+  useEffect(() => {
+    const question = activeQuestion;
+    if (!question) return;
+    const timing = { questionId: question.id, elapsedMs: 0, activeSince: document.hidden ? null : performance.now() };
+    questionTimingRef.current = timing;
+    trackAnalyticsEvent("question_opened", { question_id: question.id, topic: question.topic });
+    const onVisibilityChange = () => {
+      if (document.hidden && timing.activeSince !== null) {
+        timing.elapsedMs += performance.now() - timing.activeSince;
+        timing.activeSince = null;
+      } else if (!document.hidden && timing.activeSince === null) {
+        timing.activeSince = performance.now();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (timing.activeSince !== null) timing.elapsedMs += performance.now() - timing.activeSince;
+      trackAnalyticsEvent("question_left", { question_id: question.id, topic: question.topic, active_seconds: Math.round(timing.elapsedMs / 1000) });
+      if (questionTimingRef.current === timing) questionTimingRef.current = null;
+    };
+  }, [activeQuestion?.id]);
 
   useEffect(() => {
     if (previousQuestionIdRef.current === activeQuestion?.id) return;
@@ -202,6 +227,19 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       activeQueryIdRef.current = null;
       setOutput(message);
       const question = activeQuestionRef.current;
+      if (message.type === "query_result" || message.type === "answer_check_result" || message.type === "answer_check_error") {
+        trackAnalyticsEvent("query_run", { question_id: question?.id, is_sample: !question });
+      }
+      if (message.type === "answer_check_result") {
+        trackAnalyticsEvent("answer_checked", { question_id: question?.id, correct: message.correct });
+        if (message.correct && question) {
+          const timing = questionTimingRef.current;
+          const elapsedMs = timing?.questionId === question.id
+            ? timing.elapsedMs + (timing.activeSince === null ? 0 : performance.now() - timing.activeSince)
+            : 0;
+          trackAnalyticsEvent("question_solved", { question_id: question.id, topic: question.topic, active_seconds: Math.round(elapsedMs / 1000) });
+        }
+      }
       if (question && message.type === "query_result") {
         void recordQuestionAttempt(question).catch(() => {});
       } else if (question && message.type === "answer_check_result") {
