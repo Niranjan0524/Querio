@@ -97,10 +97,19 @@ export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, eng
       </div>
     </div>
     <div className="result-panel" aria-live="polite">
-      <div className="result-heading"><span>Results</span>{result && <span className="result-meta">{result.rows.length} rows · {result.elapsedMs} ms</span>}{queryError && queryError.elapsedMs > 0 && <span className="result-meta">{queryError.elapsedMs} ms</span>}{answerCheck && <span className={`answer-check-badge ${answerCheck.correct ? "correct" : "incorrect"}`}>{answerCheck.correct ? "Correct" : "Not quite"}</span>}</div>
+      <div className="result-heading">
+        <div className="result-heading-main"><span>Results</span>
+          {result && <span className="result-meta">{result.rows.length} {result.rows.length === 1 ? "row" : "rows"}<i aria-hidden="true">·</i>{result.elapsedMs} ms</span>}
+          {!result && queryError && queryError.elapsedMs > 0 && <span className="result-meta">{queryError.elapsedMs} ms</span>}
+        </div>
+      </div>
       {queryError && <p className="query-error">{queryError.message}</p>}
       {answerCheckError && <p className="query-error">{answerCheckError.message}</p>}
-      {answerCheck && <p className={`answer-feedback ${answerCheck.correct ? "correct" : "incorrect"}`}>{answerCheck.feedback}</p>}
+      {answerCheck && <div className={`answer-verdict ${answerCheck.correct ? "correct" : "incorrect"}`} role="status" aria-live="polite">
+        <span className="answer-verdict-icon" aria-hidden="true">{answerCheck.correct ? "✓" : "↻"}</span>
+        <div className="answer-verdict-copy"><strong>{answerCheck.correct ? "That’s correct!" : "Not quite yet"}</strong><p>{answerCheck.correct ? "Your output matches the expected answer." : answerCheck.feedback}</p></div>
+        <span className="answer-verdict-mark" aria-hidden="true">{answerCheck.correct ? "PASSED" : "RETRY"}</span>
+      </div>}
       {result ? result.columns.length === 0 ? <p className="empty-result">Statement executed successfully. This query did not return rows.</p> : <div className="result-table-wrap"><table className="result-table"><thead><tr>{result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody></table>{result.truncated && <p className="result-limit">Output capped to keep the practice page responsive.</p>}</div> : !queryError && !answerCheckError ? <p className="empty-result">Run a query to see your results here.</p> : null}
     </div>
   </div>;

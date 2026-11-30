@@ -6,6 +6,7 @@ import { recordQuestionAttempt } from "@/features/progress/progress-store";
 import { trackAnalyticsEvent } from "@/features/analytics/analytics";
 import { DatabasePanel, PlaygroundCard, type PracticeEngineState, type PracticeQueryOutput } from "./workspace-panels";
 import { QuestionContextTabs } from "./question-context-tabs";
+import { PracticeWorkspaceLayout } from "./workspace-layout";
 import type {
   DatabaseSchema,
   QueryResultData,
@@ -382,10 +383,12 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
 
   return (
     <div className={`practice-workspace ${activeQuestion ? "ide-workspace" : "sample-workspace"}`}>
-      {activeQuestion ? <div className="practice-question-workspace">
-        <QuestionContextTabs key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} groups={displayGroups} schema={schemaDetails} />
-        <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} schema={schema} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
-      </div> : <>
+      {activeQuestion ? <PracticeWorkspaceLayout visiblePanes={["problem", "editor"]} panes={{
+        problem: <QuestionContextTabs key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} groups={displayGroups} schema={schemaDetails} />,
+        editor: <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} schema={schema} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />,
+        tables: null,
+        details: null,
+      }} /> : <>
         <DatabasePanel activeQuestion={null} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} />
         <PlaygroundCard activeQuestion={null} engineState={engineState} tableCount={tableCount} schema={schema} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
       </>}
