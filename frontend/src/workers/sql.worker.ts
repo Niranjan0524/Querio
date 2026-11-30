@@ -68,11 +68,21 @@ async function initialize(request: InitializeWorkerRequest) {
       const columns = database.exec(`PRAGMA table_info(${quoteIdentifier(tableName)})`)[0]?.values ?? [];
       return [tableName, columns.map((column) => String(column[1] ?? ""))];
     }));
+    const schemaDetails = Object.fromEntries(tableNames.map(([name]) => {
+      const tableName = String(name);
+      const columns = database.exec(`PRAGMA table_info(${quoteIdentifier(tableName)})`)[0]?.values ?? [];
+      return [tableName, columns.map((column) => ({
+        name: String(column[1] ?? ""),
+        type: String(column[2] ?? ""),
+        notNull: Boolean(column[3]),
+        primaryKey: Boolean(column[5]),
+      }))];
+    }));
     database.close();
 
     sqlModule = initializedSql;
     baselineBytes = bytes;
-    post({ type: "ready", tableCount, schema });
+    post({ type: "ready", tableCount, schema, schemaDetails });
   } catch (error) {
     post({ type: "initialization_error", message: errorMessage(error) });
   }

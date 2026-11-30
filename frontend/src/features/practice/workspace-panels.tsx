@@ -106,9 +106,9 @@ export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, eng
   </div>;
 });
 
-interface QuestionPanelProps { question: ReferenceQuestion; expected: ExpectedOutputState }
+interface QuestionPanelProps { question: ReferenceQuestion; expected: ExpectedOutputState; showHint?: boolean }
 
-export const QuestionPanel = memo(function QuestionPanel({ question, expected }: QuestionPanelProps) {
+export const QuestionPanel = memo(function QuestionPanel({ question, expected, showHint = true }: QuestionPanelProps) {
   const [hintOpen, setHintOpen] = useState(false);
   const { descriptionHtml, tables } = splitQuestionPrompt(question.prompt_html);
   const questionPrompt = descriptionHtml.replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, " ")
@@ -117,8 +117,10 @@ export const QuestionPanel = memo(function QuestionPanel({ question, expected }:
   return <aside className="ide-question-panel" aria-label="Question details">
     <div className="ide-question-card"><span className="detail-label">Your challenge</span><p className="ide-question-prompt">{questionPrompt}</p>
       {tables.length > 0 && <div className="question-related-tables" aria-label="Tables used in this question"><span className="related-tables-label">Tables to use</span><div className="related-table-list">{tables.map((table) => <code className="related-table-chip" key={table}>{table}</code>)}</div></div>}
-      <button className="hint-toggle ide-hint-toggle" aria-expanded={hintOpen} onClick={() => setHintOpen((open) => !open)} type="button"><span aria-hidden="true">✳</span>{hintOpen ? "Hide hint" : "Get a hint"}<span className="hint-chevron">{hintOpen ? "−" : "+"}</span></button>
-      {hintOpen && <p className="hint-content">{question.hint}</p>}
+      {showHint && <>
+        <button className="hint-toggle ide-hint-toggle" aria-expanded={hintOpen} onClick={() => setHintOpen((open) => !open)} type="button"><span aria-hidden="true">✳</span>{hintOpen ? "Hide hint" : "Get a hint"}<span className="hint-chevron">{hintOpen ? "−" : "+"}</span></button>
+        {hintOpen && <p className="hint-content">{question.hint}</p>}
+      </>}
     </div>
     <section className="expected-output-card" aria-labelledby="expected-output-title" aria-live="polite">
       <div className="expected-output-heading"><h2 id="expected-output-title">Expected output</h2>{expected.status === "ready" && expected.result && <span>{expected.result.rows.length}{expected.result.truncated ? "+" : ""} rows</span>}</div>

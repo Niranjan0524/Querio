@@ -1,0 +1,102 @@
+"use client";
+
+import { useRef, useState, type KeyboardEvent } from "react";
+import type { DatasetTableGroup, ReferenceQuestion } from "@/lib/content";
+import type { DatabaseSchema } from "./sql-worker-protocol";
+import type { ExpectedOutputState } from "./workspace-panels";
+import { QuestionPanel } from "./workspace-panels";
+
+type ContextTab = "description" | "schema" | "solution";
+const TABS: Array<{ id: ContextTab; label: string; icon: string }> = [
+  { id: "description", label: "Description", icon: "▤" },
+  { id: "schema", label: "Schema", icon: "▦" },
+];
+
+function safeId(value: string) {
+  return value.replace(/[^a-zA-Z0-9_-]/g, "-");
+}
+
+function SchemaPanel({ groups, schema }: { groups: DatasetTableGroup[]; schema: DatabaseSchema }) {
+  const [expandedTables, setExpandedTables] = useState<Set<string>>(() => new Set());
+  const tableCount = groups.reduce((count, group) => count + group.tables.length, 0);
+
+  function toggle(table: string) {
+    setExpandedTables((current) => {
+      const next = new Set(current);
+      if (next.has(table)) next.delete(table);
+      else next.add(table);
+      return next;
+    });
+  }
+
+  return <section className="question-schema-panel" aria-label="Question database schema">
+    <header className="question-context-heading">
+      <div><span className="detail-label">Reference</span><h2>Tables for this question</h2></div>
+      <span className="question-schema-count">{tableCount} {tableCount === 1 ? "table" : "tables"}</span>
+    </header>
+    {tableCount === 0 ? <p className="question-context-empty">This question uses a self-contained query and does not read from the practice database.</p> : <div className="question-schema-groups">
+      {groups.map((group) => <section className="question-schema-group" key={group.id}>
+        <h3>{group.name}</h3>
+        <div className="question-schema-table-list">
+          {group.tables.map((table) => {
+            const columns = schema[table] ?? [];
+            const isExpanded = expandedTables.has(table);
+            const panelId = `question-schema-${safeId(table)}`;
+            return <article className={`question-schema-table${isExpanded ? " is-expanded" : ""}`} key={table}>
+              <button className="question-schema-table-toggle" type="button" aria-expanded={isExpanded} aria-controls={panelId} onClick={() => toggle(table)}>
+                <span className="question-schema-table-icon" aria-hidden="true">▤</span>
+                <span className="question-schema-table-name">{table}</span>
+                <span className="question-schema-table-count">{columns.length || "…"} {columns.length === 1 ? "column" : "columns"}</span>
+                <span className={`question-schema-chevron${isExpanded ? " is-expanded" : ""}`} aria-hidden="true">⌄</span>
+              </button>
+              {isExpanded && <div className="question-schema-columns" id={panelId}>
+                {columns.length ? columns.map((column) => <div className="question-schema-column" key={column.name}>
+                  <span className="question-schema-column-name">{column.primaryKey && <span className="question-schema-key" aria-label="Primary key">◆</span>}{column.name}</span>
+                  <span className="question-schema-column-type">{column.type || "ANY"}</span>
+                </div>) : <p className="question-context-empty">Loading column details…</p>}
+              </div>}
+            </article>;
+          })}
+        </div>
+      </section>)}
+    </div>}
+    <p className="question-schema-tip"><span aria-hidden="true">✳</span> Select a table to inspect its columns and key fields.</p>
+  </section>;
+}
+
+interface QuestionContextTabsProps {
+  question: ReferenceQuestion;
+  expected: ExpectedOutputState;
+  groups: DatasetTableGroup[];
+  schema: DatabaseSchema;
+}
+
+export function QuestionContextTabs({ question, expected, groups, schema }: QuestionContextTabsProps) {
+  const [selectedTab, setSelectedTab] = useState<ContextTab>("description");
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const questionId = safeId(question.id);
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % TABS.length;
+    if (event.key === "ArrowLeft") nextIndex = (index + TABS.length - 1) % TABS.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = TABS.length - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextTab = TABS[nextIndex];
+    setSelectedTab(nextTab.id);
+    tabRefs.current[nextIndex]?.focus();
+  }
+
+  return <section className="question-context" aria-label="Question resources">
+    <div className="question-context-tabs" role="tablist" aria-label="Question resources">
+      {TABS.map((tab, index) => <button key={tab.id} ref={(element) => { tabRefs.current[index] = element; }} id={`${questionId}-tab-${tab.id}`} className="question-context-tab" type="button" role="tab" aria-selected={selectedTab === tab.id} aria-controls={`${questionId}-panel-${tab.id}`} tabIndex={selectedTab === tab.id ? 0 : -1} onClick={() => setSelectedTab(tab.id)} onKeyDown={(event) => onTabKeyDown(event, index)}>
+        <span aria-hidden="true">{tab.icon}</span>{tab.label}
+      </button>)}
+    </div>
+    <div className="question-context-content" id={`${questionId}-panel-${selectedTab}`} role="tabpanel" aria-labelledby={`${questionId}-tab-${selectedTab}`} tabIndex={0}>
+      {selectedTab === "description" ? <QuestionPanel question={question} expected={expected} showHint={false} /> : <SchemaPanel groups={groups} schema={schema} />}
+    </div>
+  </section>;
+}

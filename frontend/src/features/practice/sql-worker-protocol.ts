@@ -49,6 +49,8 @@ export interface TableSchemaColumn {
   primaryKey: boolean;
 }
 
+export type DatabaseSchema = Record<string, TableSchemaColumn[]>;
+
 export interface TablePreviewMessage {
   type: "table_preview";
   requestId: number;
@@ -98,7 +100,7 @@ export interface AnswerCheckErrorMessage {
 }
 
 export type SqlWorkerResponse =
-  | { type: "ready"; tableCount: number; schema: Record<string, string[]> }
+  | { type: "ready"; tableCount: number; schema: Record<string, string[]>; schemaDetails: DatabaseSchema }
   | { type: "initialization_error"; message: string }
   | QueryResultMessage
   | ExpectedResultMessage
