@@ -1,6 +1,8 @@
-import { memo } from "react";
+"use client";
+
+import { memo, useMemo, useState, type CSSProperties } from "react";
 import type { DatasetTableGroup } from "@/lib/content";
-import type { TablePreviewMessage } from "@/features/practice/sql-worker-protocol";
+import type { DatabaseSchema, TablePreviewMessage } from "@/features/practice/sql-worker-protocol";
 
 interface DatabaseBrowserProps {
   groups: DatasetTableGroup[];
@@ -9,11 +11,35 @@ interface DatabaseBrowserProps {
   loading: boolean;
   error: string | null;
   onSelectTable: (tableName: string) => void;
-  mode?: "all" | "tables" | "details";
+  onUseTable?: (tableName: string) => void;
+  schemaDetails?: DatabaseSchema;
+  tableRowCounts?: Record<string, number>;
 }
+
+interface LikelyJoin { column: string; table: string; targetColumn: string }
 
 function displayValue(value: string | number | null) {
   return value === null ? "NULL" : String(value);
+}
+
+function tableNames(groups: DatasetTableGroup[]) {
+  return groups.flatMap((group) => group.tables);
+}
+
+function getLikelyJoins(table: string, schema: DatabaseSchema, names: string[]): LikelyJoin[] {
+  const tableLookup = new Map(names.map((name) => [name.toLowerCase(), name]));
+  const joins: LikelyJoin[] = [];
+  for (const column of schema[table] ?? []) {
+    const match = column.name.match(/^(.+)_id$/i);
+    if (!match) continue;
+    const stem = match[1].toLowerCase();
+    const candidates = [stem, `${stem}s`, stem.endsWith("s") ? stem.slice(0, -1) : stem];
+    const targetTable = candidates.map((candidate) => tableLookup.get(candidate)).find((candidate) => candidate && candidate !== table);
+    if (!targetTable) continue;
+    const targetColumn = (schema[targetTable] ?? []).find((item) => item.primaryKey && item.name.toLowerCase() === column.name.toLowerCase());
+    if (targetColumn) joins.push({ column: column.name, table: targetTable, targetColumn: targetColumn.name });
+  }
+  return joins;
 }
 
 export const DatabaseBrowser = memo(function DatabaseBrowser({
@@ -23,111 +49,108 @@ export const DatabaseBrowser = memo(function DatabaseBrowser({
   loading,
   error,
   onSelectTable,
-  mode = "all",
+  onUseTable,
+  schemaDetails = {},
+  tableRowCounts = {},
 }: DatabaseBrowserProps) {
-  const tableCount = groups.reduce((count, group) => count + group.tables.length, 0);
-  const browserId = mode === "all" ? "database-browser" : `database-browser-${mode}`;
-  const titleId = `${browserId}-title`;
+  const [search, setSearch] = useState("");
+  const allTables = useMemo(() => tableNames(groups), [groups]);
+  const joinsByTable = useMemo(() => Object.fromEntries(allTables.map((table) => [table, getLikelyJoins(table, schemaDetails, allTables)])), [allTables, schemaDetails]);
+  const visibleGroups = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return groups;
+    return groups.map((group) => ({
+      ...group,
+      tables: group.tables.filter((table) => table.toLowerCase().includes(term) || (schemaDetails[table] ?? []).some((column) => column.name.toLowerCase().includes(term))),
+    })).filter((group) => group.tables.length > 0);
+  }, [groups, schemaDetails, search]);
+  const selectedJoins = selectedTable ? joinsByTable[selectedTable] ?? [] : [];
+  const relatedTables = useMemo(() => {
+    if (!selectedTable) return new Set<string>();
+    return new Set([
+      ...selectedJoins.map((join) => join.table),
+      ...Object.entries(joinsByTable).filter(([, joins]) => joins.some((join) => join.table === selectedTable)).map(([table]) => table),
+    ]);
+  }, [joinsByTable, selectedJoins, selectedTable]);
+  const selectedName = preview?.tableName ?? selectedTable;
+  const columns = selectedName ? schemaDetails[selectedName] ?? preview?.schemaColumns ?? [] : [];
+  const sampleColumns = preview?.sampleColumns ?? [];
+  const sampleRows = preview?.sampleRows ?? [];
+  const totalTables = allTables.length;
 
-  return (
-    <section className={`database-browser${mode !== "all" ? ` database-browser-mode-${mode}` : ""}`} id={browserId} aria-labelledby={titleId}>
-      <div className="database-browser-heading">
-        <div>
-          <p className="eyebrow">{mode === "details" ? "Selected table" : "Browse the schema"}</p>
-          <h3 id={titleId}>{mode === "details" ? (selectedTable ?? "Table details") : "Explore the tables."}</h3>
-        </div>
-        <span className="database-count">{mode === "details" ? `${preview?.schemaColumns.length ?? 0} columns` : tableCount ? `${groups.length} ${groups.length === 1 ? "group" : "groups"} · ${tableCount} ${tableCount === 1 ? "table" : "tables"}` : "No related tables"}</span>
+  return <section className="database-browser database-atlas" id="database-browser" aria-labelledby="database-browser-title">
+    <header className="atlas-header">
+      <div className="atlas-heading-copy">
+        <p className="eyebrow">Your practice dataset</p>
+        <h3 id="database-browser-title">Explore the schema.</h3>
+        <p className="atlas-subtitle">Pick a table to inspect its columns, sample data, and likely join paths.</p>
+      </div>
+      <div className="atlas-dataset-stats" aria-label={`${groups.length} data groups, ${totalTables} tables`}>
+        <span><strong>{groups.length}</strong> groups</span><i aria-hidden="true" /><span><strong>{totalTables}</strong> tables</span>
+      </div>
+    </header>
+
+    <div className="atlas-toolbar">
+      <label className="atlas-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search tables and columns</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search tables or columns…" />{search && <button type="button" onClick={() => setSearch("")} aria-label="Clear search">×</button>}</label>
+      <p><span className="atlas-live-dot" aria-hidden="true" />{selectedTable ? `Inspecting ${selectedTable}` : "Select a table to explore"}</p>
+    </div>
+
+    <div className="atlas-layout">
+      <div className="atlas-map" aria-label="Database schema map">
+        {visibleGroups.length ? visibleGroups.map((group) => <section className="atlas-group" key={group.id} aria-labelledby={`atlas-group-${group.id}`}>
+          <header className="atlas-group-heading"><h4 id={`atlas-group-${group.id}`}>{group.name}</h4><span>{group.tables.length} {group.tables.length === 1 ? "table" : "tables"}</span></header>
+          <div className="atlas-table-grid">
+            {group.tables.map((table) => {
+              const tableColumns = schemaDetails[table] ?? [];
+              const tableRowCount = tableRowCounts[table];
+              const joins = joinsByTable[table] ?? [];
+              const active = selectedTable === table;
+              const related = relatedTables.has(table);
+              return <article className={`atlas-table-card${active ? " is-selected" : ""}${related ? " is-related" : ""}`} key={table}>
+                <button className="atlas-table-main" type="button" aria-pressed={active} onClick={() => onSelectTable(table)}>
+                  <span className="atlas-table-glyph" aria-hidden="true"><i /><i /><i /></span>
+                  <span className="atlas-table-title">{table}</span>
+                  <span className="atlas-table-arrow" aria-hidden="true">↗</span>
+                  <span className="atlas-table-meta">{tableRowCount === undefined ? "…" : tableRowCount.toLocaleString()} rows <i aria-hidden="true">·</i> {tableColumns.length || "…"} columns</span>
+                  <span className="atlas-column-preview">{tableColumns.slice(0, 3).map((column) => <span key={column.name} className={column.primaryKey ? "is-key" : ""}>{column.name}</span>)}{tableColumns.length > 3 && <span className="atlas-more-columns">+{tableColumns.length - 3}</span>}</span>
+                </button>
+                {joins.length > 0 && <div className="atlas-joins" aria-label={`Likely joins from ${table}`}>
+                  {joins.slice(0, 2).map((join) => <button type="button" key={`${join.column}-${join.table}`} title={`${join.column} matches primary key ${join.table}.${join.targetColumn}`} onClick={() => onSelectTable(join.table)}>
+                    <span>{join.column}</span><span aria-hidden="true">→</span><strong>{join.table}</strong>
+                  </button>)}
+                </div>}
+              </article>;
+            })}
+          </div>
+        </section>) : <div className="atlas-empty"><span aria-hidden="true">⌕</span><strong>No matching tables</strong><p>Try a table name or a column such as <code>customer_id</code>.</p></div>}
+        <p className="atlas-join-note"><span aria-hidden="true">↳</span> Join paths are suggested from matching primary-key names; confirm them in the prompt.</p>
       </div>
 
-      <div className="database-browser-layout">
-        {groups.length === 0 && mode !== "details" ? <p className="table-message">This question uses a self-contained query and does not read from the practice database.</p> : <>
-        {mode !== "details" && <nav className="table-groups" aria-label="Practice database tables">
-          {groups.map((group) => (
-            <section className="table-group" key={group.id} aria-labelledby={`group-${group.id}`}>
-              <h4 id={`group-${group.id}`}>{group.name}</h4>
-              <div className="table-group-buttons">
-                {group.tables.map((tableName) => <div className="table-entry" key={tableName}>
-                  {(() => {
-                    const isExpanded = selectedTable === tableName;
-                    const disclosureId = `table-columns-${tableName.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
-                    return <>
-                  <button
-                    aria-pressed={selectedTable === tableName}
-                    aria-expanded={selectedTable === tableName}
-                    aria-controls={disclosureId}
-                    className="table-select"
-                    onClick={() => onSelectTable(tableName)}
-                    type="button"
-                  >
-                    <span className="table-icon" aria-hidden="true">▤</span>
-                    <span>{tableName}</span>
-                    {selectedTable === tableName && preview && <span className="table-entry-count">{preview.schemaColumns.length}</span>}
-                    <span className={`table-chevron${isExpanded ? " is-expanded" : ""}`} aria-hidden="true">›</span>
-                  </button>
-                  <div id={disclosureId} className={`table-disclosure${isExpanded ? " is-open" : ""}`} aria-hidden={!isExpanded}>
-                    <div className="table-disclosure-inner">
-                    {isExpanded && (loading ? <p className="table-message table-nested-message">Loading columns…</p> : error ? <p className="table-message table-error table-nested-message">{error}</p> : preview ? (
-                    <div className="schema-list table-nested-schema" aria-label={`${selectedTable} columns`}>
-                      {preview.schemaColumns.map((column) => (
-                        <div className="schema-column" key={column.name}>
-                          <span className="schema-column-name">{column.name}</span>
-                          <span className="schema-column-type">{column.type || "ANY"}</span>
-                          <span className="schema-column-flags">
-                            {column.primaryKey && <span>PK</span>}
-                            {column.notNull && <span>NOT NULL</span>}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null)}
-                    </div>
-                  </div>
-                    </>;
-                  })()}
-                </div>)}
-              </div>
+      <aside className={`atlas-inspector${selectedTable ? " has-selection" : ""}`} aria-label="Selected table details" aria-live="polite">
+        {!selectedTable ? <div className="atlas-inspector-empty"><span className="atlas-inspector-empty-icon" aria-hidden="true">⌘</span><p className="detail-label">Choose a table</p><h4>Your data, up close.</h4><p>Select any table card to see its schema and real sample rows.</p></div> : <>
+          <header className="atlas-inspector-heading">
+            <div className="atlas-inspector-title"><span className="atlas-table-glyph" aria-hidden="true"><i /><i /><i /></span><div><p className="detail-label">Table profile</p><h4>{selectedName}</h4></div></div>
+            <div className="atlas-inspector-count"><strong>{tableRowCounts[selectedName ?? ""] === undefined ? "…" : tableRowCounts[selectedName ?? ""].toLocaleString()}</strong><span>rows</span></div>
+          </header>
+          {onUseTable && <div className="atlas-use-action"><button className="atlas-use-table" type="button" onClick={() => onUseTable(selectedName ?? selectedTable)}><span aria-hidden="true">↳</span> Insert at editor cursor</button><span>Place the caret in your SQL first.</span></div>}
+          {error ? <p className="table-message table-error">{error}</p> : loading && !preview ? <p className="atlas-loading"><i /> Loading the table profile…</p> : <>
+            <section className="atlas-inspector-section" aria-labelledby="atlas-fields-title">
+              <div className="atlas-section-heading"><h5 id="atlas-fields-title">Columns</h5><span>{columns.length} fields</span></div>
+              <div className="atlas-column-list">{columns.map((column, index) => <div className="atlas-column-row" key={column.name} style={{ "--row-index": index } as CSSProperties}>
+                <span className="atlas-column-type-icon" aria-hidden="true">{column.primaryKey ? "⌑" : "·"}</span><span className="atlas-column-name">{column.name}</span><span className="atlas-column-type">{column.type || "ANY"}</span>{column.primaryKey && <span className="atlas-pk-badge">PK</span>}
+              </div>)}</div>
             </section>
-          ))}
-        </nav>}
-
-        {mode !== "tables" && <section className="table-inspector" aria-label={`Sample rows from ${selectedTable ?? "selected table"}`} aria-live="polite">
-          {selectedTable ? (
-            <>
-              {loading ? (
-                <p className="table-message">Loading sample rows…</p>
-              ) : error ? (
-                <p className="table-message table-error">{error}</p>
-              ) : preview ? (
-                <>
-                  <div className="sample-heading">
-                    <span>Sample rows <strong className="sample-table-name">{selectedTable}</strong></span>
-                    <span>{preview.sampleRows.length}{preview.truncated ? "+ shown" : " shown"}</span>
-                  </div>
-                  {preview.sampleRows.length ? (
-                    <div className="result-table-wrap sample-table-wrap">
-                      <table className="result-table">
-                        <thead><tr>{preview.sampleColumns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead>
-                        <tbody>
-                          {preview.sampleRows.map((row, rowIndex) => (
-                            <tr key={rowIndex}>{row.map((value, columnIndex) => <td key={columnIndex}>{displayValue(value)}</td>)}</tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <p className="table-message">This table has no sample rows.</p>
-                  )}
-                </>
-              ) : (
-                <p className="table-message">Select a table to inspect its columns and sample rows.</p>
-              )}
-            </>
-          ) : (
-            <p className="table-message">{groups.length ? "Select a table in the Tables pane to view its details." : "This question does not reference a table in the practice database."}</p>
-          )}
-        </section>}
+            {selectedJoins.length > 0 && <section className="atlas-inspector-section atlas-join-section" aria-labelledby="atlas-join-title">
+              <div className="atlas-section-heading"><h5 id="atlas-join-title">Possible joins</h5><span>inferred</span></div>
+              <div className="atlas-join-paths">{selectedJoins.map((join) => <button type="button" key={join.column} onClick={() => onSelectTable(join.table)}><code>{selectedName}.{join.column}</code><span aria-hidden="true">→</span><code>{join.table}.{join.targetColumn}</code><span className="atlas-open-link" aria-hidden="true">↗</span></button>)}</div>
+            </section>}
+            <section className="atlas-inspector-section atlas-sample-section" aria-labelledby="atlas-samples-title">
+              <div className="atlas-section-heading"><h5 id="atlas-samples-title">Sample rows</h5><span>{sampleRows.length}{preview?.truncated ? "+" : ""} shown</span></div>
+              {sampleRows.length ? <div className="atlas-sample-wrap"><table className="result-table"><thead><tr>{sampleColumns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{sampleRows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((value, columnIndex) => <td key={columnIndex}>{displayValue(value)}</td>)}</tr>)}</tbody></table></div> : <p className="table-message">{loading ? "Loading sample rows…" : "This table has no sample rows."}</p>}
+            </section>
+          </>}
         </>}
-      </div>
-    </section>
-  );
+      </aside>
+    </div>
+  </section>;
 });

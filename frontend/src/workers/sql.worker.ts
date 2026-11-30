@@ -78,11 +78,16 @@ async function initialize(request: InitializeWorkerRequest) {
         primaryKey: Boolean(column[5]),
       }))];
     }));
+    const tableRowCounts = Object.fromEntries(tableNames.map(([name]) => {
+      const tableName = String(name);
+      const countResult = database.exec(`SELECT COUNT(*) FROM ${quoteIdentifier(tableName)}`);
+      return [tableName, Number(countResult[0]?.values[0]?.[0] ?? 0)];
+    }));
     database.close();
 
     sqlModule = initializedSql;
     baselineBytes = bytes;
-    post({ type: "ready", tableCount, schema, schemaDetails });
+    post({ type: "ready", tableCount, schema, schemaDetails, tableRowCounts });
   } catch (error) {
     post({ type: "initialization_error", message: errorMessage(error) });
   }

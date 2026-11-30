@@ -9,6 +9,7 @@ interface SqlCodeEditorProps {
   value: string;
   schema: Record<string, string[]>;
   onChange: (value: string) => void;
+  insertRequest?: { id: number; text: string } | null;
 }
 
 function sqlSupport(schema: Record<string, string[]>) {
@@ -30,7 +31,7 @@ const editorTheme = EditorView.theme({
   ".cm-completionDetail": { marginLeft: "9px", color: "var(--muted)", fontStyle: "normal" },
 });
 
-export function SqlCodeEditor({ value, schema, onChange }: SqlCodeEditorProps) {
+export function SqlCodeEditor({ value, schema, onChange, insertRequest = null }: SqlCodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -74,6 +75,18 @@ export function SqlCodeEditor({ value, schema, onChange }: SqlCodeEditorProps) {
     if (!view || view.state.doc.toString() === value) return;
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
   }, [value]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !insertRequest) return;
+    const { from, to } = view.state.selection.main;
+    view.dispatch({
+      changes: { from, to, insert: insertRequest.text },
+      selection: { anchor: from + insertRequest.text.length },
+      scrollIntoView: true,
+    });
+    view.focus();
+  }, [insertRequest]);
 
   useEffect(() => {
     viewRef.current?.dispatch({

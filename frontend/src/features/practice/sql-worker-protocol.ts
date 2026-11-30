@@ -100,7 +100,7 @@ export interface AnswerCheckErrorMessage {
 }
 
 export type SqlWorkerResponse =
-  | { type: "ready"; tableCount: number; schema: Record<string, string[]>; schemaDetails: DatabaseSchema }
+  | { type: "ready"; tableCount: number; schema: Record<string, string[]>; schemaDetails: DatabaseSchema; tableRowCounts: Record<string, number> }
   | { type: "initialization_error"; message: string }
   | QueryResultMessage
   | ExpectedResultMessage

@@ -5,7 +5,7 @@ import { DatabaseBrowser } from "@/features/database/database-browser";
 import { SqlCodeEditor } from "./sql-code-editor";
 import type { DatasetManifest, ReferenceQuestion, DatasetTableGroup } from "@/lib/content";
 import { splitQuestionPrompt } from "@/lib/question-prompt";
-import type { TablePreviewMessage, QueryResultData, QueryResultMessage, AnswerCheckErrorMessage, AnswerCheckResultMessage } from "./sql-worker-protocol";
+import type { DatabaseSchema, TablePreviewMessage, QueryResultData, QueryResultMessage, AnswerCheckErrorMessage, AnswerCheckResultMessage } from "./sql-worker-protocol";
 
 export type PracticeEngineState = "loading" | "ready" | "error" | "restarting";
 export type PracticeQueryOutput = QueryResultMessage
@@ -40,10 +40,13 @@ interface DatabasePanelProps {
   error: string | null;
   onToggle: () => void;
   onSelectTable: (tableName: string) => void;
+  schemaDetails: DatabaseSchema;
+  tableRowCounts: Record<string, number>;
+  onUseTable?: (tableName: string) => void;
   showBrowser?: boolean;
 }
 
-export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manifest, groups, databaseOpen, selectedTable, preview, loading, error, onToggle, onSelectTable, showBrowser = true }: DatabasePanelProps) {
+export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manifest, groups, databaseOpen, selectedTable, preview, loading, error, onToggle, onSelectTable, schemaDetails, tableRowCounts, onUseTable, showBrowser = true }: DatabasePanelProps) {
   const relatedTableCount = groups.reduce((sum, group) => sum + group.tables.length, 0);
   return <>
     {activeQuestion && <button className="ide-database-toggle" aria-expanded={databaseOpen} onClick={onToggle} type="button">
@@ -51,9 +54,9 @@ export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manif
       <span>{databaseOpen ? "Hide tables ↑" : "Show tables ↓"}</span>
     </button>}
     {showBrowser && manifest && (!activeQuestion || databaseOpen) && <div className={activeQuestion ? "ide-database-panel" : ""}>
-      <DatabaseBrowser groups={groups} selectedTable={selectedTable} preview={preview} loading={loading} error={error} onSelectTable={onSelectTable} />
+      <DatabaseBrowser groups={groups} selectedTable={selectedTable} preview={preview} loading={loading} error={error} onSelectTable={onSelectTable} schemaDetails={schemaDetails} tableRowCounts={tableRowCounts} onUseTable={onUseTable} />
     </div>}
-    {showBrowser && !manifest && activeQuestion && <div className="ide-database-panel" aria-live="polite">Loading practice database…</div>}
+    {showBrowser && !manifest && <div className={`database-loading-panel${activeQuestion ? " ide-database-panel" : ""}`} role="status"><span className="atlas-loading"><i /> Building your schema map…</span></div>}
   </>;
 });
 
@@ -62,6 +65,7 @@ interface PlaygroundCardProps {
   engineState: PracticeEngineState;
   tableCount: number | null;
   schema: Record<string, string[]>;
+  insertRequest: { id: number; text: string } | null;
   query: string;
   output: PracticeQueryOutput | null;
   running: boolean;
@@ -73,7 +77,7 @@ interface PlaygroundCardProps {
   onRetry: () => void;
 }
 
-export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, engineState, tableCount, schema, query, output, running, checking, ready, onQueryChange, onRun, onCheck, onRetry }: PlaygroundCardProps) {
+export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, engineState, tableCount, schema, insertRequest, query, output, running, checking, ready, onQueryChange, onRun, onCheck, onRetry }: PlaygroundCardProps) {
   const answerCheck = output?.type === "answer_check_result" ? output : null;
   const answerCheckError = output?.type === "answer_check_error" ? output : null;
   const result = output?.type === "query_result" ? output : answerCheck?.candidate ?? answerCheckError?.candidate ?? null;
@@ -87,7 +91,7 @@ export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, eng
       </div>
     </div>
     <div className="sql-label" id="sql-query-label">Your SQL query</div>
-    <SqlCodeEditor value={query} schema={schema} onChange={onQueryChange} />
+    <SqlCodeEditor value={query} schema={schema} onChange={onQueryChange} insertRequest={insertRequest} />
     <div className="playground-controls">
       <p id="sql-helper">Runs locally in your browser · One statement · Up to 200 rows</p>
       <div className="playground-actions">
