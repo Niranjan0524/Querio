@@ -1,17 +1,20 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #1e201e;
-  --surface: #3c3d37;
-  --surface-soft: #30322f;
-  --ink: #ecdfcc;
-  --muted: #b0b1a6;
-  --olive: #697565;
-  --olive-soft: #424a40;
-  --accent: #ecdfcc;
-  --accent-ink: #1e201e;
-  --line: rgb(236 223 204 / 13%);
-  --grid: rgb(236 223 204 / 4%);
+  --page: #171a18;
+  --workspace: #202521;
+  --surface: #262c27;
+  --surface-soft: #303831;
+  --ink: #f2e9da;
+  --secondary: #b9b9aa;
+  --muted: #92998d;
+  --olive: #a9ba91;
+  --olive-soft: #343d33;
+  --accent: #a9ba91;
+  --accent-hover: #c1d0a7;
+  --accent-ink: #171a18;
+  --line: #414a42;
+  --grid: rgb(185 185 170 / 4%);
   --shadow: 0 30px 90px rgb(0 0 0 / 30%);
   --danger: #f0a08d;
   background: var(--page);
@@ -20,13 +23,16 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --page: #fff7eb;
+  --workspace: #f4e8d5;
   --surface: #f9f0e0;
   --surface-soft: #f4e8d5;
   --ink: #26251f;
+  --secondary: #686b58;
   --muted: #686b58;
   --olive: #a2ab73;
   --olive-soft: #e8ead8;
   --accent: #cc3a63;
+  --accent-hover: #b52b52;
   --accent-ink: #fff7eb;
   --line: rgb(38 37 31 / 12%);
   --grid: rgb(38 37 31 / 4%);
@@ -49,6 +55,39 @@ body {
     radial-gradient(ellipse at 78% 23%, color-mix(in srgb, var(--olive) 22%, transparent), transparent 36%);
   background-size: 64px 64px, 64px 64px, auto;
   transition: background-color 220ms ease, color 220ms ease;
+}
+
+:root[data-theme="dark"] body {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    radial-gradient(ellipse at 78% 23%, rgb(169 186 145 / 7%), transparent 36%);
+}
+
+:root[data-theme="dark"] .sql-editor,
+:root[data-theme="dark"] .sql-code-editor .cm-editor {
+  background: var(--workspace);
+}
+
+:root[data-theme="dark"] .primary-link:hover,
+:root[data-theme="dark"] .theme-option[aria-pressed="true"] {
+  background: var(--accent-hover);
+}
+
+:root[data-theme="dark"] .intro,
+:root[data-theme="dark"] .practice-heading > p,
+:root[data-theme="dark"] .dataset-description,
+:root[data-theme="dark"] .ide-question-prompt,
+:root[data-theme="dark"] .ide-side-note p,
+:root[data-theme="dark"] .solution-hint-card p,
+:root[data-theme="dark"] .solution-locked-copy,
+:root[data-theme="dark"] .expected-output-message,
+:root[data-theme="dark"] .atlas-inspector-empty > p:last-child {
+  color: var(--secondary);
+}
+
+:root[data-theme="dark"] .database-atlas {
+  background: var(--surface);
 }
 
 a { color: inherit; text-decoration: none; }
