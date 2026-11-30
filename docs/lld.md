@@ -207,7 +207,7 @@ erDiagram
 - Browser errors use stable categories: syntax error, unsupported feature, time limit, output limit, dataset load failure, and internal worker error.
 - API errors return a request ID and safe user-facing message; never return stack traces or secrets.
 - Log API request metadata and errors, but avoid logging password/session values or query contents.
-- Record aggregate API latency/error rate and browser engine failure/time-limit counts only if analytics is later approved; do not transmit individual practice data without consent.
+- Product analytics is enabled by default when configured. Transmit only the documented allowlisted event metadata (question IDs, topic labels, outcomes, and timing); never send SQL text or query results. Keep the analytics disclosure aligned with the deployed privacy notice.
 
 ## 8. Implementation order
 

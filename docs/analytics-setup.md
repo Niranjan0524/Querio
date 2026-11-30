@@ -1,6 +1,6 @@
 # Product analytics
 
-Querio sends a small allowlist of product events to PostHog after the visitor explicitly allows analytics. The SDK does not initialize before consent, and autocapture and session recording are disabled. SQL text and query results are never included in Querio's event properties.
+Querio enables a small allowlist of product events by default. There is no in-app control to turn analytics off. Autocapture and session recording are disabled. SQL text and query results are never included in Querio's event properties.
 
 Anonymous visitors are grouped by PostHog's browser ID stored in that browser. It can recognize repeat visits from the same browser, including visits on later days. It cannot reliably identify one person across different browsers or devices. If a visitor signs in, the SDK associates activity with the account's internal numeric ID prefixed with `querio-user-`; email and display name are not sent.
 

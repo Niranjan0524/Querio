@@ -71,8 +71,8 @@ export function AdminAnalyticsPage() {
               <section aria-label="Analytics summary" className="admin-analytics-grid">
                 {cards.map(([label, value]) => <article className="admin-analytics-card" key={label}><span>{label}</span><strong>{value}</strong></article>)}
               </section>
-              <p className="admin-analytics-note">Unique visitor counts are based on consented browser analytics. A person using multiple browsers may be counted more than once. Solve time is approximate active time on a question and includes only successful solves.</p>
+              <p className="admin-analytics-note">Unique visitor counts are based on browser analytics. A person using multiple browsers may be counted more than once. Solve time is approximate active time on a question and includes only successful solves.</p>
             </> : null}
-    <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Analytics are collected only after a visitor allows them.</span><a className="back-top" href="/practice">Practice questions</a></footer>
+    <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Analytics are enabled by default; SQL text and results are never collected.</span><a className="back-top" href="/practice">Practice questions</a></footer>
   </main>;
 }
