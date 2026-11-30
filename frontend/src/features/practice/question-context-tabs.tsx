@@ -10,6 +10,7 @@ type ContextTab = "description" | "schema" | "solution";
 const TABS: Array<{ id: ContextTab; label: string; icon: string }> = [
   { id: "description", label: "Description", icon: "▤" },
   { id: "schema", label: "Schema", icon: "▦" },
+  { id: "solution", label: "Solution", icon: "✳" },
 ];
 
 function safeId(value: string) {
@@ -64,6 +65,43 @@ function SchemaPanel({ groups, schema }: { groups: DatasetTableGroup[]; schema: 
   </section>;
 }
 
+function SolutionPanel({ question }: { question: ReferenceQuestion }) {
+  const [revealed, setRevealed] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const solutionExists = Boolean(question.solution_sql.trim());
+
+  async function copySolution() {
+    try {
+      await navigator.clipboard.writeText(question.solution_sql);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return <section className="question-solution-panel" aria-label="Question hint and reference solution">
+    <header className="question-context-heading">
+      <div><span className="detail-label">Learn the approach</span><h2>Hint &amp; solution</h2></div>
+      <span className="solution-lock" aria-hidden="true">✳</span>
+    </header>
+    <section className="solution-hint-card" aria-labelledby="solution-hint-title">
+      <span className="solution-step">01 · HINT</span>
+      <h3 id="solution-hint-title">Start with the idea</h3>
+      <p>{question.hint || "Break the prompt into the tables, columns, and SQL operations it asks for."}</p>
+    </section>
+    <section className={`solution-answer-card${revealed ? " is-revealed" : ""}`} aria-labelledby="solution-answer-title">
+      <div className="solution-answer-heading"><div><span className="solution-step">02 · REFERENCE</span><h3 id="solution-answer-title">Solution</h3></div>
+        {revealed && solutionExists && <button className="solution-copy-button" type="button" onClick={() => void copySolution()}>{copied ? "Copied" : "Copy SQL"}</button>}
+      </div>
+      {revealed ? solutionExists ? <pre className="solution-sql"><code>{question.solution_sql.trim()}</code></pre> : <p className="question-context-empty">A reference solution is not available for this question yet.</p> : <>
+        <p className="solution-locked-copy">Try writing and running your query first. Reveal the reference when you’re ready to compare approaches.</p>
+        <button className="solution-reveal-button" type="button" onClick={() => setRevealed(true)} disabled={!solutionExists}>Reveal solution <span aria-hidden="true">→</span></button>
+      </>}
+    </section>
+  </section>;
+}
+
 interface QuestionContextTabsProps {
   question: ReferenceQuestion;
   expected: ExpectedOutputState;
@@ -95,8 +133,16 @@ export function QuestionContextTabs({ question, expected, groups, schema }: Ques
         <span aria-hidden="true">{tab.icon}</span>{tab.label}
       </button>)}
     </div>
-    <div className="question-context-content" id={`${questionId}-panel-${selectedTab}`} role="tabpanel" aria-labelledby={`${questionId}-tab-${selectedTab}`} tabIndex={0}>
-      {selectedTab === "description" ? <QuestionPanel question={question} expected={expected} showHint={false} /> : <SchemaPanel groups={groups} schema={schema} />}
+    <div className="question-context-panels">
+      <div className="question-context-content" id={`${questionId}-panel-description`} role="tabpanel" aria-labelledby={`${questionId}-tab-description`} tabIndex={0} hidden={selectedTab !== "description"}>
+        <QuestionPanel question={question} expected={expected} showHint={false} />
+      </div>
+      <div className="question-context-content" id={`${questionId}-panel-schema`} role="tabpanel" aria-labelledby={`${questionId}-tab-schema`} tabIndex={0} hidden={selectedTab !== "schema"}>
+        <SchemaPanel groups={groups} schema={schema} />
+      </div>
+      <div className="question-context-content" id={`${questionId}-panel-solution`} role="tabpanel" aria-labelledby={`${questionId}-tab-solution`} tabIndex={0} hidden={selectedTab !== "solution"}>
+        <SolutionPanel key={question.id} question={question} />
+      </div>
     </div>
   </section>;
 }
