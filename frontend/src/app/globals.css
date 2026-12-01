@@ -1546,18 +1546,33 @@ footer { font-size: 14px; }
 .company-set-intro h2 { margin: 4px 0 3px; font-size: 21px; font-weight: 650; letter-spacing: -.03em; }
 .company-set-intro p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .company-set-total { flex: 0 0 auto; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--surface) 82%, transparent); font-size: 12px; font-weight: 600; }
-.company-set-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 9px; }
-.company-set-card { position: relative; display: grid; min-height: 84px; grid-template-columns: 38px minmax(0, 1fr) auto 12px; gap: 11px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: color-mix(in srgb, var(--surface) 94%, transparent); cursor: pointer; text-align: left; transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+.company-set-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.company-set-card { position: relative; display: grid; min-width: 0; min-height: 92px; grid-template-columns: 48px minmax(0, 1fr) auto 12px; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: color-mix(in srgb, var(--surface) 94%, transparent); cursor: pointer; text-align: left; transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
 .company-set-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--olive) 65%, var(--line)); background: var(--surface); box-shadow: 0 8px 22px color-mix(in srgb, var(--ink) 8%, transparent); }
 .company-set-card:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
 .company-set-card[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
-.company-set-monogram { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid color-mix(in srgb, var(--olive) 42%, var(--line)); border-radius: 11px; color: var(--olive); background: color-mix(in srgb, var(--olive-soft) 52%, var(--surface)); font-size: 16px; font-weight: 750; }
+.company-set-monogram { display: grid; width: 48px; height: 48px; place-items: center; overflow: hidden; border: 1px solid color-mix(in srgb, var(--line) 75%, var(--olive)); border-radius: 15px; color: var(--olive); background: color-mix(in srgb, var(--surface) 84%, var(--olive-soft)); font-size: 18px; font-weight: 750; }
+.company-set-monogram svg { display: block; width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.company-icon-all { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.company-icon-all svg { width: 27px; height: 27px; }
+.company-logo.amazon-logo text,.company-logo.google-logo text,.company-logo.uber-logo text { fill: currentColor; stroke: none; font-family: Arial, sans-serif; font-weight: 750; }
+.company-logo.amazon-logo text { font-size: 31px; }
+.company-logo.amazon-logo path { stroke: #e9a21a; stroke-width: 2.2; }
+.company-logo.google-logo text { font-size: 32px; fill: #4285f4; }
+.company-logo.meta-logo { color: #1682f5; stroke-width: 3; }
+.company-logo.microsoft-logo { fill: #f25022; stroke: none; }
+.company-logo.microsoft-logo path:nth-child(2) { fill: #7fba00; }
+.company-logo.microsoft-logo path:nth-child(3) { fill: #00a4ef; }
+.company-logo.microsoft-logo path:nth-child(4) { fill: #ffb900; }
+.company-logo.uber-logo text { font-size: 15px; }
+.company-set-all[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
+.company-set-all[aria-pressed="true"] .company-set-count { color: var(--surface); background: var(--accent); }
 .company-set-copy { display: grid; min-width: 0; gap: 3px; }
 .company-set-copy strong { font-size: 14px; font-weight: 700; }
-.company-set-copy small { overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.4; text-overflow: ellipsis; }
+.company-set-copy small { display: block; overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.4; text-overflow: ellipsis; }
 .company-set-count { display: grid; min-width: 25px; height: 25px; place-items: center; padding: 0 6px; border-radius: 999px; color: var(--muted); background: var(--surface-soft); font: 650 11px var(--font-geist-mono), ui-monospace, monospace; }
-.company-set-arrow { color: var(--accent); opacity: 0; transition: opacity 150ms ease, transform 150ms ease; }
-.company-set-card:hover .company-set-arrow { transform: translate(1px, -1px); opacity: 1; }
+.company-set-arrow { color: var(--muted); font-size: 21px; line-height: 1; transition: color 150ms ease, transform 150ms ease; }
+.company-set-card:hover .company-set-arrow { transform: translateX(2px); color: var(--accent); }
 .company-set-disclaimer { margin: 13px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; }
 .practice-list-tags { display: inline-flex; min-width: 0; flex-wrap: wrap; gap: 6px; align-items: center; }
 .practice-list-company-tag { padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); font-size: 11px; font-weight: 600; white-space: nowrap; }
@@ -1590,9 +1605,10 @@ footer { font-size: 14px; }
   .company-set-intro h2 { font-size: 19px; }
   .company-set-intro p { max-width: 42ch; }
   .company-set-total { display: none; }
-  .company-set-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
-  .company-set-card { min-height: 76px; grid-template-columns: 34px minmax(0, 1fr) auto; padding: 10px; }
-  .company-set-monogram { width: 34px; height: 34px; }
+  .company-set-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .company-set-card { min-height: 80px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 9px; padding: 10px; }
+  .company-set-monogram { width: 40px; height: 40px; border-radius: 13px; }
+  .company-set-monogram svg { width: 27px; height: 27px; }
   .company-set-arrow { display: none; }
   .practice-list-tags { align-items: flex-start; }
   .practice-list-company-tag { font-size: 11px; }
@@ -1600,4 +1616,7 @@ footer { font-size: 14px; }
   .practice-catalogue-page .practice-topic-pill { min-height: 38px; padding-right: 11px; padding-left: 11px; font-size: 14px; }
   .practice-catalogue-page .practice-topic-family { min-height: 20px; padding: 0 7px; font-size: 9px; }
   .practice-catalogue-page .practice-list-title { font-size: 16px; }
+}
+@media (max-width: 430px) {
+  .company-set-cards { grid-template-columns: minmax(0, 1fr); }
 }
