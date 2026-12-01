@@ -4,7 +4,7 @@
     "revision": "304c63a372bba32cf10de63c43771263443a3773",
     "license": "MIT"
   },
-  "question_count": 175,
+  "question_count": 188,
   "questions": [
     {
       "id": "sql-practice-lab-001",
@@ -2630,8 +2630,203 @@
         "top_100": false,
         "newly_added": true
       }
+    },
+    {
+      "id": "sql-practice-lab-176",
+      "source_index": 176,
+      "topic": "Conditional aggregation",
+      "title": "Application outcomes by month",
+      "prompt_html": "Using <code>applications</code>, summarize each product's application outcomes by calendar month. Return month as <code>YYYY-MM</code>, product ID, total applications, approved applications, declined applications, and approval rate as a percentage rounded to one decimal place. Sort by month and product. <strong>Tables:</strong> <code>applications</code>",
+      "hint": "Group by product and the YYYY-MM portion of app_date. Use SUM(CASE WHEN approved = 1 THEN 1 ELSE 0 END) for approvals.",
+      "solution_sql": "SELECT substr(app_date, 1, 7) AS application_month, product_id, COUNT(*) AS total_applications, SUM(CASE WHEN approved = 1 THEN 1 ELSE 0 END) AS approved_applications, SUM(CASE WHEN approved = 0 THEN 1 ELSE 0 END) AS declined_applications, ROUND(100.0 * SUM(CASE WHEN approved = 1 THEN 1 ELSE 0 END) / COUNT(*), 1) AS approval_rate_pct FROM applications GROUP BY substr(app_date, 1, 7), product_id ORDER BY application_month, product_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-177",
+      "source_index": 177,
+      "topic": "Conditional aggregation",
+      "title": "Customer transaction mix",
+      "prompt_html": "Using <code>customers</code>, <code>accounts</code>, and <code>transactions</code>, summarize each customer's transactions. Return customer ID and name, total transaction count, and separate counts for travel, grocery, and all other categories. Include customers with no transactions and sort by customer ID. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>, <code>transactions</code>",
+      "hint": "LEFT JOIN from customers through accounts to transactions. Count transaction IDs conditionally so customers without matches remain in the result.",
+      "solution_sql": "SELECT c.customer_id, c.name, COUNT(t.transaction_id) AS transaction_count, SUM(CASE WHEN t.merchant_category = 'travel' THEN 1 ELSE 0 END) AS travel_count, SUM(CASE WHEN t.merchant_category = 'grocery' THEN 1 ELSE 0 END) AS grocery_count, SUM(CASE WHEN t.transaction_id IS NOT NULL AND t.merchant_category NOT IN ('travel', 'grocery') THEN 1 ELSE 0 END) AS other_count FROM customers c LEFT JOIN accounts a ON a.customer_id = c.customer_id LEFT JOIN transactions t ON t.account_id = a.account_id GROUP BY c.customer_id, c.name ORDER BY c.customer_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-178",
+      "source_index": 178,
+      "topic": "Conditional aggregation",
+      "title": "Discounted orders by sales rep",
+      "prompt_html": "Using <code>orders</code>, summarize each sales representative's orders. Return representative ID, order count, count of discounted orders, count of orders without a discount, and discounted-order revenue. Treat a discount greater than zero as discounted, and sort by representative ID. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "Group by rep_id and use CASE expressions inside COUNT or SUM to split discounted and non-discounted orders.",
+      "solution_sql": "SELECT rep_id, COUNT(*) AS order_count, SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) AS discounted_orders, SUM(CASE WHEN discount = 0 OR discount IS NULL THEN 1 ELSE 0 END) AS full_price_orders, ROUND(SUM(CASE WHEN discount > 0 THEN amount ELSE 0 END), 2) AS discounted_order_revenue FROM orders GROUP BY rep_id ORDER BY rep_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-179",
+      "source_index": 179,
+      "topic": "Conditional aggregation",
+      "title": "Salary bands by department",
+      "prompt_html": "Using <code>departments</code> and <code>employees</code>, count employees in three salary bands for each department: below 75000, from 75000 through 119999, and at least 120000. Include departments with no employees. Return department name and the three counts, ordered by department name. <strong>Tables:</strong> <code>departments</code>, <code>employees</code>",
+      "hint": "LEFT JOIN employees and use SUM(CASE WHEN ...) for each salary band. COUNT(e.emp_id) preserves zero for empty departments.",
+      "solution_sql": "SELECT d.department_name, SUM(CASE WHEN e.salary < 75000 THEN 1 ELSE 0 END) AS under_75000, SUM(CASE WHEN e.salary >= 75000 AND e.salary < 120000 THEN 1 ELSE 0 END) AS from_75000_to_119999, SUM(CASE WHEN e.salary >= 120000 THEN 1 ELSE 0 END) AS at_least_120000 FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id GROUP BY d.department_id, d.department_name ORDER BY d.department_name;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-180",
+      "source_index": 180,
+      "topic": "Conditional aggregation",
+      "title": "Credit score segments by city",
+      "prompt_html": "Using <code>customers</code>, summarize credit score coverage for each city. Return city, customer count, count with a score of at least 700, count from 600 through 699, count below 600, and count with a missing score. Sort by city. <strong>Tables:</strong> <code>customers</code>",
+      "hint": "Group by city and count each score segment with conditional SUM. Use IS NULL for missing scores.",
+      "solution_sql": "SELECT city, COUNT(*) AS customer_count, SUM(CASE WHEN credit_score >= 700 THEN 1 ELSE 0 END) AS score_700_or_higher, SUM(CASE WHEN credit_score >= 600 AND credit_score < 700 THEN 1 ELSE 0 END) AS score_600_to_699, SUM(CASE WHEN credit_score < 600 THEN 1 ELSE 0 END) AS score_below_600, SUM(CASE WHEN credit_score IS NULL THEN 1 ELSE 0 END) AS missing_score FROM customers GROUP BY city ORDER BY city;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-181",
+      "source_index": 181,
+      "topic": "Dates and time",
+      "title": "Quarterly order revenue",
+      "prompt_html": "Using <code>orders</code>, calculate total revenue and order count for each calendar quarter present in the data. Return year, quarter number, revenue rounded to two decimals, and order count in chronological order. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "Extract the year with strftime and derive the quarter from the month number: (month - 1) / 3 + 1.",
+      "solution_sql": "SELECT CAST(strftime('%Y', order_date) AS INTEGER) AS order_year, CAST((CAST(strftime('%m', order_date) AS INTEGER) - 1) / 3 AS INTEGER) + 1 AS order_quarter, ROUND(SUM(amount), 2) AS quarterly_revenue, COUNT(*) AS order_count FROM orders GROUP BY order_year, order_quarter ORDER BY order_year, order_quarter;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-182",
+      "source_index": 182,
+      "topic": "Dates and time",
+      "title": "Days from signup to first purchase",
+      "prompt_html": "Using <code>customers</code>, <code>accounts</code>, and <code>transactions</code>, find each customer's first transaction date and the number of days from signup to that transaction. Include only customers with a transaction and sort by customer ID. <strong>Tables:</strong> <code>customers</code>, <code>accounts</code>, <code>transactions</code>",
+      "hint": "Join customers to accounts and transactions, take MIN(transaction_date) per customer, then subtract signup_date using julianday.",
+      "solution_sql": "SELECT c.customer_id, c.name, c.signup_date, MIN(t.transaction_date) AS first_transaction_date, CAST(julianday(MIN(t.transaction_date)) - julianday(c.signup_date) AS INTEGER) AS days_to_first_transaction FROM customers c JOIN accounts a ON a.customer_id = c.customer_id JOIN transactions t ON t.account_id = a.account_id GROUP BY c.customer_id, c.name, c.signup_date ORDER BY c.customer_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-183",
+      "source_index": 183,
+      "topic": "Dates and time",
+      "title": "Booking duration by room",
+      "prompt_html": "Using <code>bookings</code>, calculate the number of nights for every booking, then summarize each room with booking count, average stay length, and longest stay. Return average and maximum nights as whole numbers and sort by room ID. <strong>Tables:</strong> <code>bookings</code>",
+      "hint": "Compute each stay as julianday(end_date) minus julianday(start_date), then aggregate by room_id.",
+      "solution_sql": "WITH booking_lengths AS (SELECT room_id, CAST(julianday(end_date) - julianday(start_date) AS INTEGER) AS nights FROM bookings) SELECT room_id, COUNT(*) AS booking_count, CAST(ROUND(AVG(nights), 0) AS INTEGER) AS average_nights, MAX(nights) AS longest_stay_nights FROM booking_lengths GROUP BY room_id ORDER BY room_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-184",
+      "source_index": 184,
+      "topic": "Dates and time",
+      "title": "Monthly payment activity",
+      "prompt_html": "Using <code>payments</code>, summarize payment activity by calendar month. Return month as <code>YYYY-MM</code>, number of payments, distinct customers who paid, and total payment amount rounded to two decimals, ordered by month. <strong>Tables:</strong> <code>payments</code>",
+      "hint": "Group by substr(payment_date, 1, 7), then use COUNT(DISTINCT customer_id) for monthly customer reach.",
+      "solution_sql": "SELECT substr(payment_date, 1, 7) AS payment_month, COUNT(*) AS payment_count, COUNT(DISTINCT customer_id) AS paying_customers, ROUND(SUM(amount), 2) AS payment_total FROM payments GROUP BY substr(payment_date, 1, 7) ORDER BY payment_month;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-185",
+      "source_index": 185,
+      "topic": "Ranking and Top-N",
+      "title": "Top two customers by city spend",
+      "prompt_html": "Using <code>customers</code> and <code>orders</code>, calculate total order spend per customer, then return the top two customers in each city. Include city, customer name, spend rounded to two decimals, and rank. Break ties by customer name. <strong>Tables:</strong> <code>customers</code>, <code>orders</code>",
+      "hint": "Aggregate order amounts per customer before applying ROW_NUMBER partitioned by city.",
+      "solution_sql": "WITH customer_spend AS (SELECT c.customer_id, c.city, c.name, SUM(o.amount) AS total_spend FROM customers c JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id, c.city, c.name), ranked AS (SELECT city, name, total_spend, ROW_NUMBER() OVER (PARTITION BY city ORDER BY total_spend DESC, name) AS spend_rank FROM customer_spend) SELECT city, name AS customer_name, ROUND(total_spend, 2) AS total_spend, spend_rank FROM ranked WHERE spend_rank <= 2 ORDER BY city, spend_rank;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-186",
+      "source_index": 186,
+      "topic": "Ranking and Top-N",
+      "title": "Highest-volume order items",
+      "prompt_html": "Using <code>order_items</code>, rank line items within each order by quantity from highest to lowest. Return the top two item IDs and quantities per order, breaking ties by item ID. <strong>Tables:</strong> <code>order_items</code>",
+      "hint": "Use ROW_NUMBER partitioned by order_id, ordered by quantity descending and item_id ascending.",
+      "solution_sql": "WITH ranked AS (SELECT order_id, item_id, quantity, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY quantity DESC, item_id) AS item_rank FROM order_items) SELECT order_id, item_id, quantity, item_rank FROM ranked WHERE item_rank <= 2 ORDER BY order_id, item_rank;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-187",
+      "source_index": 187,
+      "topic": "Ranking and Top-N",
+      "title": "Top sales reps by year",
+      "prompt_html": "Using <code>orders</code>, calculate annual sales amount for each sales representative, then return the top two representatives in each year. Include year, rep ID, sales total rounded to two decimals, and rank. Break ties by rep ID. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "Aggregate orders by year and rep_id first, then rank representatives within each year.",
+      "solution_sql": "WITH annual_sales AS (SELECT CAST(strftime('%Y', order_date) AS INTEGER) AS order_year, rep_id, SUM(amount) AS sales_total FROM orders GROUP BY order_year, rep_id), ranked AS (SELECT order_year, rep_id, sales_total, ROW_NUMBER() OVER (PARTITION BY order_year ORDER BY sales_total DESC, rep_id) AS sales_rank FROM annual_sales) SELECT order_year, rep_id, ROUND(sales_total, 2) AS sales_total, sales_rank FROM ranked WHERE sales_rank <= 2 ORDER BY order_year, sales_rank;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
+    },
+    {
+      "id": "sql-practice-lab-188",
+      "source_index": 188,
+      "topic": "Ranking and Top-N",
+      "title": "Most recent order per customer",
+      "prompt_html": "Using <code>orders</code>, find each customer's most recent order. Return customer ID, order ID, order date, and amount. If a customer has multiple orders on the same date, use the larger order ID as the tie-breaker. <strong>Tables:</strong> <code>orders</code>",
+      "hint": "Use ROW_NUMBER partitioned by customer_id and order by order_date descending, then order_id descending.",
+      "solution_sql": "WITH ranked AS (SELECT customer_id, order_id, order_date, amount, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) AS order_rank FROM orders) SELECT customer_id, order_id, order_date, amount FROM ranked WHERE order_rank = 1 ORDER BY customer_id;",
+      "evaluation": {
+        "require_row_order": true,
+        "tolerate_order_difference": false,
+        "top_100": false,
+        "newly_added": true
+      }
     }
   ],
   "imported_question_count": 156,
-  "authored_question_count": 19
+  "authored_question_count": 32
 }

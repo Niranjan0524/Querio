@@ -70,7 +70,7 @@ export default function HomePage() {
           <div className="dataset-stats">
             <div><strong>15</strong><span>tables</span></div>
             <div><strong>2</strong><span>data groups</span></div>
-            <div><strong>190</strong><span>practice questions</span></div>
+            <div><strong>203</strong><span>practice questions</span></div>
           </div>
           <div className="domain-tags"><span>Banking &amp; finance</span><span>Employees &amp; orders</span></div>
         </div>
