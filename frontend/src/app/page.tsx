@@ -26,7 +26,7 @@ export default function HomePage() {
           </p>
           <div className="hero-actions">
             <a className="primary-link" href="#practice">Try a sample query <span aria-hidden="true">↘</span></a>
-            <a className="secondary-link" href="/practice">Practice by topic <span aria-hidden="true">↗</span></a>
+            <a className="secondary-link" href="/practice">Browse topics &amp; companies <span aria-hidden="true">↗</span></a>
           </div>
           <p className="privacy-note"><span aria-hidden="true">✳</span> Browser-first practice. Your work stays yours.</p>
         </div>
@@ -66,11 +66,11 @@ export default function HomePage() {
           <h2>One database.<br />Plenty to explore.</h2>
         </div>
         <div className="dataset-details">
-          <p className="dataset-description">A thoughtfully sized practice library drawn from the SQL Practice Lab sample database.</p>
+          <p className="dataset-description">A thoughtfully sized practice library with topic collections and company-inspired SQL sets, all using the same sample database.</p>
           <div className="dataset-stats">
             <div><strong>15</strong><span>tables</span></div>
             <div><strong>2</strong><span>data groups</span></div>
-            <div><strong>175</strong><span>practice questions</span></div>
+            <div><strong>190</strong><span>practice questions</span></div>
           </div>
           <div className="domain-tags"><span>Banking &amp; finance</span><span>Employees &amp; orders</span></div>
         </div>

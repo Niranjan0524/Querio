@@ -128,7 +128,7 @@ export const QuestionPanel = memo(function QuestionPanel({ question, expected, s
     .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"')
     .replace(/&#39;|&#x27;/gi, "'").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
   return <aside className="ide-question-panel" aria-label="Question details">
-    <div className="ide-question-card"><span className="detail-label">Your challenge</span><p className="ide-question-prompt">{questionPrompt}</p>
+    <div className="ide-question-card"><div className="ide-question-label-row"><span className="detail-label">Your challenge</span>{question.company && <span className="company-context-badge">{question.company.name} · interview pattern</span>}</div><p className="ide-question-prompt">{questionPrompt}</p>
       {tables.length > 0 && <div className="question-related-tables" aria-label="Tables used in this question"><span className="related-tables-label">Tables to use</span><div className="related-table-list">{tables.map((table) => <code className="related-table-chip" key={table}>{table}</code>)}</div></div>}
       {showHint && <>
         <button className="hint-toggle ide-hint-toggle" aria-expanded={hintOpen} onClick={() => setHintOpen((open) => !open)} type="button"><span aria-hidden="true">✳</span>{hintOpen ? "Hide hint" : "Get a hint"}<span className="hint-chevron">{hintOpen ? "−" : "+"}</span></button>

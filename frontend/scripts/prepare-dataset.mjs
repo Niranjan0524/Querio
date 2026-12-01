@@ -17,17 +17,20 @@ const outputDirectory = path.join(
 
 const databasePath = path.join(sourceDirectory, "practice.sqlite");
 const questionsPath = path.join(sourceDirectory, "reference-questions.json");
+const companyQuestionsPath = path.join(repositoryRoot, "datasets", "company-question-bank.json");
 const licensePath = path.join(sourceDirectory, "LICENSE");
 const sqlJsPackagePath = path.join(frontendDirectory, "node_modules", "sql.js", "package.json");
 const sqlJsLicensePath = path.join(frontendDirectory, "node_modules", "sql.js", "LICENSE");
-const [database, questionsFile, license, sqlJsPackageFile] = await Promise.all([
+const [database, questionsFile, companyQuestionsFile, license, sqlJsPackageFile] = await Promise.all([
   readFile(databasePath),
   readFile(questionsPath, "utf8"),
+  readFile(companyQuestionsPath, "utf8"),
   readFile(licensePath),
   readFile(sqlJsPackagePath, "utf8"),
 ]);
 
 const questionBank = JSON.parse(questionsFile);
+const companyQuestionBank = JSON.parse(companyQuestionsFile);
 const sqlJsPackage = JSON.parse(sqlJsPackageFile);
 const wasmUrl = `/wasm/sql.js/${sqlJsPackage.version}/sql-wasm.wasm`;
 const wasmOutputPath = path.join(
@@ -42,6 +45,12 @@ const wasmSourcePath = path.join(frontendDirectory, "node_modules", "sql.js", "d
 const wasmLicenseOutputPath = path.join(path.dirname(wasmOutputPath), "LICENSE");
 if (questionBank.question_count !== questionBank.questions?.length) {
   throw new Error("Question count in reference-questions.json does not match its contents.");
+}
+if (!Array.isArray(companyQuestionBank.companies) || !Array.isArray(companyQuestionBank.questions)) {
+  throw new Error("company-question-bank.json must include companies and questions arrays.");
+}
+if (companyQuestionBank.questions.length !== companyQuestionBank.companies.reduce((sum, company) => sum + company.question_count, 0)) {
+  throw new Error("Company question counts do not match the question bank contents.");
 }
 
 const source = questionBank.source;
@@ -98,6 +107,7 @@ await mkdir(path.dirname(wasmOutputPath), { recursive: true });
 await Promise.all([
   copyFile(databasePath, path.join(outputDirectory, "practice.sqlite")),
   copyFile(questionsPath, path.join(outputDirectory, "reference-questions.json")),
+  copyFile(companyQuestionsPath, path.join(frontendDirectory, "public", "datasets", "company-question-bank.json")),
   copyFile(licensePath, path.join(outputDirectory, "LICENSE")),
   copyFile(wasmSourcePath, wasmOutputPath),
   copyFile(sqlJsLicensePath, wasmLicenseOutputPath),
