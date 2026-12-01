@@ -50,12 +50,10 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: To
     return result;
   }, [questions, search, difficultyFilter, sortBy]);
 
-  const activeQuestion = filteredQuestions.find((question) => question.id === selectedId) ?? filteredQuestions[0] ?? null;
+  // Keep the editor selection independent from the list controls. Filtering can
+  // hide the selected row, but it must not replace the question in the workspace.
+  const activeQuestion = questions.find((question) => question.id === selectedId) ?? questions[0] ?? null;
   const topicName = questions[0]?.topic;
-
-  useEffect(() => {
-    if (filteredQuestions.length && !filteredQuestions.some((question) => question.id === selectedId)) setSelectedId(filteredQuestions[0].id);
-  }, [filteredQuestions, selectedId]);
 
   return (
     <main className="topic-practice-page">
