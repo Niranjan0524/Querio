@@ -154,7 +154,7 @@ export function PracticeCataloguePage() {
     const term = search.trim().toLocaleLowerCase();
     const filtered = bank.questions.filter((question) => {
       const matchesCollection = browseMode === "companies"
-        ? selectedCompany === "all" || question.company?.id === selectedCompany
+        ? Boolean(question.company) && (selectedCompany === "all" || question.company?.id === selectedCompany)
         : selectedTopic === "all" || topicSlug(question.topic) === selectedTopic;
       const searchable = `${question.title} ${question.topic} ${question.company?.name ?? ""} ${question.prompt_html.replace(/<[^>]*>/g, " ")}`.toLocaleLowerCase();
       const record = progressByQuestion.get(question.id);
