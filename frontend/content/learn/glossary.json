@@ -122,6 +122,12 @@
       "related_terms": ["aggregate-function", "query"]
     },
     {
+      "id": "grain",
+      "term": "Row grain",
+      "definition": "The meaning of one row in a result, such as one row per customer, order, or order item.",
+      "related_terms": ["row", "join", "group-by"]
+    },
+    {
       "id": "having",
       "term": "HAVING",
       "definition": "A clause that filters groups after GROUP BY, often using an aggregate condition.",
@@ -300,6 +306,12 @@
       "term": "Transaction",
       "definition": "A group of database operations treated as one unit that can be committed or rolled back.",
       "related_terms": ["database", "query"]
+    },
+    {
+      "id": "top-n-per-group",
+      "term": "Top N per group",
+      "definition": "A query pattern that ranks rows within each group and keeps the first N rows from every group.",
+      "related_terms": ["row-number", "partition-by", "window-function"]
     },
     {
       "id": "union",

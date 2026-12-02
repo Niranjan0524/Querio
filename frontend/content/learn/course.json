@@ -136,7 +136,7 @@
       "description": "Apply SQL building blocks to top-per-group, latest-row, duplicate, and sequence problems.",
       "lesson_id": "interview-query-patterns",
       "estimated_minutes": 35,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["joins", "common-table-expressions", "window-functions"]
     },
     {

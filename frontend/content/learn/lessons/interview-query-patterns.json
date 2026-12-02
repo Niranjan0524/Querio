@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "id": "interview-query-patterns",
+  "module_id": "interview-query-patterns",
+  "order": 13,
+  "title": "Interview problem patterns",
+  "summary": "Apply joins, aggregation, subqueries, CTEs, and windows to recurring interview questions and edge cases.",
+  "prerequisites": ["joins", "common-table-expressions", "window-functions"],
+  "learning_goals": [
+    "Solve top-N-per-group and latest-row questions with deterministic window ordering.",
+    "Detect duplicate combinations and compare sequential events with LAG.",
+    "Translate a prompt into a result grain, correct joins, filters, and edge-case checks."
+  ],
+  "sections": [
+    {
+      "id": "solve-systematically",
+      "title": "Turn an interview prompt into a query plan",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Before writing SQL, identify the [grain](/learn/glossary/grain): what should one result row represent? List the tables and keys needed, decide whether unmatched records should remain, and clarify ties, NULLs, and date boundaries. Then build the query in steps: filter the input, join at the right grain, calculate or rank, and finally sort the requested output. Check that joins have not multiplied values before trusting an aggregate."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Say your assumptions out loud",
+          "content": "In an interview, explain how you handle tied salaries, multiple rows on the latest date, missing values, and entities with no related records. A correct query depends on those choices."
+        }
+      ]
+    },
+    {
+      "id": "top-n-per-group",
+      "title": "Find the top N rows in every group",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "The [top N per group](/learn/glossary/top-n-per-group) pattern uses `ROW_NUMBER()` with `PARTITION BY`, then filters the rank in an outer query or CTE. Use ROW_NUMBER when the prompt asks for at most N rows per group. If all ties at the boundary should be included, choose RANK or DENSE_RANK and state the tie rule."
+        },
+        {
+          "type": "sql_example",
+          "title": "Find the two highest-paid employees per department",
+          "dialect": "SQLite",
+          "tables": ["employees"],
+          "dataset_version": "v1",
+          "query": "WITH ranked_employees AS (\n  SELECT emp_id, name, department_id, salary,\n         ROW_NUMBER() OVER (\n           PARTITION BY department_id\n           ORDER BY salary DESC, emp_id\n         ) AS department_position\n  FROM employees\n)\nSELECT emp_id, name, department_id, salary, department_position\nFROM ranked_employees\nWHERE department_position <= 2\nORDER BY department_id, department_position;",
+          "explanation": "The window rank restarts in each department and uses employee ID to resolve salary ties. The outer query keeps two rows per department. This preview shows the first ten ranked rows; the full result has more rows.",
+          "output": {
+            "columns": ["emp_id", "name", "department_id", "salary", "department_position"],
+            "rows": [
+              [1, "Victor Hale", 1, 150000, 1],
+              [2, "Wendy Cross", 1, 120000, 2],
+              [3, "Omar Diaz", 2, 118000, 1],
+              [7, "Igor Petrov", 2, 90000, 2],
+              [4, "Priya Nair", 3, 115000, 1],
+              [9, "Tara Volkov", 3, 115000, 2],
+              [24, "Sofia Ellis", 4, 58000, 1],
+              [25, "Theo Marsh", 4, 56000, 2],
+              [26, "Skyler Chen", 6, 137000, 1],
+              [27, "Emerson Kim", 7, 70000, 1]
+            ],
+            "truncated": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "latest-row-per-entity",
+      "title": "Find the latest row for each entity",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Rank each entity's rows newest first, then keep position 1 in an outer query. Include a deterministic tie-breaker, such as a unique ID, so exactly one row is chosen when dates tie. If the question asks for every row tied at the latest date, use a date comparison or RANK instead of ROW_NUMBER."
+        },
+        {
+          "type": "sql_example",
+          "title": "Select each customer's latest order",
+          "dialect": "SQLite",
+          "tables": ["orders"],
+          "dataset_version": "v1",
+          "query": "WITH ranked_orders AS (\n  SELECT customer_id, order_id, order_date, amount,\n         ROW_NUMBER() OVER (\n           PARTITION BY customer_id\n           ORDER BY order_date DESC, order_id DESC\n         ) AS order_position\n  FROM orders\n)\nSELECT customer_id, order_id, order_date, amount\nFROM ranked_orders\nWHERE order_position = 1\nORDER BY customer_id;",
+          "explanation": "The highest order date is ranked first for each customer; order_id resolves same-date ties. This preview shows the first six customers with orders.",
+          "output": {
+            "columns": ["customer_id", "order_id", "order_date", "amount"],
+            "rows": [
+              [1, 5037, "2026-06-04", 310.0],
+              [2, 5003, "2025-03-10", 640.0],
+              [3, 5040, "2026-06-25", 120.0],
+              [5, 5027, "2026-03-27", 440.0],
+              [6, 5036, "2026-05-28", 520.0],
+              [7, 5038, "2026-06-12", 280.0]
+            ],
+            "truncated": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "find-duplicates",
+      "title": "Find duplicate combinations",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "To find repeated combinations, group by the columns that define a duplicate and keep groups with `COUNT(*) > 1` using HAVING. Be precise about the definition: duplicate email, repeated user-product activity, and fully identical rows are different questions."
+        },
+        {
+          "type": "sql_example",
+          "title": "Find users who clicked the same product more than once",
+          "dialect": "SQLite",
+          "tables": ["clicks"],
+          "dataset_version": "v1",
+          "query": "SELECT user_id, product_id, COUNT(*) AS click_count\nFROM clicks\nGROUP BY user_id, product_id\nHAVING COUNT(*) > 1\nORDER BY click_count DESC, user_id, product_id;",
+          "explanation": "Each row represents one user-product pair. HAVING removes pairs with only one click and returns the repeated combinations.",
+          "output": {
+            "columns": ["user_id", "product_id", "click_count"],
+            "rows": [
+              [2, 1, 2],
+              [6, 3, 2]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare-events-over-time",
+      "title": "Compare events and detect gaps",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Use `LAG()` to compare an event with the prior event for the same user or account. A stable event order needs a tie-breaker in addition to the date. Wrapping the window query in a CTE lets the outer query filter rows where a previous event exists or where a gap meets a threshold."
+        },
+        {
+          "type": "sql_example",
+          "title": "Measure days between consecutive logins",
+          "dialect": "SQLite",
+          "tables": ["logins"],
+          "dataset_version": "v1",
+          "query": "WITH ordered_logins AS (\n  SELECT user_id, login_id, login_date,\n         LAG(login_date) OVER (\n           PARTITION BY user_id\n           ORDER BY login_date, login_id\n         ) AS previous_login\n  FROM logins\n)\nSELECT user_id, login_id, login_date, previous_login,\n       CAST(JULIANDAY(login_date) - JULIANDAY(previous_login) AS INTEGER) AS days_since_previous\nFROM ordered_logins\nWHERE previous_login IS NOT NULL\nORDER BY user_id, login_date, login_id\nLIMIT 6;",
+          "explanation": "The window finds the prior login for each user. JULIANDAY converts the ISO date strings to a numeric day count; the first login per user is excluded because it has no previous date.",
+          "output": {
+            "columns": ["user_id", "login_id", "login_date", "previous_login", "days_since_previous"],
+            "rows": [
+              [1, 2, "2026-02-10", "2026-02-03", 7],
+              [1, 3, "2026-02-11", "2026-02-10", 1],
+              [1, 4, "2026-02-12", "2026-02-11", 1],
+              [1, 5, "2026-02-13", "2026-02-12", 1],
+              [1, 6, "2026-02-14", "2026-02-13", 1],
+              [1, 7, "2026-02-20", "2026-02-14", 6]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "conditional-rates",
+      "title": "Calculate a conditional percentage",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Conditional aggregation can calculate a count or rate by group. Use a real-number numerator such as `100.0 * ...` so integer division does not discard the fractional part, then round only the displayed percentage. Confirm that the denominator matches the question, especially when NULL values or excluded rows are involved."
+        },
+        {
+          "type": "sql_example",
+          "title": "Calculate the discounted-order rate by representative",
+          "dialect": "SQLite",
+          "tables": ["orders"],
+          "dataset_version": "v1",
+          "query": "SELECT rep_id,\n       COUNT(*) AS order_count,\n       SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) AS discounted_orders,\n       ROUND(100.0 * SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_discounted\nFROM orders\nGROUP BY rep_id\nORDER BY pct_discounted DESC, rep_id\nLIMIT 5;",
+          "explanation": "The numerator counts orders with a positive discount and the denominator counts all orders for that representative. Multiplying by 100.0 keeps the division numeric rather than integer-only.",
+          "output": {
+            "columns": ["rep_id", "order_count", "discounted_orders", "pct_discounted"],
+            "rows": [
+              [62, 3, 3, 100.0],
+              [27, 4, 3, 75.0],
+              [32, 4, 3, 75.0],
+              [37, 4, 3, 75.0],
+              [42, 4, 3, 75.0]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "exercise",
+          "prompt": "For each customer, find the second most recent order. Return customer_id, order_id, and order_date. Decide how to handle customers with fewer than two orders, and make same-date ordering deterministic.",
+          "hints": [
+            "Rank orders newest first within each customer using ROW_NUMBER().",
+            "Use a unique tie-breaker such as order_id, then filter the ranked query for position 2."
+          ]
+        }
+      ]
+    }
+  ]
+}
