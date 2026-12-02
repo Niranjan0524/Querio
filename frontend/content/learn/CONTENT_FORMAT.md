@@ -22,9 +22,10 @@ Supported version 1 blocks:
 - `markdown`: prose using a conservative Markdown subset (paragraphs, emphasis, lists, inline code, and links).
 - `callout`: a short note, tip, or warning with a plain text body.
 - `sql_example`: a SQLite query, table references, explanation, and an exact output snapshot.
+- `sql_reference`: an illustrative, display-only SQL statement for DDL or DML that must not be run against the course dataset.
 - `exercise`: a practice prompt with optional progressive hints; do not embed the solution in the prompt.
 
-Glossary links use the stable route form `/learn/glossary/<term-id>`, for example `[primary key](/learn/glossary/primary-key)`. Link targets must exist in `glossary.json`. SQL is stored as plain text in `query`; rendering and syntax highlighting belong to the UI.
+Glossary links use the stable route form `/learn/glossary/<term-id>`, for example `[primary key](/learn/glossary/primary-key)`. Link targets must exist in `glossary.json`. SQL is stored as plain text in `query` or `statement`; rendering and syntax highlighting belong to the UI.
 
 ## SQL example outputs
 
@@ -37,10 +38,11 @@ For a conceptual illustration that does not use the practice database, use a SQL
 1. Keep the course dialect explicitly SQLite and use syntax supported by the bundled browser engine.
 2. Use exact schema table and column names. The practice database is the versioned SQL Practice Lab SQLite asset; it is separate from Querio's MySQL application database.
 3. Verify every query and output against the named dataset version. A lesson change must not silently change an expected result.
-4. Give every lesson, section, module, and glossary entry a stable lowercase kebab-case ID. Avoid reusing IDs after removal.
-5. Prefer short explanations followed by examples. Explain behavior and the reason for a clause, not just its spelling.
-6. Use glossary links for concepts that receive a fuller definition elsewhere; keep the link text meaningful when read aloud.
-7. Add a prerequisite only when a learner needs that earlier lesson to understand the new one.
-8. Keep editorial content independent of React, CSS classes, component names, and route implementation details.
+4. Use `sql_reference` for mutating or schema-changing examples. These snippets use illustrative tables and must never be executed against the bundled practice database.
+5. Give every lesson, section, module, and glossary entry a stable lowercase kebab-case ID. Avoid reusing IDs after removal.
+6. Prefer short explanations followed by examples. Explain behavior and the reason for a clause, not just its spelling.
+7. Use glossary links for concepts that receive a fuller definition elsewhere; keep the link text meaningful when read aloud.
+8. Add a prerequisite only when a learner needs that earlier lesson to understand the new one.
+9. Keep editorial content independent of React, CSS classes, component names, and route implementation details.
 
 The lesson JSON must conform to `lesson.schema.json`. Content validation should additionally check course references, unique IDs, glossary links, SQL execution, and equality between stored output snapshots and SQLite results.

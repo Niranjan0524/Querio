@@ -146,7 +146,7 @@
       "description": "Learn the core statements and constraints used to create and change relational data.",
       "lesson_id": "modifying-data-and-defining-tables",
       "estimated_minutes": 24,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["sql-and-relational-data"]
     },
     {

@@ -121,6 +121,20 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "required": ["type", "title", "dialect", "execution", "context", "statement", "effect"],
+          "properties": {
+            "type": { "const": "sql_reference" },
+            "title": { "type": "string", "minLength": 2 },
+            "dialect": { "const": "SQLite" },
+            "execution": { "const": "display_only" },
+            "context": { "const": "illustrative" },
+            "statement": { "type": "string", "minLength": 1 },
+            "effect": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["type", "prompt", "hints"],
           "properties": {
             "type": { "const": "exercise" },

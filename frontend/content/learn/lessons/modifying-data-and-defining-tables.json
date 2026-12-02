@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "modifying-data-and-defining-tables",
+  "module_id": "modifying-data-and-defining-tables",
+  "order": 14,
+  "title": "Modifying data and defining tables",
+  "summary": "Learn the core statements that create tables and add, update, or delete rows, with constraints that protect data quality.",
+  "prerequisites": ["sql-and-relational-data"],
+  "learning_goals": [
+    "Use CREATE TABLE to define columns, keys, defaults, and constraints.",
+    "Write INSERT, UPDATE, and DELETE statements with explicit columns and safe row conditions.",
+    "Distinguish illustrative write statements from read-only practice queries."
+  ],
+  "sections": [
+    {
+      "id": "create-tables-and-constraints",
+      "title": "Define tables and constraints",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`CREATE TABLE` is part of [data definition language (DDL)](/learn/glossary/data-definition-language): it defines a table's columns and rules. A [constraint](/learn/glossary/constraint) protects data: `NOT NULL` requires a value, `UNIQUE` prevents duplicate values, `CHECK` validates a condition, and primary and foreign keys identify and relate rows. `DEFAULT` supplies a value when an INSERT omits that column."
+        },
+        {
+          "type": "sql_reference",
+          "title": "Define a small enrollment schema",
+          "dialect": "SQLite",
+          "execution": "display_only",
+          "context": "illustrative",
+          "statement": "CREATE TABLE students (\n  student_id INTEGER NOT NULL PRIMARY KEY,\n  name TEXT NOT NULL,\n  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE TABLE courses (\n  course_id TEXT NOT NULL PRIMARY KEY,\n  title TEXT NOT NULL UNIQUE\n);\n\nCREATE TABLE enrollments (\n  student_id INTEGER NOT NULL,\n  course_id TEXT NOT NULL,\n  enrolled_on TEXT NOT NULL,\n  grade REAL CHECK (grade BETWEEN 0 AND 100),\n  PRIMARY KEY (student_id, course_id),\n  FOREIGN KEY (student_id) REFERENCES students(student_id),\n  FOREIGN KEY (course_id) REFERENCES courses(course_id)\n);",
+          "effect": "Creates three illustrative tables. The enrollment table uses a composite primary key so a student can enroll in a course once, foreign keys to connect the records, and a CHECK to constrain a recorded grade."
+        },
+        {
+          "type": "callout",
+          "tone": "note",
+          "title": "SQLite foreign-key enforcement is connection-specific",
+          "content": "SQLite only enforces foreign-key constraints when foreign-key support is enabled for the connection. Applications should enable and verify it with `PRAGMA foreign_keys = ON` for each connection that writes data."
+        },
+        {
+          "type": "sql_reference",
+          "title": "Enable foreign-key enforcement in SQLite",
+          "dialect": "SQLite",
+          "execution": "display_only",
+          "context": "illustrative",
+          "statement": "PRAGMA foreign_keys = ON;",
+          "effect": "Enables foreign-key enforcement for the current SQLite connection. This setting is not a permanent change to the database file."
+        }
+      ]
+    },
+    {
+      "id": "insert-rows",
+      "title": "Add rows with INSERT",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`INSERT INTO` adds rows. Name the target columns explicitly so the statement does not depend on an implicit table-column order. Values must line up with the listed columns. A table constraint can reject an insert that violates a required value, unique key, check, or enabled foreign key."
+        },
+        {
+          "type": "sql_reference",
+          "title": "Insert related student and enrollment rows",
+          "dialect": "SQLite",
+          "execution": "display_only",
+          "context": "illustrative",
+          "statement": "INSERT INTO students (student_id, name)\nVALUES (101, 'Asha Rao');\n\nINSERT INTO courses (course_id, title)\nVALUES ('SQL-101', 'SQL Foundations');\n\nINSERT INTO enrollments (student_id, course_id, enrolled_on, grade)\nVALUES (101, 'SQL-101', '2026-01-15', 92.5);",
+          "effect": "Adds one student, one course, and their enrollment to the illustrative schema. The referenced student and course rows must exist before the enrollment is inserted when foreign-key enforcement is enabled."
+        }
+      ]
+    },
+    {
+      "id": "update-and-delete",
+      "title": "Change and remove rows carefully",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`UPDATE` changes values in matching rows; `DELETE` removes matching rows. Always inspect the intended target rows before changing or deleting data, and include a WHERE condition unless every row is intentionally in scope. Without WHERE, UPDATE affects every row and DELETE removes every row in the table. These examples are display-only and use the illustrative schema above."
+        },
+        {
+          "type": "sql_reference",
+          "title": "Update one enrollment grade",
+          "dialect": "SQLite",
+          "execution": "display_only",
+          "context": "illustrative",
+          "statement": "UPDATE enrollments\nSET grade = 95\nWHERE student_id = 101\n  AND course_id = 'SQL-101';",
+          "effect": "Changes the grade for the specified student-course pair. The composite key condition scopes the update to at most one row."
+        },
+        {
+          "type": "sql_reference",
+          "title": "Delete one enrollment",
+          "dialect": "SQLite",
+          "execution": "display_only",
+          "context": "illustrative",
+          "statement": "DELETE FROM enrollments\nWHERE student_id = 101\n  AND course_id = 'SQL-101';",
+          "effect": "Removes only the specified enrollment row. The student and course rows remain."
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "These write examples are not runnable against practice data",
+          "content": "The SQL reference blocks in this lesson are shown for reading only. They must not be sent to the bundled practice database. Querio's practice dataset is separate from the platform's account database."
+        }
+      ]
+    },
+    {
+      "id": "alter-tables",
+      "title": "Change an existing table",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`ALTER TABLE` changes a table definition after creation. SQLite supports common changes such as adding a column, while exact capabilities and syntax vary across database systems. Schema changes should be planned and reviewed because they affect every query and application that uses the table."
+        },
+        {
+          "type": "sql_reference",
+          "title": "Add an optional note column",
+          "dialect": "SQLite",
+          "execution": "display_only",
+          "context": "illustrative",
+          "statement": "ALTER TABLE enrollments\nADD COLUMN note TEXT;",
+          "effect": "Adds a nullable note column to the illustrative enrollments table. Existing rows have NULL for the new column until a value is written."
+        },
+        {
+          "type": "exercise",
+          "prompt": "Design an illustrative `payments` table with a primary key, a required customer identifier, a positive amount check, and a payment method that defaults to 'card'. Which constraints would protect each rule?",
+          "hints": [
+            "Use an INTEGER primary key and NOT NULL for required columns.",
+            "A CHECK can require amount > 0, and DEFAULT can supply the payment method."
+          ]
+        }
+      ]
+    }
+  ]
+}

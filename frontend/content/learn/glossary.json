@@ -56,6 +56,12 @@
       "related_terms": ["query", "subquery"]
     },
     {
+      "id": "constraint",
+      "term": "Constraint",
+      "definition": "A rule attached to a table or column that restricts which data can be stored, such as NOT NULL, UNIQUE, CHECK, or a key constraint.",
+      "related_terms": ["primary-key", "foreign-key", "table"]
+    },
+    {
       "id": "condition",
       "term": "Condition",
       "definition": "An expression evaluated as true, false, or unknown to decide whether a row qualifies.",
@@ -66,6 +72,18 @@
       "term": "Database",
       "definition": "An organized collection of related data managed by a database system.",
       "related_terms": ["relational-database", "schema"]
+    },
+    {
+      "id": "data-definition-language",
+      "term": "Data definition language (DDL)",
+      "definition": "SQL statements that define or change database structures, such as CREATE TABLE and ALTER TABLE.",
+      "related_terms": ["schema", "constraint"]
+    },
+    {
+      "id": "data-manipulation-language",
+      "term": "Data manipulation language (DML)",
+      "definition": "SQL statements that add, change, or remove table rows, such as INSERT, UPDATE, and DELETE.",
+      "related_terms": ["table", "query"]
     },
     {
       "id": "distinct",
