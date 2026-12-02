@@ -230,6 +230,12 @@
       "related_terms": ["sql", "table"]
     },
     {
+      "id": "query-plan",
+      "term": "Query plan",
+      "definition": "The database engine's planned steps for retrieving or changing data in response to a statement.",
+      "related_terms": ["index", "query"]
+    },
+    {
       "id": "relational-database",
       "term": "Relational database",
       "definition": "A database that organizes data into tables and expresses relationships between records using keys.",

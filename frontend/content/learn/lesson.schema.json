@@ -127,7 +127,7 @@
             "title": { "type": "string", "minLength": 2 },
             "dialect": { "const": "SQLite" },
             "execution": { "const": "display_only" },
-            "context": { "const": "illustrative" },
+            "context": { "enum": ["illustrative", "dataset_reference"] },
             "statement": { "type": "string", "minLength": 1 },
             "effect": { "type": "string", "minLength": 1 }
           }

@@ -156,7 +156,7 @@
       "description": "Understand transaction boundaries, indexes, and simple query-plan reading.",
       "lesson_id": "transactions-and-performance",
       "estimated_minutes": 20,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["modifying-data-and-defining-tables", "joins"]
     }
   ]
