@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { accountRequest, type AccountUser, useAuth } from "@/features/account/auth-context";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { announceNavigationStart } from "@/components/navigation-loading-indicator";
 
 type AuthField = "displayName" | "email" | "password";
 
@@ -64,6 +65,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setSucceeded(true);
       await refresh();
       await new Promise((resolve) => window.setTimeout(resolve, 850));
+      announceNavigationStart();
       router.replace("/");
       router.refresh();
     } catch (cause) {

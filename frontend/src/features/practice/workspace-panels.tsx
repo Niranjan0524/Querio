@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useState } from "react";
+import { LoadingState } from "@/components/loading-state";
 import { DatabaseBrowser } from "@/features/database/database-browser";
 import { SqlCodeEditor } from "./sql-code-editor";
 import type { DatasetManifest, ReferenceQuestion, DatasetTableGroup } from "@/lib/content";
@@ -137,7 +138,7 @@ export const QuestionPanel = memo(function QuestionPanel({ question, expected, s
     </div>
     <section className="expected-output-card" aria-labelledby="expected-output-title" aria-live="polite">
       <div className="expected-output-heading"><h2 id="expected-output-title">Expected output</h2>{expected.status === "ready" && expected.result && <span>{expected.result.rows.length}{expected.result.truncated ? "+" : ""} rows</span>}</div>
-      {expected.status === "loading" && <p className="expected-output-message" role="status">Loading expected result…</p>}
+      {expected.status === "loading" && <LoadingState title="Preparing expected output" />}
       {expected.status === "error" && <p className="expected-output-message expected-output-error">{expected.message}</p>}
       {expected.status === "ready" && expected.result && (expected.result.columns.length === 0 ? <p className="expected-output-message">The reference query returned no columns.</p> : <div className="expected-output-table-wrap"><table className="result-table expected-output-table"><thead><tr>{expected.result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{expected.result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody></table>{expected.result.rows.length === 0 && <p className="expected-output-message">This reference answer is an empty result set for the current dataset.</p>}{expected.result.truncated && <p className="result-limit">Expected output is capped at 200 rows.</p>}</div>)}
     </section>

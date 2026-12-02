@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LoadingState } from "@/components/loading-state";
+import { announceNavigationStart } from "@/components/navigation-loading-indicator";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
@@ -19,6 +21,9 @@ export function PracticeSession({ questionId }: PracticeSessionProps) {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setError(null);
+    setQuestion(null);
     void loadReferenceQuestionBank().then((bank) => {
       if (!active) return;
       setQuestions(bank.questions);
@@ -35,7 +40,10 @@ export function PracticeSession({ questionId }: PracticeSessionProps) {
   const index = questions.findIndex((item) => item.id === questionId);
   function move(offset: number) {
     const next = questions[index + offset];
-    if (next) router.push(`/practice/${encodeURIComponent(next.id)}`);
+    if (next) {
+      announceNavigationStart();
+      router.push(`/practice/${encodeURIComponent(next.id)}`);
+    }
   }
 
   return (
@@ -50,7 +58,7 @@ export function PracticeSession({ questionId }: PracticeSessionProps) {
           <ThemeToggle />
         </div>
       </nav>
-      {loading ? <div className="ide-load-state" role="status">Opening your practice workspace…</div> : error ? <div className="ide-load-state" role="alert">{error}</div> : !question ? (
+      {loading ? <div className="ide-load-state"><LoadingState description="Loading the prompt and setting up the editor." title="Opening your practice workspace" variant="page" /></div> : error ? <div className="ide-load-state" role="alert">{error}</div> : !question ? (
         <div className="ide-load-state" role="alert"><h1>Question not found</h1><a href="/practice">Browse all questions</a></div>
       ) : (
         <>

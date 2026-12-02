@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
@@ -67,7 +68,7 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: To
         </div>
         <HowItWorksBanner />
       </header>
-      {loading ? <div className="catalogue-message" role="status">Loading topic questions…</div> : error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !questions.length ? (
+      {loading ? <LoadingState description="Preparing the editor and question list." title="Loading topic questions" variant="panel" /> : error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !questions.length ? (
         <div className="catalogue-message catalogue-error" role="alert">This topic could not be found. <a href="/practice">Browse all topics</a>.</div>
       ) : (
         <>

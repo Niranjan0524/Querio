@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountActions } from "@/features/account/account-actions";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
@@ -185,7 +186,7 @@ export function PracticeCataloguePage() {
           <p>Choose a topic, browse questions, and filter by difficulty or progress status.</p>
         </div>
         {error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !bank ? (
-          <div className="catalogue-message" role="status">Loading topics…</div>
+          <LoadingState description="Gathering topics, company sets, and question progress." title="Loading practice" variant="panel" />
         ) : (
           <>
             <div className="practice-topic-guide-row">

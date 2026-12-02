@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { LoadingState } from "@/components/loading-state";
 import { loadReferenceQuestionBank, type ReferenceQuestion, type ReferenceQuestionBank } from "@/lib/content";
 import { splitQuestionPrompt } from "@/lib/question-prompt";
 
@@ -114,7 +115,7 @@ export function ProblemCatalogue({ activeQuestionId, onPracticeQuestion }: Probl
       </div>
 
       {loading ? (
-        <div className="catalogue-message" role="status">Loading the reference question bank…</div>
+        <LoadingState description="Organizing topics and questions for browsing." title="Loading the question bank" variant="panel" />
       ) : error ? (
         <div className="catalogue-message catalogue-error" role="alert">
           <p>{error}</p>

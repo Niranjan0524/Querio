@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
+import { LoadingState } from "@/components/loading-state";
 import type { DatasetTableGroup, ReferenceQuestion } from "@/lib/content";
 import type { DatabaseSchema } from "./sql-worker-protocol";
 import type { ExpectedOutputState } from "./workspace-panels";
@@ -54,7 +55,7 @@ function SchemaPanel({ groups, schema }: { groups: DatasetTableGroup[]; schema: 
                 {columns.length ? columns.map((column) => <div className="question-schema-column" key={column.name}>
                   <span className="question-schema-column-name">{column.primaryKey && <span className="question-schema-key" aria-label="Primary key">◆</span>}{column.name}</span>
                   <span className="question-schema-column-type">{column.type || "ANY"}</span>
-                </div>) : <p className="question-context-empty">Loading column details…</p>}
+                </div>) : <LoadingState title="Loading column details" />}
               </div>}
             </article>;
           })}

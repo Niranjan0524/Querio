@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/features/account/auth-context";
 import { AnalyticsProvider } from "@/features/analytics/analytics-provider";
+import { NavigationLoadingIndicator } from "@/components/navigation-loading-indicator";
 import "./globals.css";
 import "@/features/analytics/analytics.css";
 
@@ -20,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-theme="dark">
-      <body className={`${geist.variable} ${geistMono.variable}`}><AuthProvider><AnalyticsProvider>{children}</AnalyticsProvider></AuthProvider></body>
+      <body className={`${geist.variable} ${geistMono.variable}`}><AuthProvider><AnalyticsProvider><NavigationLoadingIndicator />{children}</AnalyticsProvider></AuthProvider></body>
     </html>
   );
 }

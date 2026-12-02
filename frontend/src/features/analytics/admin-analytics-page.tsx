@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountActions, Brand } from "@/features/account/account-actions";
 import { accountRequest, useAuth } from "@/features/account/auth-context";
@@ -63,7 +64,7 @@ export function AdminAnalyticsPage() {
       <div><p className="eyebrow">ADMIN · PRODUCT ANALYTICS</p><h1>Querio activity</h1><p>Usage over the last 30 days, with all-time registered accounts.</p></div>
       <a className="primary-link" href="/practice">Back to practice <span aria-hidden="true">↗</span></a>
     </header>
-    {loading || fetching ? <p className="admin-analytics-state" role="status">Loading analytics…</p>
+    {loading || fetching ? <LoadingState description="Fetching your 30-day product snapshot." title="Loading analytics" variant="panel" />
       : !user ? <p className="admin-analytics-state">Sign in with an administrator account to view this page.</p>
         : user.role !== "admin" ? <p className="admin-analytics-state">This page is available to administrators only.</p>
           : error ? <p className="admin-analytics-state admin-analytics-error" role="alert">{error}</p>

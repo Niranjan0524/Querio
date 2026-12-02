@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountActions } from "@/features/account/account-actions";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
@@ -75,7 +76,7 @@ export function ProgressDashboard() {
         <div><p className="eyebrow">Your learning, on this device</p><h1>Progress dashboard.</h1><p>Practice activity is saved locally in this browser. SQL text and query results are never stored here.</p></div>
         <a className="primary-link" href="/practice">Continue practicing <span aria-hidden="true">↗</span></a>
       </header>
-      {loading ? <div className="catalogue-message" role="status">Loading your local progress…</div> : error ? (
+      {loading ? <LoadingState description="Reading this browser’s practice history." title="Gathering your progress" variant="panel" /> : error ? (
         <div className="catalogue-message catalogue-error" role="alert"><p>{error}</p><p>Your practice still works. Progress is unavailable in this browser session.</p></div>
       ) : (
         <>
