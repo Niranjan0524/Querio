@@ -20,9 +20,10 @@ export interface LessonBlock {
   title?: string;
   tone?: string;
   dialect?: string;
+  dataset_version?: string;
+  tables?: string[];
   query?: string;
   explanation?: string;
-  tables?: string[];
   output?: { columns: string[]; rows: (string | number | boolean | null)[][]; truncated: boolean };
   prompt?: string;
   hints?: string[];
