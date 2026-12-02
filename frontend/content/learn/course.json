@@ -86,7 +86,7 @@
       "description": "Connect related records while controlling unmatched rows and duplicates.",
       "lesson_id": "joins",
       "estimated_minutes": 28,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["aggregation"]
     },
     {

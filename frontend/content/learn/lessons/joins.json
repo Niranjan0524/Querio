@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "id": "joins",
+  "module_id": "joins",
+  "order": 8,
+  "title": "Joining tables",
+  "summary": "Connect related records with join conditions, preserve unmatched rows when needed, and recognize when joins multiply results.",
+  "prerequisites": ["aggregation"],
+  "learning_goals": [
+    "Join related tables with INNER JOIN and LEFT JOIN using explicit key conditions.",
+    "Predict how one-to-many and many-to-many relationships affect result rows.",
+    "Use anti-joins, multi-table joins, and self joins for common data questions."
+  ],
+  "sections": [
+    {
+      "id": "inner-join",
+      "title": "Match related rows with INNER JOIN",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [JOIN](/learn/glossary/join) combines row pairs that satisfy an `ON` condition. An [INNER JOIN](/learn/glossary/inner-join) keeps only matching pairs. Join columns that express the relationship, usually a key in one table and its corresponding reference in another. Table aliases make multi-table queries shorter and help qualify columns that share a name."
+        },
+        {
+          "type": "sql_example",
+          "title": "Add department names to employees",
+          "dialect": "SQLite",
+          "tables": ["employees", "departments"],
+          "dataset_version": "v1",
+          "query": "SELECT e.emp_id, e.name, d.department_name, e.salary\nFROM employees AS e\nINNER JOIN departments AS d\n  ON e.department_id = d.department_id\nORDER BY e.emp_id\nLIMIT 6;",
+          "explanation": "Each employee is matched to the department with the same department_id. Only rows with a match in both tables appear.",
+          "output": {
+            "columns": ["emp_id", "name", "department_name", "salary"],
+            "rows": [
+              [1, "Victor Hale", "Engineering", 150000],
+              [2, "Wendy Cross", "Engineering", 120000],
+              [3, "Omar Diaz", "Sales", 118000],
+              [4, "Priya Nair", "Finance", 115000],
+              [5, "Sam Ortiz", "Engineering", 95000],
+              [6, "Lena Park", "Engineering", 95000]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "left-join",
+      "title": "Keep unmatched rows with LEFT JOIN",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [LEFT JOIN](/learn/glossary/left-join) keeps every row from the left table, even when there is no matching right-side row. Right-side columns are NULL when no match exists. Use LEFT JOIN when the question asks for all entities, including those with no related record."
+        },
+        {
+          "type": "sql_example",
+          "title": "Keep every customer while matching larger orders",
+          "dialect": "SQLite",
+          "tables": ["customers", "orders"],
+          "dataset_version": "v1",
+          "query": "SELECT c.customer_id, c.name, o.order_id, o.amount\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON c.customer_id = o.customer_id\n AND o.amount >= 500\nORDER BY c.customer_id, o.order_id\nLIMIT 8;",
+          "explanation": "The amount requirement is part of the join condition, so customers without an order of at least 500 remain in the result with NULL order columns.",
+          "output": {
+            "columns": ["customer_id", "name", "order_id", "amount"],
+            "rows": [
+              [1, "Amira", 5001, 700.0],
+              [1, "Amira", 5008, 630.0],
+              [1, "Amira", 5021, 560.0],
+              [2, "Ben", 5003, 640.0],
+              [3, "Chen", null, null],
+              [4, "Dana", null, null],
+              [5, "Elif", null, null],
+              [6, "Farid", 5013, 660.0]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "A WHERE condition can remove the unmatched rows",
+          "content": "If you move `o.amount >= 500` from ON into WHERE, rows with no order have NULL amount and are filtered out. Put right-table conditions in ON when the LEFT JOIN must preserve unmatched left rows. Use WHERE when you intend to require a matching row that meets the condition."
+        }
+      ]
+    },
+    {
+      "id": "find-unmatched-rows",
+      "title": "Find records without a match",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A common anti-join pattern is to LEFT JOIN, then keep rows where a non-nullable key from the right table is NULL. For example, test `o.order_id IS NULL` to find customers with no matching order. Choose a right-side key that cannot be NULL on a real matching row."
+        },
+        {
+          "type": "sql_example",
+          "title": "Find customers without orders",
+          "dialect": "SQLite",
+          "tables": ["customers", "orders"],
+          "dataset_version": "v1",
+          "query": "SELECT c.customer_id, c.name\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;",
+          "explanation": "Customers with no order have no matching order_id, so the left join supplies NULL and the WHERE condition keeps them.",
+          "output": {
+            "columns": ["customer_id", "name"],
+            "rows": [
+              [4, "Dana"],
+              [10, "Jonas"],
+              [11, "Kira"]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "many-to-many-and-fan-out",
+      "title": "Understand join fan-out and bridge tables",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "In a one-to-many relationship, one left-side row can match several right-side rows, so its values repeat in the result. A many-to-many relationship is commonly represented through a [bridge table](/learn/glossary/bridge-table). Here, `order_items` links orders to products: one order can contain many items, and one product can appear in many orders. A [join fan-out](/learn/glossary/fan-out) is the row multiplication that can happen as matches are combined. If you aggregate after joining multiple one-to-many tables, totals can be overstated; summarize each relationship at the needed grain before combining totals."
+        },
+        {
+          "type": "sql_example",
+          "title": "Read order items with their product names",
+          "dialect": "SQLite",
+          "tables": ["orders", "order_items", "products"],
+          "dataset_version": "v1",
+          "query": "SELECT o.order_id, oi.item_id, p.product_name, oi.quantity\nFROM orders AS o\nINNER JOIN order_items AS oi ON o.order_id = oi.order_id\nINNER JOIN products AS p ON oi.product_id = p.product_id\nORDER BY o.order_id, oi.item_id\nLIMIT 6;",
+          "explanation": "Each output row is one order item, not one order. The order ID repeats because a single order can contain multiple items.",
+          "output": {
+            "columns": ["order_id", "item_id", "product_name", "quantity"],
+            "rows": [
+              [5001, 1, "BetaPhone", 1],
+              [5001, 2, "CoffeeBeans", 2],
+              [5002, 3, "AlphaPad", 1],
+              [5002, 4, "CoffeeBeans", 1],
+              [5003, 5, "BetaPhone", 1],
+              [5003, 6, "CoffeeBeans", 1]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "self-joins-and-cross-joins",
+      "title": "Use self joins and recognize cross joins",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [self join](/learn/glossary/self-join) joins a table to itself with separate aliases. In an employee hierarchy, one alias can represent the employee and another the manager. A [CROSS JOIN](/learn/glossary/cross-join) pairs every row from one input with every row from the other, producing a Cartesian product; use it only when every combination is intended. Forgetting a join condition can create the same kind of unexpectedly large result."
+        },
+        {
+          "type": "sql_example",
+          "title": "Show each employee's manager",
+          "dialect": "SQLite",
+          "tables": ["employees"],
+          "dataset_version": "v1",
+          "query": "SELECT e.emp_id, e.name AS employee, m.name AS manager\nFROM employees AS e\nLEFT JOIN employees AS m\n  ON e.manager_id = m.emp_id\nORDER BY e.emp_id\nLIMIT 5;",
+          "explanation": "The employee table is used twice under different aliases. LEFT JOIN keeps the CEO even though the CEO has no manager, so manager is NULL for that row.",
+          "output": {
+            "columns": ["emp_id", "employee", "manager"],
+            "rows": [
+              [1, "Victor Hale", null],
+              [2, "Wendy Cross", "Victor Hale"],
+              [3, "Omar Diaz", "Victor Hale"],
+              [4, "Priya Nair", "Victor Hale"],
+              [5, "Sam Ortiz", "Wendy Cross"]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "exercise",
+          "prompt": "Return every employee's name, department name, and manager name, including employees without a manager. Sort by employee ID.",
+          "hints": [
+            "Join employees to departments using department_id.",
+            "Join employees a second time using manager_id and emp_id, and use LEFT JOIN for the manager relationship."
+          ]
+        }
+      ]
+    }
+  ]
+}
