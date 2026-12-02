@@ -61,7 +61,7 @@ function FilterDropdown({ label, value, options, onChange }: {
   </div>;
 }
 
-export function PracticeCataloguePage() {
+export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { id: string; title: string } }) {
   const [bank, setBank] = useState<ReferenceQuestionBank | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedTopic, setSelectedTopic] = useState("all");
@@ -186,6 +186,7 @@ export function PracticeCataloguePage() {
           <div><p className="eyebrow">Interview practice</p><h1 id="questions-title">Find your next problem.</h1></div>
           <p>Choose a topic, browse questions, and filter by difficulty or progress status.</p>
         </div>
+        {returnToLesson && <a className="practice-course-return" href={`/learn/${encodeURIComponent(returnToLesson.id)}`}><span aria-hidden="true">←</span> Back to {returnToLesson.title}</a>}
         {error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !bank ? (
           <LoadingState description="Gathering topics, company sets, and question progress." title="Loading practice" variant="panel" />
         ) : (

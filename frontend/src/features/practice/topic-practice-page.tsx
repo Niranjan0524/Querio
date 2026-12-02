@@ -10,9 +10,9 @@ import { HowItWorksBanner } from "@/features/practice/workspace-panels";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
 
-interface TopicPracticePageProps { topicSlug: string; initialQuestionId?: string }
+interface TopicPracticePageProps { topicSlug: string; initialQuestionId?: string; returnToLesson?: { id: string; title: string } }
 
-export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: TopicPracticePageProps) {
+export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId, returnToLesson }: TopicPracticePageProps) {
   const [allQuestions, setAllQuestions] = useState<ReferenceQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +64,8 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: To
         <div className="ide-topbar-actions"><a className="ide-back-link" href="/practice">← All topics</a><a className="ide-back-link" href="/dashboard">Progress</a><LearnNavLink workspace /><AccountActions /><ThemeToggle /></div>
       </nav>
       <header className="topic-practice-heading">
-        <div className="topic-practice-title-group"><div><p className="eyebrow">Topic practice</p><h1>{topicName ?? "SQL practice"}</h1><p>{questions.length} {questions.length === 1 ? "question" : "questions"} in this topic · Difficulty levels are estimates</p></div>
+        <div className="topic-practice-title-group"><div><p className="eyebrow">Topic practice</p><h1>{topicName ?? "SQL practice"}</h1><p>{questions.length} {questions.length === 1 ? "question" : "questions"} in this topic · Difficulty levels are estimates</p>
+          {returnToLesson && <a className="practice-course-return" href={`/learn/${encodeURIComponent(returnToLesson.id)}`}><span aria-hidden="true">←</span> Back to {returnToLesson.title}</a>}</div>
           <span className="topic-practice-count">{activeQuestion ? `Question ${questions.indexOf(activeQuestion) + 1} of ${questions.length}` : ""}</span>
         </div>
         <HowItWorksBanner />

@@ -4,6 +4,7 @@ import { LearnNavLink } from "@/components/learn-nav-link";
 import { LearnSectionNavigation } from "@/components/learn-section-navigation";
 import { LearnSqlResult } from "@/components/learn-sql-result";
 import { courseModules, getLesson, type LessonBlock } from "@/lib/learning-content";
+import { getPracticeTopicSlug, getPracticeTopicsForLesson } from "@/lib/learning-practice-links";
 
 export function generateStaticParams() {
   return courseModules.map((module) => ({ lessonId: module.lesson_id }));
@@ -54,6 +55,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
   const currentIndex = courseModules.findIndex((module) => module.lesson_id === lessonId);
   const previous = courseModules[currentIndex - 1];
   const next = courseModules[currentIndex + 1];
+  const practiceTopics = getPracticeTopicsForLesson(lessonId);
 
   return (
     <main className="learn-page learn-reader-page">
@@ -66,6 +68,11 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
           <header className="learn-lesson-header"><p className="eyebrow">LESSON {String(currentIndex + 1).padStart(2, "0")} <i /> {courseModules[currentIndex].estimated_minutes} MIN</p><h1>{lesson.title}</h1><p>{lesson.summary}</p></header>
           <section className="learn-goals"><h2>What you’ll learn</h2><ul>{lesson.learning_goals.map((goal) => <li key={goal}><span aria-hidden="true">✓</span>{goal}</li>)}</ul></section>
           <div className="learn-lesson-sections">{lesson.sections.map((section) => <section className="learn-lesson-section" id={section.id} key={section.id}><h2>{section.title}</h2>{section.blocks.map((block, index) => <LessonBlockView block={block} key={`${section.id}-${index}`} />)}</section>)}</div>
+          <section className="learn-practice-bridge" aria-labelledby="learn-practice-title">
+            <div className="learn-practice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19.5 19 5m0 0h-8m8 0v8M6 6h5M6 6v5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+            <div className="learn-practice-copy"><p className="eyebrow">PUT IT INTO PRACTICE</p><h2 id="learn-practice-title">Ready to use what you learned?</h2><p>Try a related SQL challenge against the same practice dataset.</p></div>
+            <div className="learn-practice-links">{practiceTopics.length ? practiceTopics.map((topic) => <a className="learn-practice-link" href={`/practice/topic/${encodeURIComponent(getPracticeTopicSlug(topic))}?fromLesson=${encodeURIComponent(lessonId)}`} key={topic}>{topic}<span aria-hidden="true">↗</span></a>) : <a className="learn-practice-link" href={`/practice?fromLesson=${encodeURIComponent(lessonId)}`}>Browse SQL practice<span aria-hidden="true">↗</span></a>}</div>
+          </section>
           <nav className="learn-lesson-pagination" aria-label="Lesson navigation">{previous ? <a href={`/learn/${previous.lesson_id}`}><span>← Previous lesson</span><strong>{previous.title}</strong></a> : <span />}{next ? <a className="learn-next-lesson" href={`/learn/${next.lesson_id}`}><span>Next lesson →</span><strong>{next.title}</strong></a> : <a className="learn-next-lesson" href="/practice"><span>Course complete →</span><strong>Practice interview questions</strong></a>}</nav>
         </article>
         <div className="learn-section-index-spacer" aria-hidden="true" />
