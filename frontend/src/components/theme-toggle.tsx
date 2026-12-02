@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("dark");
+export function ThemeToggle({ defaultTheme }: { defaultTheme?: Theme } = {}) {
+  const [theme, setTheme] = useState<Theme>(defaultTheme ?? "dark");
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("querio-theme");
@@ -14,11 +14,11 @@ export function ThemeToggle() {
       : "dark";
     const initialTheme = savedTheme === "light" || savedTheme === "dark"
       ? savedTheme
-      : preferredTheme;
+      : defaultTheme ?? preferredTheme;
 
     setTheme(initialTheme);
     document.documentElement.dataset.theme = initialTheme;
-  }, []);
+  }, [defaultTheme]);
 
   function changeTheme(nextTheme: Theme) {
     setTheme(nextTheme);

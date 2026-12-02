@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LearnNavLink } from "@/components/learn-nav-link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnSectionNavigation } from "@/components/learn-section-navigation";
 import { LearnSqlResult } from "@/components/learn-sql-result";
 import { CopySqlButton } from "@/components/copy-sql-button";
@@ -60,7 +61,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
 
   return (
     <main className="learn-page learn-reader-page">
-      <nav className="topbar learn-topbar" aria-label="Main navigation"><a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a><div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><LearnNavLink active /></div></nav>
+      <nav className="topbar learn-topbar" aria-label="Main navigation"><a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a><div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><LearnNavLink active /><ThemeToggle defaultTheme="light" /></div></nav>
       <div className="learn-reader-layout">
         <aside className="learn-reader-index" aria-label="Course lessons"><a className="learn-back-link" href="/learn">← All lessons</a><p className="learn-index-label">SQL LEARNING PATH</p>{courseModules.map((module) => <a aria-current={module.lesson_id === lessonId ? "page" : undefined} className="learn-index-link" href={`/learn/${module.lesson_id}`} key={module.id}><span>{String(module.order).padStart(2, "0")}</span>{module.title}</a>)}</aside>
         <article className="learn-lesson">
