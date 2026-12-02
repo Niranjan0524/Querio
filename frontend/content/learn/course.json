@@ -76,7 +76,7 @@
       "description": "Summarize rows with aggregate functions, GROUP BY, and HAVING.",
       "lesson_id": "aggregation",
       "estimated_minutes": 24,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["filtering-rows"]
     },
     {

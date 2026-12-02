@@ -38,6 +38,12 @@
       "related_terms": ["expression", "type-affinity"]
     },
     {
+      "id": "conditional-aggregation",
+      "term": "Conditional aggregation",
+      "definition": "Summarizing only rows that meet a condition, commonly by placing CASE inside an aggregate function.",
+      "related_terms": ["aggregate-function", "case-expression", "group-by"]
+    },
+    {
       "id": "coalesce",
       "term": "COALESCE",
       "definition": "A function that returns the first argument that is not NULL, or NULL if every argument is NULL.",
@@ -86,10 +92,34 @@
       "related_terms": ["primary-key", "table"]
     },
     {
+      "id": "bridge-table",
+      "term": "Bridge table",
+      "definition": "A table that links records from two other tables, often to represent a many-to-many relationship.",
+      "related_terms": ["foreign-key", "join", "table"]
+    },
+    {
+      "id": "cross-join",
+      "term": "CROSS JOIN",
+      "definition": "A join that returns every possible pair of rows from its two input tables.",
+      "related_terms": ["join", "table"]
+    },
+    {
+      "id": "fan-out",
+      "term": "Join fan-out",
+      "definition": "An increase in result rows when one input row matches multiple rows in a related table or in multiple joined tables.",
+      "related_terms": ["join", "group-by"]
+    },
+    {
       "id": "group-by",
       "term": "GROUP BY",
       "definition": "A clause that forms groups of rows with matching values so each group can be summarized.",
       "related_terms": ["aggregate-function", "query"]
+    },
+    {
+      "id": "having",
+      "term": "HAVING",
+      "definition": "A clause that filters groups after GROUP BY, often using an aggregate condition.",
+      "related_terms": ["group-by", "aggregate-function"]
     },
     {
       "id": "index",
@@ -104,6 +134,12 @@
       "related_terms": ["date-time-function"]
     },
     {
+      "id": "inner-join",
+      "term": "INNER JOIN",
+      "definition": "A join that returns only row pairs for which the join condition matches.",
+      "related_terms": ["join", "foreign-key"]
+    },
+    {
       "id": "join",
       "term": "Join",
       "definition": "An operation that combines rows from tables according to a matching condition.",
@@ -114,6 +150,12 @@
       "term": "LIMIT",
       "definition": "A clause that caps the number of rows returned by a query.",
       "related_terms": ["query", "order-by"]
+    },
+    {
+      "id": "left-join",
+      "term": "LEFT JOIN",
+      "definition": "A join that keeps every row from its left input and fills right-side columns with NULL when no match exists.",
+      "related_terms": ["join", "null"]
     },
     {
       "id": "null",
@@ -182,6 +224,12 @@
       "related_terms": ["database", "table"]
     },
     {
+      "id": "self-join",
+      "term": "Self join",
+      "definition": "A query that joins a table to itself using different table aliases, often to connect hierarchical records.",
+      "related_terms": ["join", "alias"]
+    },
+    {
       "id": "sql",
       "term": "SQL",
       "definition": "A language for defining, querying, and changing data in relational database systems.",
@@ -192,6 +240,12 @@
       "term": "Subquery",
       "definition": "A query nested inside another SQL statement.",
       "related_terms": ["query", "common-table-expression"]
+    },
+    {
+      "id": "set-operation",
+      "term": "Set operation",
+      "definition": "An operation that combines or compares the rows from compatible query results.",
+      "related_terms": ["union", "query"]
     },
     {
       "id": "table",
@@ -216,6 +270,18 @@
       "term": "Transaction",
       "definition": "A group of database operations treated as one unit that can be committed or rolled back.",
       "related_terms": ["database", "query"]
+    },
+    {
+      "id": "union",
+      "term": "UNION",
+      "definition": "A set operation that appends query results and removes duplicate result rows.",
+      "related_terms": ["set-operation", "union-all"]
+    },
+    {
+      "id": "union-all",
+      "term": "UNION ALL",
+      "definition": "A set operation that appends query results and keeps duplicate rows.",
+      "related_terms": ["set-operation", "union"]
     },
     {
       "id": "window-function",
