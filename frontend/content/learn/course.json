@@ -126,7 +126,7 @@
       "description": "Rank, compare, and accumulate rows without collapsing detail.",
       "lesson_id": "window-functions",
       "estimated_minutes": 32,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["aggregation", "common-table-expressions"]
     },
     {

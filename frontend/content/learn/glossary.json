@@ -320,6 +320,42 @@
       "related_terms": ["aggregate-function", "query"]
     },
     {
+      "id": "over-clause",
+      "term": "OVER clause",
+      "definition": "The clause that defines the rows and ordering a window function uses for each result row.",
+      "related_terms": ["window-function", "partition-by", "window-frame"]
+    },
+    {
+      "id": "partition-by",
+      "term": "PARTITION BY",
+      "definition": "A window clause that divides input rows into independent groups for a window calculation.",
+      "related_terms": ["window-function", "over-clause"]
+    },
+    {
+      "id": "window-frame",
+      "term": "Window frame",
+      "definition": "The subset of a window partition included in a window calculation for the current row.",
+      "related_terms": ["window-function", "over-clause"]
+    },
+    {
+      "id": "row-number",
+      "term": "ROW_NUMBER",
+      "definition": "A window function that assigns a unique sequential number to rows in each partition according to its window ordering.",
+      "related_terms": ["window-function", "partition-by"]
+    },
+    {
+      "id": "rank-functions",
+      "term": "RANK and DENSE_RANK",
+      "definition": "Window functions that assign the same rank to tied values; RANK leaves gaps after ties, while DENSE_RANK does not.",
+      "related_terms": ["window-function", "partition-by"]
+    },
+    {
+      "id": "lag-lead",
+      "term": "LAG and LEAD",
+      "definition": "Window functions that return a value from a preceding or following row in the window ordering.",
+      "related_terms": ["window-function", "over-clause"]
+    },
+    {
       "id": "where",
       "term": "WHERE",
       "definition": "A clause that filters individual input rows before later grouping or result ordering.",
