@@ -96,7 +96,7 @@
       "description": "Use UNION and UNION ALL to stack compatible result sets.",
       "lesson_id": "combining-query-results",
       "estimated_minutes": 14,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["your-first-queries"]
     },
     {

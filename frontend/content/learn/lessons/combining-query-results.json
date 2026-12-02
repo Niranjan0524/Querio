@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "id": "combining-query-results",
+  "module_id": "combining-query-results",
+  "order": 9,
+  "title": "Combining query results",
+  "summary": "Stack compatible query results with UNION operators, understand duplicate handling, and compare result sets.",
+  "prerequisites": ["your-first-queries"],
+  "learning_goals": [
+    "Combine compatible SELECT results with UNION and UNION ALL.",
+    "Explain how duplicate removal considers every projected column.",
+    "Recognize INTERSECT and EXCEPT as SQLite set operators and apply a final result order."
+  ],
+  "sections": [
+    {
+      "id": "union-compatible-results",
+      "title": "Stack results with UNION",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [set operation](/learn/glossary/set-operation) combines the rows returned by separate SELECT statements. `UNION` appends the second result below the first and removes duplicate result rows. Each SELECT must return the same number of columns in the same order, with compatible types. The result column names come from the first SELECT."
+        },
+        {
+          "type": "sql_example",
+          "title": "Combine current and archived employee records once",
+          "dialect": "SQLite",
+          "tables": ["employees", "employees_archive"],
+          "dataset_version": "v1",
+          "query": "SELECT emp_id, name FROM employees\nUNION\nSELECT emp_id, name FROM employees_archive\nORDER BY emp_id\nLIMIT 5;",
+          "explanation": "The archive contains matching employee rows, so UNION removes duplicate pairs of emp_id and name and returns each result row once.",
+          "output": {
+            "columns": ["emp_id", "name"],
+            "rows": [
+              [1, "Victor Hale"],
+              [2, "Wendy Cross"],
+              [3, "Omar Diaz"],
+              [4, "Priya Nair"],
+              [5, "Sam Ortiz"]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "union-all-and-duplicates",
+      "title": "Keep all rows with UNION ALL",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "[UNION ALL](/learn/glossary/union-all) appends results without removing duplicates. It is usually faster than UNION when duplicate rows are allowed or meaningful. Duplicate detection compares the entire projected row: adding a source label makes otherwise matching rows distinct, so choose the columns you need before using UNION."
+        },
+        {
+          "type": "sql_example",
+          "title": "Keep each copy from both employee tables",
+          "dialect": "SQLite",
+          "tables": ["employees", "employees_archive"],
+          "dataset_version": "v1",
+          "query": "SELECT emp_id, name FROM employees\nUNION ALL\nSELECT emp_id, name FROM employees_archive\nORDER BY emp_id\nLIMIT 8;",
+          "explanation": "Because duplicates are preserved, each matching employee appears twice: once from each input table. The ORDER BY applies to the combined result.",
+          "output": {
+            "columns": ["emp_id", "name"],
+            "rows": [
+              [1, "Victor Hale"],
+              [1, "Victor Hale"],
+              [2, "Wendy Cross"],
+              [2, "Wendy Cross"],
+              [3, "Omar Diaz"],
+              [3, "Omar Diaz"],
+              [4, "Priya Nair"],
+              [4, "Priya Nair"]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "note",
+          "title": "A UNION is not a JOIN",
+          "content": "UNION stacks rows vertically and requires compatible result columns. A JOIN combines columns from matching rows horizontally. Use the operation that matches the shape of the question."
+        }
+      ]
+    },
+    {
+      "id": "intersect-and-except",
+      "title": "Compare sets with INTERSECT and EXCEPT",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "SQLite also supports `INTERSECT`, which keeps rows present in both results, and `EXCEPT`, which keeps rows from the first result that do not appear in the second. Like UNION, they compare complete projected rows and require compatible column counts and types. These operators remove duplicates. Database support and syntax vary, so verify them when using another SQL dialect."
+        },
+        {
+          "type": "sql_example",
+          "title": "Find non-electronics products",
+          "dialect": "SQLite",
+          "tables": ["products"],
+          "dataset_version": "v1",
+          "query": "SELECT product_id, product_name FROM products\nEXCEPT\nSELECT product_id, product_name FROM products WHERE category = 'Electronics'\nORDER BY product_id\nLIMIT 5;",
+          "explanation": "The first result contains all products; EXCEPT removes the product rows returned by the Electronics query, leaving products in other categories.",
+          "output": {
+            "columns": ["product_id", "product_name"],
+            "rows": [
+              [4, "ComfyChair"],
+              [5, "OakDesk"],
+              [6, "LuxLamp"],
+              [7, "ProteinMix"],
+              [8, "CoffeeBeans"]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "exercise",
+          "prompt": "List product IDs and names that are both in the Furniture category and priced below 500. Use a set operation to combine the two filters and return the first five product IDs in order.",
+          "hints": [
+            "Write one SELECT for Furniture products and a second SELECT for products priced below 500.",
+            "Use INTERSECT, then sort and limit the combined rows."
+          ]
+        }
+      ]
+    }
+  ]
+}
