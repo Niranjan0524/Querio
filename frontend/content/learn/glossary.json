@@ -26,6 +26,24 @@
       "related_terms": ["row", "table", "null"]
     },
     {
+      "id": "case-expression",
+      "term": "CASE expression",
+      "definition": "A SQL expression that checks conditions in order and returns the result for the first matching branch.",
+      "related_terms": ["condition", "expression"]
+    },
+    {
+      "id": "cast",
+      "term": "CAST",
+      "definition": "An expression that converts a value to a requested data type, subject to the database's conversion rules.",
+      "related_terms": ["expression", "type-affinity"]
+    },
+    {
+      "id": "coalesce",
+      "term": "COALESCE",
+      "definition": "A function that returns the first argument that is not NULL, or NULL if every argument is NULL.",
+      "related_terms": ["null", "expression"]
+    },
+    {
       "id": "common-table-expression",
       "term": "Common table expression (CTE)",
       "definition": "A named temporary result defined with WITH and available to the statement that follows it.",
@@ -50,6 +68,18 @@
       "related_terms": ["query", "row"]
     },
     {
+      "id": "date-time-function",
+      "term": "Date and time function",
+      "definition": "A database function for parsing, formatting, comparing, or calculating with date and time values.",
+      "related_terms": ["scalar-function", "query"]
+    },
+    {
+      "id": "expression",
+      "term": "Expression",
+      "definition": "A combination of values, column references, operators, and functions that evaluates to a value.",
+      "related_terms": ["column", "query"]
+    },
+    {
       "id": "foreign-key",
       "term": "Foreign key",
       "definition": "A column or set of columns that refers to a key in another table, expressing a relationship between records.",
@@ -68,10 +98,22 @@
       "related_terms": ["table", "query"]
     },
     {
+      "id": "iso-8601",
+      "term": "ISO 8601 date format",
+      "definition": "A standardized date and time representation; the YYYY-MM-DD date form sorts chronologically as text when values use the same format.",
+      "related_terms": ["date-time-function"]
+    },
+    {
       "id": "join",
       "term": "Join",
       "definition": "An operation that combines rows from tables according to a matching condition.",
       "related_terms": ["foreign-key", "table"]
+    },
+    {
+      "id": "limit",
+      "term": "LIMIT",
+      "definition": "A clause that caps the number of rows returned by a query.",
+      "related_terms": ["query", "order-by"]
     },
     {
       "id": "null",
@@ -80,10 +122,28 @@
       "related_terms": ["column", "condition"]
     },
     {
+      "id": "numeric-function",
+      "term": "Numeric function",
+      "definition": "A function that performs a calculation or transformation on numeric values, such as ROUND or ABS.",
+      "related_terms": ["scalar-function", "expression"]
+    },
+    {
       "id": "order-by",
       "term": "ORDER BY",
       "definition": "A clause that sorts rows in the final query result by one or more expressions.",
       "related_terms": ["query", "row"]
+    },
+    {
+      "id": "offset",
+      "term": "OFFSET",
+      "definition": "A clause used with LIMIT to skip a specified number of rows before returning a page of results.",
+      "related_terms": ["limit", "pagination"]
+    },
+    {
+      "id": "pagination",
+      "term": "Pagination",
+      "definition": "Breaking a large result into smaller, ordered pages that can be requested one at a time.",
+      "related_terms": ["limit", "offset", "order-by"]
     },
     {
       "id": "primary-key",
@@ -110,6 +170,12 @@
       "related_terms": ["column", "table"]
     },
     {
+      "id": "scalar-function",
+      "term": "Scalar function",
+      "definition": "A function that returns one value for each row or input expression, rather than aggregating many rows into one result.",
+      "related_terms": ["expression", "query"]
+    },
+    {
       "id": "schema",
       "term": "Schema",
       "definition": "The defined structure of a database, including its tables, columns, data types, and constraints.",
@@ -132,6 +198,18 @@
       "term": "Table",
       "definition": "A named collection of rows arranged into columns.",
       "related_terms": ["row", "column", "schema"]
+    },
+    {
+      "id": "text-function",
+      "term": "Text function",
+      "definition": "A function that inspects or transforms text values, such as UPPER, LOWER, LENGTH, or SUBSTR.",
+      "related_terms": ["scalar-function", "expression"]
+    },
+    {
+      "id": "type-affinity",
+      "term": "Type affinity",
+      "definition": "SQLite's type preference for a column, which influences conversions but generally does not restrict every stored value to one rigid type.",
+      "related_terms": ["cast", "column"]
     },
     {
       "id": "transaction",

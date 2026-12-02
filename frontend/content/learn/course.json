@@ -46,7 +46,7 @@
       "description": "Control result order and size, and understand stable sorting and pagination.",
       "lesson_id": "sorting-and-result-shape",
       "estimated_minutes": 16,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["filtering-rows"]
     },
     {
