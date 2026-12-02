@@ -1779,9 +1779,11 @@ footer { font-size: 14px; }
 .learn-lesson-pagination > a strong { color: var(--ink); font-size: 13px; }
 .learn-lesson-pagination > a:hover strong { color: var(--accent); }
 .learn-next-lesson { text-align: right; }
-.learn-section-index { display: grid; gap: 8px; }
-.learn-section-index a { padding: 3px 0 3px 11px; border-left: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; }
-.learn-section-index a:hover { border-color: var(--accent); color: var(--accent); }
+.learn-section-index { display: grid; gap: 8px; padding-right: 4px; overscroll-behavior: contain; }
+.learn-section-link { padding: 3px 0 3px 11px; border-left: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; transition: border-color 150ms ease, color 150ms ease; }
+.learn-section-link:hover, .learn-section-link[aria-current="location"] { border-color: var(--accent); color: var(--accent); }
+.learn-section-link[aria-current="location"] { font-weight: 620; }
+.learn-mobile-section-index { display: none; }
 .learn-glossary-page { width: min(100%, 720px); margin: 105px auto; padding: 0 10px; }
 .learn-glossary-page .eyebrow { margin-top: 45px; font: 600 10px var(--font-geist-mono), monospace; letter-spacing: .1em; }
 .learn-related-terms { display: grid; gap: 10px; margin-top: 35px; padding-top: 20px; border-top: 1px solid var(--line); }
@@ -1790,6 +1792,10 @@ footer { font-size: 14px; }
 @media (max-width: 1080px) {
   .learn-reader-layout { grid-template-columns: 190px minmax(0, 1fr); }
   .learn-section-index { display: none; }
+  .learn-mobile-section-index { position: sticky; top: 102px; z-index: 12; display: flex; align-items: center; gap: 8px; overflow-x: auto; margin: 0 0 24px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 8px 22px color-mix(in srgb, var(--page) 35%, transparent); backdrop-filter: blur(12px); scrollbar-width: thin; }
+  .learn-mobile-section-index > span { flex: 0 0 auto; padding-right: 6px; color: var(--muted); font: 600 9px var(--font-geist-mono), monospace; letter-spacing: .08em; }
+  .learn-mobile-section-index .learn-section-link { flex: 0 0 auto; padding: 6px 9px; border: 1px solid transparent; border-radius: 7px; font-size: 11px; white-space: nowrap; }
+  .learn-mobile-section-index .learn-section-link[aria-current="location"] { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 }
 @media (max-width: 720px) {
   .learn-page { width: min(100% - 28px, 1440px); }
@@ -1819,4 +1825,6 @@ footer { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) {
   .learn-module-card { transition: none; }
   .learn-module-card:hover { transform: none; }
+  .learn-section-link { transition: none; }
+  .learn-mobile-section-index { scroll-behavior: auto; }
 }
