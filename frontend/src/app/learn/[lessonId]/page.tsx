@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { LearnNavLink } from "@/components/learn-nav-link";
+import { courseModules, getLesson, type LessonBlock } from "@/lib/learning-content";
+
+export function generateStaticParams() {
+  return courseModules.map((module) => ({ lessonId: module.lesson_id }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ lessonId: string }> }): Promise<Metadata> {
+  const { lessonId } = await params;
+  const lesson = await getLesson(lessonId);
+  return lesson ? { title: `${lesson.title} — Learn SQL — Querio`, description: lesson.summary } : {};
+}
+
+function inlineContent(content: string) {
+  const pattern = /(\[[^\]]+\]\(\/learn\/glossary\/[^)]+\)|`[^`]+`|\*\*[^*]+\*\*)/g;
+  return content.split(pattern).filter(Boolean).map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\((\/learn\/glossary\/[^)]+)\)$/);
+    if (link) return <a className="learn-glossary-link" href={link[2]} key={index}>{link[1]}</a>;
+    if (part.startsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    return part;
+  });
+}
+
+function SqlCode({ query }: { query: string }) {
+  return <pre className="learn-sql-code"><code>{query.split(/(\b(?:SELECT|FROM|WHERE|ORDER BY|GROUP BY|HAVING|JOIN|LEFT JOIN|INNER JOIN|RIGHT JOIN|FULL JOIN|ON|AS|AND|OR|NOT|IN|IS NULL|IS NOT NULL|BETWEEN|LIKE|LIMIT|OFFSET|UNION ALL|UNION|WITH|RECURSIVE|OVER|PARTITION BY|ROWS BETWEEN|UNBOUNDED PRECEDING|CURRENT ROW|ASC|DESC|CASE|WHEN|THEN|ELSE|END|INSERT INTO|VALUES|UPDATE|SET|DELETE FROM|CREATE TABLE|PRIMARY KEY|FOREIGN KEY|REFERENCES|COUNT|SUM|AVG|MIN|MAX|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD)\b|--[^\n]*|'[^']*'|\b\d+\b)/gi).map((token, index) => {
+    const kind = token.startsWith("--") ? "comment" : token.startsWith("'") ? "string" : /^\d+$/.test(token) ? "number" : "keyword";
+    return <span className={`learn-sql-${kind}`} key={index}>{token}</span>;
+  })}</code></pre>;
+}
+
+function LessonBlockView({ block }: { block: LessonBlock }) {
+  if (block.type === "markdown" && block.content) return <p className="learn-prose">{inlineContent(block.content)}</p>;
+  if ((block.type === "callout" || block.type === "exercise") && (block.content || block.prompt)) {
+    const content = block.content ?? block.prompt ?? "";
+    return <aside className={`learn-callout learn-callout-${block.tone ?? "exercise"}`}><strong>{block.title ?? (block.type === "exercise" ? "Try it" : "A useful note")}</strong><p>{inlineContent(content)}</p>{block.hints?.length ? <details><summary>Show a hint</summary><ul>{block.hints.map((hint) => <li key={hint}>{inlineContent(hint)}</li>)}</ul></details> : null}</aside>;
+  }
+  if ((block.type === "sql_example" || block.type === "sql_reference") && block.query) return (
+    <div className="learn-example"><div className="learn-example-heading"><div><span className="learn-example-kicker">{block.type === "sql_reference" ? "SQL REFERENCE" : "EXAMPLE"}</span><h3>{block.title}</h3></div><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span></div><SqlCode query={block.query} />{block.explanation && <p className="learn-example-explanation">{inlineContent(block.explanation)}</p>}{block.output && <div className="learn-output-wrap"><table className="learn-output"><thead><tr>{block.output.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{block.output.rows.slice(0, 8).map((row, index) => <tr key={index}>{row.map((value, cell) => <td key={cell}>{value === null ? <span className="learn-null">NULL</span> : String(value)}</td>)}</tr>)}</tbody></table>{block.output.truncated && <p className="learn-output-note">Showing a preview of the result.</p>}</div>}</div>
+  );
+  return null;
+}
+
+export default async function LessonPage({ params }: { params: Promise<{ lessonId: string }> }) {
+  const { lessonId } = await params;
+  const lesson = await getLesson(lessonId);
+  if (!lesson) notFound();
+  const currentIndex = courseModules.findIndex((module) => module.lesson_id === lessonId);
+  const previous = courseModules[currentIndex - 1];
+  const next = courseModules[currentIndex + 1];
+
+  return (
+    <main className="learn-page learn-reader-page">
+      <nav className="topbar learn-topbar" aria-label="Main navigation"><a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a><div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><LearnNavLink active /></div></nav>
+      <div className="learn-reader-layout">
+        <aside className="learn-reader-index" aria-label="Course lessons"><a className="learn-back-link" href="/learn">← All lessons</a><p className="learn-index-label">SQL LEARNING PATH</p>{courseModules.map((module) => <a aria-current={module.lesson_id === lessonId ? "page" : undefined} className="learn-index-link" href={`/learn/${module.lesson_id}`} key={module.id}><span>{String(module.order).padStart(2, "0")}</span>{module.title}</a>)}</aside>
+        <article className="learn-lesson">
+          <div className="learn-breadcrumb"><a href="/learn">Learn SQL</a><span aria-hidden="true">/</span><span>Lesson {String(currentIndex + 1).padStart(2, "0")}</span></div>
+          <header className="learn-lesson-header"><p className="eyebrow">LESSON {String(currentIndex + 1).padStart(2, "0")} <i /> {courseModules[currentIndex].estimated_minutes} MIN</p><h1>{lesson.title}</h1><p>{lesson.summary}</p></header>
+          <section className="learn-goals"><h2>What you’ll learn</h2><ul>{lesson.learning_goals.map((goal) => <li key={goal}><span aria-hidden="true">✓</span>{goal}</li>)}</ul></section>
+          <div className="learn-lesson-sections">{lesson.sections.map((section) => <section className="learn-lesson-section" id={section.id} key={section.id}><h2>{section.title}</h2>{section.blocks.map((block, index) => <LessonBlockView block={block} key={`${section.id}-${index}`} />)}</section>)}</div>
+          <nav className="learn-lesson-pagination" aria-label="Lesson navigation">{previous ? <a href={`/learn/${previous.lesson_id}`}><span>← Previous lesson</span><strong>{previous.title}</strong></a> : <span />}{next ? <a className="learn-next-lesson" href={`/learn/${next.lesson_id}`}><span>Next lesson →</span><strong>{next.title}</strong></a> : <a className="learn-next-lesson" href="/practice"><span>Course complete →</span><strong>Practice interview questions</strong></a>}</nav>
+        </article>
+        <aside className="learn-section-index" aria-label="On this page"><p>ON THIS PAGE</p>{lesson.sections.map((section) => <a href={`#${section.id}`} key={section.id}>{section.title}</a>)}</aside>
+      </div>
+    </main>
+  );
+}

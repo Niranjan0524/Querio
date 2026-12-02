@@ -1,0 +1,16 @@
+import { notFound } from "next/navigation";
+import { LearnNavLink } from "@/components/learn-nav-link";
+import { getGlossaryTerm, glossaryTerms } from "@/lib/learning-content";
+
+export function generateStaticParams() {
+  return glossaryTerms.map((term) => ({ termId: term.id }));
+}
+
+export const dynamicParams = false;
+
+export default async function GlossaryPage({ params }: { params: Promise<{ termId: string }> }) {
+  const { termId } = await params;
+  const term = getGlossaryTerm(termId);
+  if (!term) notFound();
+  return <main className="learn-page"><nav className="topbar learn-topbar" aria-label="Main navigation"><a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a><div className="topbar-actions"><LearnNavLink active /></div></nav><article className="learn-glossary-page"><a className="learn-back-link" href="/learn">← SQL course</a><p className="eyebrow">SQL GLOSSARY</p><h1>{term.term}</h1><p>{term.definition}</p>{term.related_terms.length > 0 && <div className="learn-related-terms"><span>Related concepts</span>{term.related_terms.map((related) => <a href={`/learn/glossary/${related}`} key={related}>{getGlossaryTerm(related)?.term ?? related} <span aria-hidden="true">↗</span></a>)}</div>}</article></main>;
+}

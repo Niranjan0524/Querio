@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { loadQuestionProgress, type QuestionProgress } from "@/features/progress/progress-store";
@@ -70,7 +71,7 @@ export function ProgressDashboard() {
     <main className="page-shell progress-page">
       <nav className="topbar" aria-label="Main navigation">
         <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
-        <div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><AccountActions /><ThemeToggle /></div>
+        <div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><LearnNavLink /><AccountActions /><ThemeToggle /></div>
       </nav>
       <header className="progress-heading">
         <div><p className="eyebrow">Your learning, on this device</p><h1>Progress dashboard.</h1><p>Practice activity is saved locally in this browser. SQL text and query results are never stored here.</p></div>

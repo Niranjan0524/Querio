@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 import { HowItWorksBanner } from "@/features/practice/workspace-panels";
@@ -60,7 +61,7 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId }: To
     <main className="topic-practice-page">
       <nav className="ide-topbar" aria-label="Practice workspace navigation">
         <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
-        <div className="ide-topbar-actions"><a className="ide-back-link" href="/practice">← All topics</a><a className="ide-back-link" href="/dashboard">Progress</a><AccountActions /><ThemeToggle /></div>
+        <div className="ide-topbar-actions"><a className="ide-back-link" href="/practice">← All topics</a><a className="ide-back-link" href="/dashboard">Progress</a><LearnNavLink workspace /><AccountActions /><ThemeToggle /></div>
       </nav>
       <header className="topic-practice-heading">
         <div className="topic-practice-title-group"><div><p className="eyebrow">Topic practice</p><h1>{topicName ?? "SQL practice"}</h1><p>{questions.length} {questions.length === 1 ? "question" : "questions"} in this topic · Difficulty levels are estimates</p></div>
