@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-export interface AccountUser { id: number; email: string; display_name: string; role: string; created_at: string }
+export interface AccountUser { id: string; email: string; display_name: string; role: string; created_at: string }
 interface AuthContextValue { user: AccountUser | null; loading: boolean; refresh: () => Promise<AccountUser | null>; logout: () => Promise<void> }
 const AuthContext = createContext<AuthContextValue | null>(null);
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "");

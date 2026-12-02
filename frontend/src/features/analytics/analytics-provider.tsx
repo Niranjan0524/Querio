@@ -12,7 +12,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const pathname = usePathname();
   const initialized = useRef(false);
-  const currentUserId = useRef<number | null>(null);
+  const currentUserId = useRef<string | null>(null);
   const userRef = useRef(user);
   const pathnameRef = useRef(pathname);
   const lastTrackedPath = useRef<string | null>(null);
