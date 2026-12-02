@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "id": "sql-and-relational-data",
+  "module_id": "sql-and-relational-data",
+  "order": 1,
+  "title": "SQL and the database",
+  "summary": "Learn how a relational database organizes information and how SQL asks questions about it.",
+  "prerequisites": [],
+  "learning_goals": [
+    "Describe a database, table, row, column, and schema.",
+    "Recognize how primary and foreign keys identify and connect records.",
+    "Explain what a SQL query does and identify the SQLite dataset used in Querio."
+  ],
+  "sections": [
+    {
+      "id": "what-sql-does",
+      "title": "What SQL does",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "SQL (Structured Query Language) is used to define, read, and change data in relational databases. In this course, you will mostly write queries: requests that return information from one or more tables. A query describes the result you want; the database works out how to produce it."
+        },
+        {
+          "type": "callout",
+          "tone": "note",
+          "title": "Which database are these lessons using?",
+          "content": "Practice queries run in SQLite in your browser against Querio's versioned SQL Practice Lab dataset. Querio's own account and content API uses MySQL; it is separate from the database you query in practice. Examples in this course are written for SQLite."
+        }
+      ]
+    },
+    {
+      "id": "tables-rows-columns",
+      "title": "Tables, rows, and columns",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [database](/learn/glossary/database) contains related [tables](/learn/glossary/table). Each table holds records of one kind. A [row](/learn/glossary/row) is one record; a [column](/learn/glossary/column) is one named attribute shared by the rows. For example, `customers` has columns such as `customer_id`, `name`, `city`, and `signup_date`."
+        },
+        {
+          "type": "sql_example",
+          "title": "Inspect a few customers",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT customer_id, name, city\nFROM customers\nORDER BY customer_id\nLIMIT 5;",
+          "explanation": "The result has three columns. Each result row represents one customer, and the ascending customer_id order makes this preview repeatable.",
+          "output": {
+            "columns": ["customer_id", "name", "city"],
+            "rows": [
+              [1, "Amira", "Toronto"],
+              [2, "Ben", "Toronto"],
+              [3, "Chen", "Ottawa"],
+              [4, "Dana", "Calgary"],
+              [5, "Elif", "Toronto"]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "schema-and-keys",
+      "title": "Schemas and keys",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [schema](/learn/glossary/schema) describes the database's tables, columns, types, and constraints. A [primary key](/learn/glossary/primary-key) uniquely identifies a row in its table. A [foreign key](/learn/glossary/foreign-key) expresses a relationship by referring to a key in another table. In this dataset, `accounts.customer_id` connects accounts to customers, and `transactions.account_id` connects transactions to accounts. These links let you answer questions that span several tables; you will query them with joins later."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Start by checking the schema",
+          "content": "Before writing a query, look up the exact table and column names, then note which key columns connect the tables you need. Do not assume that similarly named columns mean the same thing."
+        }
+      ]
+    },
+    {
+      "id": "reading-sql",
+      "title": "Reading SQL",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A SQL [query](/learn/glossary/query) is built from [clauses](/learn/glossary/clause), each with a role. SQL keywords are commonly written in uppercase to make queries easier to scan; SQLite does not require that capitalization. Indentation is for people, not the database. A semicolon is a useful statement terminator, especially when writing more than one statement. Use `--` for a single-line comment or `/* ... */` for a block comment."
+        },
+        {
+          "type": "exercise",
+          "prompt": "Open the dataset schema and name one column that uniquely identifies a customer, one table that refers to customers, and the column it uses to do so.",
+          "hints": [
+            "Start with the `customers` table and look for its identifier column.",
+            "Check the `accounts` table for a column that stores a customer identifier."
+          ]
+        }
+      ]
+    }
+  ]
+}

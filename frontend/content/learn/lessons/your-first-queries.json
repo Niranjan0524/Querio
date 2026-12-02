@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "your-first-queries",
+  "module_id": "your-first-queries",
+  "order": 2,
+  "title": "Your first queries",
+  "summary": "Choose the columns and rows to return, give output columns useful names, and control duplicates, order, and result size.",
+  "prerequisites": ["sql-and-relational-data"],
+  "learning_goals": [
+    "Write a SELECT query that reads named columns from a table.",
+    "Use aliases and DISTINCT to shape the output.",
+    "Use ORDER BY and LIMIT to produce a useful, repeatable preview."
+  ],
+  "sections": [
+    {
+      "id": "select-and-from",
+      "title": "Choose columns with SELECT and FROM",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`SELECT` lists the values you want in the result; `FROM` names the source table. Use explicit column names so the query and its output are clear. `SELECT *` asks for every column and can be useful while exploring, but it often returns unnecessary data and makes a result harder to understand."
+        },
+        {
+          "type": "sql_example",
+          "title": "Choose customer columns",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT customer_id, name, city\nFROM customers\nORDER BY customer_id\nLIMIT 5;",
+          "explanation": "Only the three named columns appear. ORDER BY and LIMIT keep this preview small and deterministic; without ORDER BY, SQL does not promise a particular row order.",
+          "output": {
+            "columns": ["customer_id", "name", "city"],
+            "rows": [
+              [1, "Amira", "Toronto"],
+              [2, "Ben", "Toronto"],
+              [3, "Chen", "Ottawa"],
+              [4, "Dana", "Calgary"],
+              [5, "Elif", "Toronto"]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "column-aliases",
+      "title": "Name result columns with aliases",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "An [alias](/learn/glossary/alias) gives a result column a temporary, readable name. Write `AS` between the expression and its alias. `AS` is optional in SQLite, but keeping it makes the intent easy to see. An alias changes the query output label; it does not rename the underlying table column."
+        },
+        {
+          "type": "sql_example",
+          "title": "Make a column label clearer",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT customer_id, name AS customer_name\nFROM customers\nORDER BY customer_id\nLIMIT 5;",
+          "explanation": "The values still come from `customers.name`, while the result column is labeled `customer_name`.",
+          "output": {
+            "columns": ["customer_id", "customer_name"],
+            "rows": [
+              [1, "Amira"],
+              [2, "Ben"],
+              [3, "Chen"],
+              [4, "Dana"],
+              [5, "Elif"]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "distinct-results",
+      "title": "Remove duplicate result rows",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`SELECT DISTINCT` removes duplicate rows from the selected result columns. If you select one column, each distinct value appears once. If you select several columns, only rows that match across all selected columns count as duplicates. `DISTINCT` does not choose a representative row from the source table."
+        },
+        {
+          "type": "sql_example",
+          "title": "List distinct customer cities",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT DISTINCT city\nFROM customers\nWHERE city IS NOT NULL\nORDER BY city\nLIMIT 8;",
+          "explanation": "Many customers share a city, but each city value is returned once. The NULL check is included because DISTINCT would otherwise return one NULL row if any customer had no city.",
+          "output": {
+            "columns": ["city"],
+            "rows": [
+              ["Calgary"],
+              ["Edmonton"],
+              ["Halifax"],
+              ["Montreal"],
+              ["Ottawa"],
+              ["Quebec City"],
+              ["Toronto"],
+              ["Vancouver"]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-and-limit",
+      "title": "Sort and limit a result",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`ORDER BY` sorts the final result. Use `ASC` for ascending order (the default) or `DESC` for descending order, and add a second sort key to break ties. `LIMIT` caps how many rows are returned. Apply a meaningful order before a limit so the query returns the rows you intend."
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "A limit without an order is not a top-N query",
+          "content": "LIMIT 5 only asks for five rows; it does not mean the five newest, largest, or otherwise preferred rows. Add ORDER BY with the column that defines that ranking. If sort values can tie, add a unique key as a final tie-breaker."
+        },
+        {
+          "type": "exercise",
+          "prompt": "Write a query that returns the five most expensive products. Show the product name and price, sort from highest price to lowest, and make ties deterministic.",
+          "hints": [
+            "The columns are `product_name` and `price` in `products`.",
+            "Sort by price descending, then by product_id ascending before applying LIMIT."
+          ]
+        }
+      ]
+    }
+  ]
+}

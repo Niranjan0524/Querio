@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "id": "filtering-rows",
+  "module_id": "filtering-rows",
+  "order": 3,
+  "title": "Filtering rows",
+  "summary": "Use WHERE to keep rows that meet comparisons, combine conditions safely, match sets and ranges, and handle missing values.",
+  "prerequisites": ["your-first-queries"],
+  "learning_goals": [
+    "Filter rows with comparison operators and WHERE.",
+    "Combine conditions with AND, OR, NOT, and parentheses.",
+    "Use IN, BETWEEN, LIKE, IS NULL, and IS NOT NULL correctly."
+  ],
+  "sections": [
+    {
+      "id": "where-and-comparisons",
+      "title": "Filter rows with WHERE",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`WHERE` keeps input rows whose [condition](/learn/glossary/condition) is true. Common comparisons are `=`, `<>` (not equal), `<`, `>`, `<=`, and `>=`. Text values and dates are written in single quotes; numbers are not. A condition that evaluates to false or unknown is not kept."
+        },
+        {
+          "type": "sql_example",
+          "title": "Find customers with higher credit scores",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT customer_id, name, credit_score\nFROM customers\nWHERE credit_score >= 700\nORDER BY credit_score DESC, customer_id\nLIMIT 5;",
+          "explanation": "The comparison filters out scores below 700. A NULL score does not satisfy the comparison. The customer ID breaks ties so the limited result is repeatable.",
+          "output": {
+            "columns": ["customer_id", "name", "credit_score"],
+            "rows": [
+              [39, "Jules Turner", 824],
+              [42, "Marley Chen", 823],
+              [47, "Shiloh Adams", 811],
+              [56, "Elliot Campbell", 811],
+              [52, "Adrian Patel", 809]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "combine-conditions",
+      "title": "Combine conditions with AND and OR",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "`AND` requires both conditions to be true. `OR` requires at least one. Parentheses make mixed logic explicit: in SQL, `AND` is evaluated before `OR`. `NOT` reverses a condition, but remember that comparisons involving NULL can still evaluate to unknown rather than true."
+        },
+        {
+          "type": "sql_example",
+          "title": "Choose customers from either city who meet a score threshold",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT customer_id, name, city\nFROM customers\nWHERE (city = 'Toronto' OR city = 'Ottawa')\n  AND credit_score >= 700\nORDER BY customer_id\nLIMIT 5;",
+          "explanation": "The parentheses make the intended rule clear: the customer must be from Toronto or Ottawa, and must also have a score of at least 700.",
+          "output": {
+            "columns": ["customer_id", "name", "city"],
+            "rows": [
+              [1, "Amira", "Toronto"],
+              [3, "Chen", "Ottawa"],
+              [7, "Grace", "Ottawa"],
+              [12, "Leo", "Ottawa"],
+              [33, "Alex Cooper", "Toronto"]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "sets-ranges-and-patterns",
+      "title": "Match sets, ranges, and patterns",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Use `IN` when a value may match one of several listed values. `BETWEEN low AND high` includes both endpoints. `LIKE` matches text patterns: `%` stands for any sequence of characters, and `_` stands for one character. In SQLite, the default LIKE behavior is case-insensitive for ASCII letters; behavior for non-ASCII characters and other database systems can differ."
+        },
+        {
+          "type": "sql_example",
+          "title": "Find B-named products in a price range",
+          "dialect": "SQLite",
+          "tables": ["products"],
+          "dataset_version": "v1",
+          "query": "SELECT product_id, product_name, price\nFROM products\nWHERE product_name LIKE 'B%'\n  AND price BETWEEN 200 AND 700\nORDER BY product_id;",
+          "explanation": "The pattern keeps product names that begin with B, and BETWEEN includes products priced exactly 200 or 700 as well as those between them.",
+          "output": {
+            "columns": ["product_id", "product_name", "price"],
+            "rows": [
+              [2, "BetaPhone", 600.0],
+              [17, "Bluetooth Speaker", 447.26],
+              [26, "Bookshelf", 441.62]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Use IN for a short list of alternatives",
+          "content": "For example, `city IN ('Toronto', 'Ottawa')` is clearer than repeating `city = ... OR city = ...`. Be careful with NOT IN when its list or subquery can contain NULL; that can make the result unknown. EXISTS is often a safer pattern for that case and is covered later."
+        }
+      ]
+    },
+    {
+      "id": "filter-null-values",
+      "title": "Handle NULL values",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "[NULL](/learn/glossary/null) marks a missing or unknown value. It is not zero, an empty string, or an ordinary value. A comparison such as `credit_score = NULL` does not find missing scores because the comparison evaluates to unknown. Use `IS NULL` or `IS NOT NULL`. A WHERE clause keeps only rows for which its condition is true, so both false and unknown are filtered out."
+        },
+        {
+          "type": "sql_example",
+          "title": "Find customers without a recorded score",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT customer_id, name\nFROM customers\nWHERE credit_score IS NULL\nORDER BY customer_id\nLIMIT 5;",
+          "explanation": "IS NULL explicitly tests whether the score is missing. The result is limited to five rows and ordered by customer ID.",
+          "output": {
+            "columns": ["customer_id", "name"],
+            "rows": [
+              [4, "Dana"],
+              [11, "Kira"],
+              [13, "Avery Bennett"],
+              [24, "Rowan Singh"],
+              [35, "Dakota Clarke"]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "exercise",
+          "prompt": "Find products in either the Electronics or Furniture category that cost less than 500. Return the product name, category, and price, order by price from low to high, and show no more than five rows.",
+          "hints": [
+            "Use the `products` table and combine a category membership test with a price comparison.",
+            "Use `category IN ('Electronics', 'Furniture')`, then add the price condition with AND."
+          ]
+        }
+      ]
+    }
+  ]
+}
