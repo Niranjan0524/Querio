@@ -1755,6 +1755,13 @@ footer { font-size: 14px; }
 .learn-example-kicker { color: var(--accent); font: 600 9px var(--font-geist-mono), monospace; letter-spacing: .1em; }
 .learn-example-heading h3 { margin: 5px 0 0; font-size: 14px; }
 .learn-example-dialect { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font: 10px var(--font-geist-mono), monospace; }
+.learn-example-tools { display: inline-flex; align-items: center; gap: 8px; }
+.learn-copy-control { position: relative; display: inline-flex; align-items: center; }
+.learn-copy-button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); background: color-mix(in srgb, var(--surface-soft) 60%, transparent); cursor: pointer; transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease; }
+.learn-copy-button:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-soft); }
+.learn-copy-button svg { width: 16px; height: 16px; }
+.learn-copy-feedback { position: absolute; top: calc(100% + 5px); right: 0; z-index: 2; color: var(--accent); font-size: 10px; white-space: nowrap; }
+.learn-copy-feedback.is-error { color: var(--danger); }
 .learn-sql-code { overflow-x: auto; margin: 0; padding: 19px 21px; border-block: 1px solid var(--line); background: color-mix(in srgb, var(--page) 62%, var(--surface)); color: var(--ink); font: 12px/1.85 var(--font-geist-mono), ui-monospace, monospace; tab-size: 2; }
 .learn-sql-keyword { color: #c4a1ff; }
 .learn-sql-string { color: #b8d98b; }
@@ -1860,4 +1867,5 @@ footer { font-size: 14px; }
   .learn-mobile-section-index { scroll-behavior: auto; }
   .learn-run-button { transition: none; }
   .learn-run-button i { animation-duration: .01ms; animation-iteration-count: 1; }
+  .learn-copy-button { transition: none; }
 }

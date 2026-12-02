@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { LearnSectionNavigation } from "@/components/learn-section-navigation";
 import { LearnSqlResult } from "@/components/learn-sql-result";
+import { CopySqlButton } from "@/components/copy-sql-button";
 import { courseModules, getLesson, type LessonBlock } from "@/lib/learning-content";
 import { getPracticeTopicSlug, getPracticeTopicsForLesson } from "@/lib/learning-practice-links";
 
@@ -43,7 +44,7 @@ function LessonBlockView({ block }: { block: LessonBlock }) {
     return <aside className={`learn-callout learn-callout-${block.tone ?? "exercise"}`}><strong>{block.title ?? (block.type === "exercise" ? "Try it" : "A useful note")}</strong><p>{inlineContent(content)}</p>{block.hints?.length ? <details><summary>Show a hint</summary><ul>{block.hints.map((hint) => <li key={hint}>{inlineContent(hint)}</li>)}</ul></details> : null}</aside>;
   }
   if ((block.type === "sql_example" || block.type === "sql_reference") && block.query) return (
-    <div className="learn-example"><div className="learn-example-heading"><div><span className="learn-example-kicker">{block.type === "sql_reference" ? "SQL REFERENCE" : "EXAMPLE"}</span><h3>{block.title}</h3></div><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span></div><SqlCode query={block.query} />{block.explanation && <p className="learn-example-explanation">{inlineContent(block.explanation)}</p>}<LearnSqlResult query={block.query} runnable={block.type === "sql_example" && Boolean(block.dataset_version && block.tables?.length)} initialResult={block.output} /></div>
+    <div className="learn-example"><div className="learn-example-heading"><div><span className="learn-example-kicker">{block.type === "sql_reference" ? "SQL REFERENCE" : "EXAMPLE"}</span><h3>{block.title}</h3></div><div className="learn-example-tools"><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span><CopySqlButton query={block.query} /></div></div><SqlCode query={block.query} />{block.explanation && <p className="learn-example-explanation">{inlineContent(block.explanation)}</p>}<LearnSqlResult query={block.query} runnable={block.type === "sql_example" && Boolean(block.dataset_version && block.tables?.length)} initialResult={block.output} /></div>
   );
   return null;
 }
