@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "terms": [
+    {
+      "id": "aggregate-function",
+      "term": "Aggregate function",
+      "definition": "A function that calculates one summary value from multiple input rows, such as COUNT, SUM, or AVG.",
+      "related_terms": ["group-by"]
+    },
+    {
+      "id": "alias",
+      "term": "Alias",
+      "definition": "A temporary name for a result column or table within a query.",
+      "related_terms": ["query"]
+    },
+    {
+      "id": "clause",
+      "term": "Clause",
+      "definition": "A named part of a SQL statement, such as SELECT, FROM, WHERE, or ORDER BY.",
+      "related_terms": ["query", "sql"]
+    },
+    {
+      "id": "column",
+      "term": "Column",
+      "definition": "A named field in a table; each row has a value for that field, which may be NULL when allowed.",
+      "related_terms": ["row", "table", "null"]
+    },
+    {
+      "id": "common-table-expression",
+      "term": "Common table expression (CTE)",
+      "definition": "A named temporary result defined with WITH and available to the statement that follows it.",
+      "related_terms": ["query", "subquery"]
+    },
+    {
+      "id": "condition",
+      "term": "Condition",
+      "definition": "An expression evaluated as true, false, or unknown to decide whether a row qualifies.",
+      "related_terms": ["null", "where"]
+    },
+    {
+      "id": "database",
+      "term": "Database",
+      "definition": "An organized collection of related data managed by a database system.",
+      "related_terms": ["relational-database", "schema"]
+    },
+    {
+      "id": "distinct",
+      "term": "DISTINCT",
+      "definition": "A SELECT modifier that removes duplicate rows from the query result.",
+      "related_terms": ["query", "row"]
+    },
+    {
+      "id": "foreign-key",
+      "term": "Foreign key",
+      "definition": "A column or set of columns that refers to a key in another table, expressing a relationship between records.",
+      "related_terms": ["primary-key", "table"]
+    },
+    {
+      "id": "group-by",
+      "term": "GROUP BY",
+      "definition": "A clause that forms groups of rows with matching values so each group can be summarized.",
+      "related_terms": ["aggregate-function", "query"]
+    },
+    {
+      "id": "index",
+      "term": "Index",
+      "definition": "An auxiliary data structure that can help a database find rows faster, at the cost of storage and additional work when data changes.",
+      "related_terms": ["table", "query"]
+    },
+    {
+      "id": "join",
+      "term": "Join",
+      "definition": "An operation that combines rows from tables according to a matching condition.",
+      "related_terms": ["foreign-key", "table"]
+    },
+    {
+      "id": "null",
+      "term": "NULL",
+      "definition": "A marker for a missing or unknown value. It is not equal to zero, an empty string, or another NULL.",
+      "related_terms": ["column", "condition"]
+    },
+    {
+      "id": "order-by",
+      "term": "ORDER BY",
+      "definition": "A clause that sorts rows in the final query result by one or more expressions.",
+      "related_terms": ["query", "row"]
+    },
+    {
+      "id": "primary-key",
+      "term": "Primary key",
+      "definition": "A column or set of columns that uniquely identifies each row in a table.",
+      "related_terms": ["foreign-key", "table"]
+    },
+    {
+      "id": "query",
+      "term": "Query",
+      "definition": "A request to retrieve or transform data, commonly expressed with a SELECT statement.",
+      "related_terms": ["sql", "table"]
+    },
+    {
+      "id": "relational-database",
+      "term": "Relational database",
+      "definition": "A database that organizes data into tables and expresses relationships between records using keys.",
+      "related_terms": ["database", "table"]
+    },
+    {
+      "id": "row",
+      "term": "Row",
+      "definition": "One record in a table, containing a value for each column.",
+      "related_terms": ["column", "table"]
+    },
+    {
+      "id": "schema",
+      "term": "Schema",
+      "definition": "The defined structure of a database, including its tables, columns, data types, and constraints.",
+      "related_terms": ["database", "table"]
+    },
+    {
+      "id": "sql",
+      "term": "SQL",
+      "definition": "A language for defining, querying, and changing data in relational database systems.",
+      "related_terms": ["query", "relational-database"]
+    },
+    {
+      "id": "subquery",
+      "term": "Subquery",
+      "definition": "A query nested inside another SQL statement.",
+      "related_terms": ["query", "common-table-expression"]
+    },
+    {
+      "id": "table",
+      "term": "Table",
+      "definition": "A named collection of rows arranged into columns.",
+      "related_terms": ["row", "column", "schema"]
+    },
+    {
+      "id": "transaction",
+      "term": "Transaction",
+      "definition": "A group of database operations treated as one unit that can be committed or rolled back.",
+      "related_terms": ["database", "query"]
+    },
+    {
+      "id": "window-function",
+      "term": "Window function",
+      "definition": "A function that calculates across related rows while keeping each input row in the result.",
+      "related_terms": ["aggregate-function", "query"]
+    },
+    {
+      "id": "where",
+      "term": "WHERE",
+      "definition": "A clause that filters individual input rows before later grouping or result ordering.",
+      "related_terms": ["condition", "query"]
+    }
+  ]
+}

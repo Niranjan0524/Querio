@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "id": "sql-interview-foundations",
+  "title": "SQL: From First Query to Interview Ready",
+  "description": "A practical path from reading relational data to solving common SQL interview problems with SQLite.",
+  "dialect": "SQLite",
+  "dataset": {
+    "id": "sql-practice-lab",
+    "version": "v1"
+  },
+  "modules": [
+    {
+      "id": "sql-and-relational-data",
+      "title": "SQL and the database",
+      "order": 1,
+      "description": "Understand tables, rows, columns, schemas, and keys before querying data.",
+      "lesson_id": "sql-and-relational-data",
+      "estimated_minutes": 12,
+      "status": "ready",
+      "prerequisites": []
+    },
+    {
+      "id": "your-first-queries",
+      "title": "Your first queries",
+      "order": 2,
+      "description": "Use SELECT and FROM to shape a result, then name, sort, and limit it.",
+      "lesson_id": "your-first-queries",
+      "estimated_minutes": 15,
+      "status": "ready",
+      "prerequisites": ["sql-and-relational-data"]
+    },
+    {
+      "id": "filtering-rows",
+      "title": "Filtering rows",
+      "order": 3,
+      "description": "Keep rows that satisfy comparisons, combined conditions, and NULL checks.",
+      "lesson_id": "filtering-rows",
+      "estimated_minutes": 20,
+      "status": "ready",
+      "prerequisites": ["your-first-queries"]
+    },
+    {
+      "id": "sorting-and-result-shape",
+      "title": "Sorting and result shape",
+      "order": 4,
+      "description": "Control result order and size, and understand stable sorting and pagination.",
+      "lesson_id": "sorting-and-result-shape",
+      "estimated_minutes": 16,
+      "status": "planned",
+      "prerequisites": ["filtering-rows"]
+    },
+    {
+      "id": "expressions-and-conditional-logic",
+      "title": "Expressions and conditional logic",
+      "order": 5,
+      "description": "Calculate values, handle missing data, and create categories with CASE.",
+      "lesson_id": "expressions-and-conditional-logic",
+      "estimated_minutes": 20,
+      "status": "planned",
+      "prerequisites": ["filtering-rows"]
+    },
+    {
+      "id": "dates-text-and-numbers",
+      "title": "Working with dates, text, and numbers",
+      "order": 6,
+      "description": "Transform values and compare dates using SQLite-compatible functions.",
+      "lesson_id": "dates-text-and-numbers",
+      "estimated_minutes": 18,
+      "status": "planned",
+      "prerequisites": ["expressions-and-conditional-logic"]
+    },
+    {
+      "id": "aggregation",
+      "title": "Aggregating data",
+      "order": 7,
+      "description": "Summarize rows with aggregate functions, GROUP BY, and HAVING.",
+      "lesson_id": "aggregation",
+      "estimated_minutes": 24,
+      "status": "planned",
+      "prerequisites": ["filtering-rows"]
+    },
+    {
+      "id": "joins",
+      "title": "Joining tables",
+      "order": 8,
+      "description": "Connect related records while controlling unmatched rows and duplicates.",
+      "lesson_id": "joins",
+      "estimated_minutes": 28,
+      "status": "planned",
+      "prerequisites": ["aggregation"]
+    },
+    {
+      "id": "combining-query-results",
+      "title": "Combining query results",
+      "order": 9,
+      "description": "Use UNION and UNION ALL to stack compatible result sets.",
+      "lesson_id": "combining-query-results",
+      "estimated_minutes": 14,
+      "status": "planned",
+      "prerequisites": ["your-first-queries"]
+    },
+    {
+      "id": "subqueries",
+      "title": "Subqueries",
+      "order": 10,
+      "description": "Use nested queries, EXISTS, and correlated logic to express multi-step questions.",
+      "lesson_id": "subqueries",
+      "estimated_minutes": 24,
+      "status": "planned",
+      "prerequisites": ["aggregation", "joins"]
+    },
+    {
+      "id": "common-table-expressions",
+      "title": "Common table expressions",
+      "order": 11,
+      "description": "Structure complex queries as named steps with WITH, then explore recursion.",
+      "lesson_id": "common-table-expressions",
+      "estimated_minutes": 20,
+      "status": "planned",
+      "prerequisites": ["subqueries"]
+    },
+    {
+      "id": "window-functions",
+      "title": "Window functions",
+      "order": 12,
+      "description": "Rank, compare, and accumulate rows without collapsing detail.",
+      "lesson_id": "window-functions",
+      "estimated_minutes": 32,
+      "status": "planned",
+      "prerequisites": ["aggregation", "common-table-expressions"]
+    },
+    {
+      "id": "interview-query-patterns",
+      "title": "Interview problem patterns",
+      "order": 13,
+      "description": "Apply SQL building blocks to top-per-group, latest-row, duplicate, and sequence problems.",
+      "lesson_id": "interview-query-patterns",
+      "estimated_minutes": 35,
+      "status": "planned",
+      "prerequisites": ["joins", "common-table-expressions", "window-functions"]
+    },
+    {
+      "id": "modifying-data-and-defining-tables",
+      "title": "Modifying data and defining tables",
+      "order": 14,
+      "description": "Learn the core statements and constraints used to create and change relational data.",
+      "lesson_id": "modifying-data-and-defining-tables",
+      "estimated_minutes": 24,
+      "status": "planned",
+      "prerequisites": ["sql-and-relational-data"]
+    },
+    {
+      "id": "transactions-and-performance",
+      "title": "Transactions and performance basics",
+      "order": 15,
+      "description": "Understand transaction boundaries, indexes, and simple query-plan reading.",
+      "lesson_id": "transactions-and-performance",
+      "estimated_minutes": 20,
+      "status": "planned",
+      "prerequisites": ["modifying-data-and-defining-tables", "joins"]
+    }
+  ]
+}
