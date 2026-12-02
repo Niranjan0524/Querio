@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "id": "common-table-expressions",
+  "module_id": "common-table-expressions",
+  "order": 11,
+  "title": "Common table expressions",
+  "summary": "Break a query into named steps with WITH, compose multiple steps, and use recursive CTEs for hierarchies.",
+  "prerequisites": ["subqueries"],
+  "learning_goals": [
+    "Write a CTE with WITH and refer to its result in the following statement.",
+    "Build multiple CTE steps and compare them with subqueries.",
+    "Explain the anchor and recursive parts of a recursive CTE and ensure recursion terminates."
+  ],
+  "sections": [
+    {
+      "id": "with-a-cte",
+      "title": "Name a query step with WITH",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [common table expression](/learn/glossary/common-table-expression), or CTE, is a named query result introduced with `WITH`. The name is available to the single statement that follows it. A CTE helps explain a query in stages, especially when one step summarizes data and another step filters or joins that summary."
+        },
+        {
+          "type": "sql_example",
+          "title": "Summarize orders, then filter customers",
+          "dialect": "SQLite",
+          "tables": ["orders"],
+          "dataset_version": "v1",
+          "query": "WITH customer_totals AS (\n  SELECT customer_id, ROUND(SUM(amount), 2) AS total_spend\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT customer_id, total_spend\nFROM customer_totals\nWHERE total_spend >= 1000\nORDER BY total_spend DESC, customer_id\nLIMIT 5;",
+          "explanation": "The CTE produces one total per customer. The main query reads that named result, filters it, and returns the five largest totals.",
+          "output": {
+            "columns": ["customer_id", "total_spend"],
+            "rows": [
+              [1, 4170.0],
+              [46, 3409.21],
+              [7, 3380.0],
+              [61, 2572.38],
+              [39, 2339.09]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "multiple-ctes",
+      "title": "Build a query from multiple CTEs",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A statement can define several CTEs separated by commas. Later CTEs can use earlier ones, letting you give each transformation a clear name. CTEs and subqueries can express similar logic; choose the shape that makes the steps easiest to follow. A CTE is not automatically faster or guaranteed to be materialized as a temporary table."
+        },
+        {
+          "type": "sql_example",
+          "title": "Join high-value customer totals to names",
+          "dialect": "SQLite",
+          "tables": ["orders", "customers"],
+          "dataset_version": "v1",
+          "query": "WITH customer_totals AS (\n  SELECT customer_id, ROUND(SUM(amount), 2) AS total_spend\n  FROM orders\n  GROUP BY customer_id\n), high_value AS (\n  SELECT customer_id, total_spend\n  FROM customer_totals\n  WHERE total_spend >= 1000\n)\nSELECT c.customer_id, c.name, h.total_spend\nFROM high_value AS h\nJOIN customers AS c ON c.customer_id = h.customer_id\nORDER BY h.total_spend DESC, c.customer_id\nLIMIT 5;",
+          "explanation": "The first CTE aggregates orders. The second keeps high totals. The main query joins those customers to their names.",
+          "output": {
+            "columns": ["customer_id", "name", "total_spend"],
+            "rows": [
+              [1, "Amira", 4170.0],
+              [46, "Remy Thompson", 3409.21],
+              [7, "Grace", 3380.0],
+              [61, "Sam Wong", 2572.38],
+              [39, "Jules Turner", 2339.09]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "note",
+          "title": "CTE scope is one statement",
+          "content": "A CTE name is not a permanent table or view. It exists only for the statement immediately following the WITH clause."
+        }
+      ]
+    },
+    {
+      "id": "recursive-ctes",
+      "title": "Walk a hierarchy with a recursive CTE",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [recursive CTE](/learn/glossary/recursive-cte) refers to its own name. It has an anchor query that supplies the starting row and a recursive query that finds the next row, combined with `UNION ALL`. Recursion stops when the recursive query produces no more rows. This pattern can walk employee-manager chains or generate sequences. Always design a clear stopping rule; hierarchies with cycles need cycle protection."
+        },
+        {
+          "type": "sql_example",
+          "title": "Trace an employee's manager chain",
+          "dialect": "SQLite",
+          "tables": ["employees"],
+          "dataset_version": "v1",
+          "query": "WITH RECURSIVE manager_chain(emp_id, name, manager_id, depth) AS (\n  SELECT emp_id, name, manager_id, 0\n  FROM employees\n  WHERE emp_id = 5\n\n  UNION ALL\n\n  SELECT m.emp_id, m.name, m.manager_id, chain.depth + 1\n  FROM employees AS m\n  JOIN manager_chain AS chain ON m.emp_id = chain.manager_id\n  WHERE chain.depth < 10\n)\nSELECT emp_id, name, manager_id, depth\nFROM manager_chain\nORDER BY depth;",
+          "explanation": "The anchor starts with employee 5. Each recursive step finds that person's manager. The chain ends when there is no manager, with a depth cap as an additional guard.",
+          "output": {
+            "columns": ["emp_id", "name", "manager_id", "depth"],
+            "rows": [
+              [5, "Sam Ortiz", 2, 0],
+              [2, "Wendy Cross", 1, 1],
+              [1, "Victor Hale", null, 2]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Prevent cycles in real hierarchies",
+          "content": "A depth cap limits work but does not prove that a path is acyclic. For production hierarchy data, track visited identifiers or use another explicit cycle check so a manager loop cannot repeat rows until the limit is reached."
+        },
+        {
+          "type": "exercise",
+          "prompt": "Starting from employee 5, write a recursive CTE that lists the employee and every manager above them, including each person's job title and the depth from the starting employee.",
+          "hints": [
+            "Include job_title in both the anchor and recursive SELECTs so the UNION ALL columns line up.",
+            "Advance from the current manager_id to the next employee's emp_id and increment depth."
+          ]
+        }
+      ]
+    }
+  ]
+}

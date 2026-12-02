@@ -116,7 +116,7 @@
       "description": "Structure complex queries as named steps with WITH, then explore recursion.",
       "lesson_id": "common-table-expressions",
       "estimated_minutes": 20,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["subqueries"]
     },
     {
