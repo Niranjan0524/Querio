@@ -1869,3 +1869,77 @@ footer { font-size: 14px; }
   .learn-run-button i { animation-duration: .01ms; animation-iteration-count: 1; }
   .learn-copy-button { transition: none; }
 }
+
+/* Final responsive pass for narrow tablets and phones. */
+@media (max-width: 760px) {
+  .hero { min-height: auto; grid-template-columns: 1fr; gap: 34px; padding: 58px 0 54px; }
+  .hero-copy { max-width: 700px; }
+  .hero-art { min-height: 300px; }
+  .editor-window { transform: rotate(-1deg); }
+  .dataset-strip { grid-template-columns: 1fr; gap: 24px; }
+}
+
+@media (max-width: 680px) {
+  .ide-topbar { min-height: 0; flex-wrap: wrap; gap: 8px 12px; padding: 9px 0; }
+  .ide-topbar-actions { min-width: 0; flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .ide-topbar-actions > .ide-back-link:nth-of-type(2) { display: none; }
+  .ide-topbar .account-link { min-height: 36px; padding-inline: 10px; font-size: 12px; }
+  .ide-topbar .theme-option { min-height: 32px; padding-inline: 8px; }
+  .practice-pane-layout { gap: 7px; }
+  .practice-layout-toolbar { min-height: 36px; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+  .practice-layout-toolbar button { min-height: 32px; }
+  .practice-zone-slot { min-height: clamp(390px, 60svh, 500px); }
+  .practice-pane-layout.has-bottom .zone-bottom { min-height: clamp(430px, 66svh, 540px); }
+  .adjustable-pane-heading { min-height: 45px; }
+  .pane-dock-control select { min-height: 32px; }
+  .practice-catalogue-page .practice-heading h1 { overflow-wrap: anywhere; }
+  .practice-list-columns, .practice-list-row { grid-template-columns: 28px minmax(0, 1fr) 54px 88px; }
+  .practice-list-columns > :last-child, .practice-list-row > :last-child { display: none; }
+  .practice-list-title { min-width: 0; }
+  .practice-list-title { overflow-wrap: anywhere; }
+  .practice-list-row .question-progress-status { white-space: normal; text-align: center; }
+  .progress-recent-row { min-width: 0; }
+  .learn-practice-bridge { min-width: 0; }
+}
+
+@media (max-width: 430px) {
+  .page-shell { width: calc(100% - 24px); }
+  .topbar { min-height: 64px; gap: 8px; padding-inline: 10px; border-radius: 13px; }
+  .brand { gap: 7px; font-size: 22px; }
+  .brand-mark { width: 36px; height: 36px; font-size: 22px; }
+  .topbar-actions { gap: 6px; }
+  .topbar .account-link { min-height: 36px; padding-inline: 9px; font-size: 12px; }
+  .topbar .theme-toggle { gap: 1px; padding: 3px; }
+  .topbar .theme-option { min-height: 31px; gap: 4px; padding-inline: 7px; font-size: 11px; }
+  .ide-page { padding-inline: 10px; }
+  .ide-topbar .brand { font-size: 21px; }
+  .ide-topbar-actions { gap: 5px; }
+  .ide-topbar-actions > .ide-back-link:first-of-type { font-size: 11px; }
+  .ide-topbar .theme-option span:last-child { display: none; }
+  .ide-topbar .theme-option { width: 34px; }
+  .ide-session-heading h1 { max-width: 100%; font-size: clamp(23px, 7vw, 30px); overflow-wrap: anywhere; }
+  .ide-question-nav { flex: 1 1 100%; justify-content: space-between; }
+  .ide-workspace .sql-editor { min-height: 210px; }
+  .practice-list-columns, .practice-list-row { grid-template-columns: 25px minmax(0, 1fr) 48px 78px; gap: 5px; padding-inline: 6px; }
+  .practice-list-title { font-size: 15px; }
+  .question-progress-status { padding-inline: 4px; font-size: 10px; }
+  .practice-topic-guide-row { align-items: flex-start; }
+  .practice-topic-guide-label { max-width: 45%; font-size: 11px; }
+  .practice-topic-about summary { gap: 5px; padding-inline: 8px; font-size: 11px; }
+  .practice-topic-about-card { right: -4px; width: min(340px, calc(100vw - 28px)); }
+  .company-set-intro { flex-direction: column; gap: 5px; }
+  .company-set-cards { grid-template-columns: 1fr; }
+  .progress-stats { grid-template-columns: 1fr 1fr; }
+  .learn-page { width: calc(100% - 24px); }
+  .learn-mobile-section-index { top: 76px; }
+}
+
+@media (max-width: 360px) {
+  .page-shell { width: calc(100% - 18px); }
+  .brand { font-size: 20px; }
+  .topbar .theme-option { width: 30px; padding-inline: 5px; }
+  .practice-list-columns, .practice-list-row { grid-template-columns: 22px minmax(0, 1fr) 44px 70px; gap: 4px; font-size: 10px; }
+  .practice-list-title { font-size: 14px; }
+  .practice-filter-trigger { gap: 5px; padding-inline: 9px; }
+  .practice-pane-layout.has-bottom .zone-bottom { min-height: 400px; }
+}
