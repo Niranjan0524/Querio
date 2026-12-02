@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "prepare:dataset": "node scripts/prepare-dataset.mjs",
+    "validate:learning": "node scripts/validate-learning-content.mjs",
     "predev": "npm run prepare:dataset",
     "dev": "next dev",
     "prebuild": "npm run prepare:dataset",

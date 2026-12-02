@@ -65,7 +65,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
         <aside className="learn-reader-index" aria-label="Course lessons"><a className="learn-back-link" href="/learn">← All lessons</a><p className="learn-index-label">SQL LEARNING PATH</p>{courseModules.map((module) => <a aria-current={module.lesson_id === lessonId ? "page" : undefined} className="learn-index-link" href={`/learn/${module.lesson_id}`} key={module.id}><span>{String(module.order).padStart(2, "0")}</span>{module.title}</a>)}</aside>
         <article className="learn-lesson">
           <div className="learn-breadcrumb"><a href="/learn">Learn SQL</a><span aria-hidden="true">/</span><span>Lesson {String(currentIndex + 1).padStart(2, "0")}</span></div>
-          <LearnSectionNavigation sections={lesson.sections.map(({ id, title }) => ({ id, title }))} />
+          <LearnSectionNavigation mode="mobile" sections={lesson.sections.map(({ id, title }) => ({ id, title }))} />
           <header className="learn-lesson-header"><p className="eyebrow">LESSON {String(currentIndex + 1).padStart(2, "0")} <i /> {courseModules[currentIndex].estimated_minutes} MIN</p><h1>{lesson.title}</h1><p>{lesson.summary}</p></header>
           <section className="learn-goals"><h2>What you’ll learn</h2><ul>{lesson.learning_goals.map((goal) => <li key={goal}><span aria-hidden="true">✓</span>{goal}</li>)}</ul></section>
           <div className="learn-lesson-sections">{lesson.sections.map((section) => <section className="learn-lesson-section" id={section.id} key={section.id}><h2>{section.title}</h2>{section.blocks.map((block, index) => <LessonBlockView block={block} key={`${section.id}-${index}`} />)}</section>)}</div>
@@ -76,7 +76,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
           </section>
           <nav className="learn-lesson-pagination" aria-label="Lesson navigation">{previous ? <a href={`/learn/${previous.lesson_id}`}><span>← Previous lesson</span><strong>{previous.title}</strong></a> : <span />}{next ? <a className="learn-next-lesson" href={`/learn/${next.lesson_id}`}><span>Next lesson →</span><strong>{next.title}</strong></a> : <a className="learn-next-lesson" href="/practice"><span>Course complete →</span><strong>Practice interview questions</strong></a>}</nav>
         </article>
-        <div className="learn-section-index-spacer" aria-hidden="true" />
+        <LearnSectionNavigation mode="desktop" sections={lesson.sections.map(({ id, title }) => ({ id, title }))} />
       </div>
     </main>
   );
