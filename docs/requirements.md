@@ -16,7 +16,7 @@ Provide a focused platform for people preparing for technical interviews and onl
 - The first imported candidate is the SQL Practice Lab sample data at source revision `304c63a372bba32cf10de63c43771263443a3773`, extracted to a SQLite file. Its source repository provides an MIT license; preserve the license with the imported artifact.
 - The imported file has 15 tables in two logical table groups (banking/finance and employee/orders). Confirm which group(s) form the product's first coherent practice dataset before authoring the question bank.
 - SQL runs in the user's browser. No SQL query is sent to a server for execution.
-- MySQL is the application database for account, admin, problem metadata, and explicitly synced progress data. It is not the query execution engine.
+- MongoDB Atlas is the application database for account, admin, problem metadata, and explicitly synced progress data. It is not the query execution engine.
 - The browser is the default store for editor state and practice progress. Syncing progress to the account database is opt-in.
 - Company-tagged problems and a second practice dataset are future scope.
 

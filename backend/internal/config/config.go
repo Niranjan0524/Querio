@@ -11,7 +11,8 @@ import (
 
 type Config struct {
 	APIAddr          string
-	MySQLDSN         string
+	MongoURI         string
+	MongoDatabase    string
 	AllowedOrigin    string
 	CookieSecure     bool
 	SessionHours     int
@@ -27,7 +28,8 @@ func Load() (Config, error) {
 
 	cfg := Config{
 		APIAddr:          envOr("API_ADDR", ":8080"),
-		MySQLDSN:         strings.TrimSpace(os.Getenv("MYSQL_DSN")),
+		MongoURI:         strings.TrimSpace(os.Getenv("MONGODB_URI")),
+		MongoDatabase:    envOr("MONGODB_DATABASE", "querio"),
 		AllowedOrigin:    strings.TrimRight(envOr("API_ALLOWED_ORIGIN", "http://localhost:3000"), "/"),
 		CookieSecure:     true,
 		SessionHours:     24,

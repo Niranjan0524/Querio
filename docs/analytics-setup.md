@@ -31,4 +31,4 @@ Anonymous visitors are grouped by PostHog's browser ID stored in that browser. I
 
 Querio records `page_view`, `question_opened`, `query_run`, `answer_checked`, `question_solved`, and `question_left`. Properties are limited to route paths, question IDs, topic labels, result booleans, whether the query is from the sample workspace, and active seconds. Timing pauses while the tab is hidden. Time-on-question is an estimate; the admin report's solve-time total includes successful solves only.
 
-The admin overview requests a 30-day summary from the Go API. The API checks the existing server-side admin session and role before querying PostHog. It also reads the all-time registered account count from MySQL. Analytics events remain in PostHog; Querio does not create a duplicate event table in MySQL.
+The admin overview requests a 30-day summary from the Go API. The API checks the existing server-side admin session and role before querying PostHog. It also reads the all-time registered account count from MongoDB Atlas. Analytics events remain in PostHog; Querio does not create a duplicate event collection in MongoDB.

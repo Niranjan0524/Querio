@@ -2,82 +2,61 @@ package database
 
 import (
 	"context"
-	"database/sql"
-	"embed"
 	"fmt"
-	"io/fs"
-	"path/filepath"
-	"sort"
-	"strings"
 	"time"
 
-	"github.com/go-sql-driver/mysql"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-//go:embed migrations/*.sql
-var migrationFiles embed.FS
-
-func Open(dsn string) (*sql.DB, error) {
-	driverConfig, err := mysql.ParseDSN(dsn)
-	if err != nil {
-		return nil, fmt.Errorf("parse MySQL connection settings: %w", err)
-	}
-	driverConfig.ParseTime = true
-	driverConfig.Loc = time.UTC
-	db, err := sql.Open("mysql", driverConfig.FormatDSN())
-	if err != nil {
-		return nil, fmt.Errorf("open MySQL connection: %w", err)
-	}
-	db.SetMaxOpenConns(20)
-	db.SetMaxIdleConns(5)
-	db.SetConnMaxLifetime(30 * time.Minute)
-
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	if err := db.PingContext(ctx); err != nil {
-		_ = db.Close()
-		return nil, fmt.Errorf("connect to MySQL: %w", err)
-	}
-	return db, nil
+// Store owns the shared MongoDB client and the application database.
+type Store struct {
+	Client *mongo.Client
+	DB     *mongo.Database
 }
 
-func Migrate(ctx context.Context, db *sql.DB) error {
-	_, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (
-		version VARCHAR(190) NOT NULL PRIMARY KEY,
-		applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-	) ENGINE=InnoDB`)
+func Open(ctx context.Context, uri, databaseName string) (*Store, error) {
+	client, err := mongo.Connect(ctx, options.Client().ApplyURI(uri).SetServerSelectionTimeout(10*time.Second))
 	if err != nil {
-		return fmt.Errorf("create migration table: %w", err)
+		return nil, fmt.Errorf("configure MongoDB connection: %w", err)
 	}
+	pingCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	if err := client.Ping(pingCtx, nil); err != nil {
+		_ = client.Disconnect(context.Background())
+		return nil, fmt.Errorf("connect to MongoDB: %w", err)
+	}
+	store := &Store{Client: client, DB: client.Database(databaseName)}
+	if err := store.EnsureIndexes(pingCtx); err != nil {
+		_ = client.Disconnect(context.Background())
+		return nil, err
+	}
+	return store, nil
+}
 
-	entries, err := fs.Glob(migrationFiles, "migrations/*.sql")
-	if err != nil {
-		return fmt.Errorf("list migrations: %w", err)
+func (s *Store) Close(ctx context.Context) error { return s.Client.Disconnect(ctx) }
+
+func (s *Store) Ping(ctx context.Context) error { return s.Client.Ping(ctx, nil) }
+
+// EnsureIndexes creates the uniqueness and cleanup guarantees expected by the API.
+func (s *Store) EnsureIndexes(ctx context.Context) error {
+	indexes := []struct {
+		collection string
+		model      mongo.IndexModel
+	}{
+		{"users", mongo.IndexModel{Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true)}},
+		{"auth_sessions", mongo.IndexModel{Keys: bson.D{{Key: "token_hash", Value: 1}}, Options: options.Index().SetUnique(true)}},
+		{"auth_sessions", mongo.IndexModel{Keys: bson.D{{Key: "expires_at", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)}},
+		{"topics", mongo.IndexModel{Keys: bson.D{{Key: "slug", Value: 1}}, Options: options.Index().SetUnique(true)}},
+		{"dataset_versions", mongo.IndexModel{Keys: bson.D{{Key: "version", Value: 1}}, Options: options.Index().SetUnique(true)}},
+		{"problems", mongo.IndexModel{Keys: bson.D{{Key: "slug", Value: 1}}, Options: options.Index().SetUnique(true)}},
+		{"problems", mongo.IndexModel{Keys: bson.D{{Key: "status", Value: 1}, {Key: "difficulty", Value: 1}, {Key: "title", Value: 1}}}},
+		{"problems", mongo.IndexModel{Keys: bson.D{{Key: "topic_slugs", Value: 1}, {Key: "status", Value: 1}}}},
 	}
-	sort.Strings(entries)
-	for _, path := range entries {
-		version := filepath.Base(path)
-		var applied int
-		err := db.QueryRowContext(ctx, "SELECT 1 FROM schema_migrations WHERE version = ?", version).Scan(&applied)
-		if err == nil {
-			continue
-		}
-		if err != sql.ErrNoRows {
-			return fmt.Errorf("check migration %s: %w", version, err)
-		}
-		body, err := migrationFiles.ReadFile(path)
-		if err != nil {
-			return fmt.Errorf("read migration %s: %w", version, err)
-		}
-		statement := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(string(body)), ";"))
-		if statement == "" {
-			return fmt.Errorf("migration %s is empty", version)
-		}
-		if _, err := db.ExecContext(ctx, statement); err != nil {
-			return fmt.Errorf("apply migration %s: %w", version, err)
-		}
-		if _, err := db.ExecContext(ctx, "INSERT INTO schema_migrations (version) VALUES (?)", version); err != nil {
-			return fmt.Errorf("record migration %s: %w", version, err)
+	for _, item := range indexes {
+		if _, err := s.DB.Collection(item.collection).Indexes().CreateOne(ctx, item.model); err != nil {
+			return fmt.Errorf("create MongoDB index on %s: %w", item.collection, err)
 		}
 	}
 	return nil

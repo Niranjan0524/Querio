@@ -24,25 +24,25 @@ func main() {
 	mux := http.NewServeMux()
 	var authHandler *auth.Handler
 	var analyticsHandler *analytics.Handler
-	if cfg.MySQLDSN != "" {
-		db, err := database.Open(cfg.MySQLDSN)
-		if err != nil {
-			log.Fatal(err)
-		}
-		defer db.Close()
-
+	var store *database.Store
+	if cfg.MongoURI != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-		err = database.Migrate(ctx, db)
+		store, err = database.Open(ctx, cfg.MongoURI, cfg.MongoDatabase)
 		cancel()
 		if err != nil {
 			log.Fatal(err)
 		}
-		authHandler = auth.NewHandler(db, cfg)
-		analyticsHandler = analytics.NewHandler(db, cfg)
-		problem.NewHandler(db).RegisterRoutes(mux)
-		log.Print("MySQL connected; authentication routes enabled")
+		defer func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = store.Close(ctx)
+		}()
+		authHandler = auth.NewHandler(store, cfg)
+		analyticsHandler = analytics.NewHandler(store, cfg)
+		problem.NewHandler(store).RegisterRoutes(mux)
+		log.Printf("MongoDB connected to database %q; authentication routes enabled", cfg.MongoDatabase)
 	} else {
-		log.Print("MYSQL_DSN is unset; authentication routes will return service unavailable")
+		log.Print("MONGODB_URI is unset; authentication routes will return service unavailable")
 	}
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {

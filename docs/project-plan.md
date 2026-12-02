@@ -19,7 +19,7 @@ The app database supports account/authentication, admin-managed content, and pro
 | SQL editor | Monaco Editor (confirm bundle cost and accessibility during UI work) |
 | Browser query engine | sql.js: SQLite compiled to WebAssembly, run inside a Web Worker |
 | Backend | Go REST API, modular monolith |
-| Application database | MySQL for users, sessions, problem content/topics, dataset metadata, and opted-in progress |
+| Application database | MongoDB Atlas for users, sessions, problem content/topics, dataset metadata, and opted-in progress |
 | Execution database | None in the first release; a versioned SQLite database asset is loaded in the browser |
 | Authentication | Server-side sessions, secure HttpOnly cookies, Argon2id password hashes |
 | Deployment | Provider not selected; Vercel/Render/Oracle options remain under discussion |
@@ -62,7 +62,7 @@ The practice experience must be described as SQLite-based SQL practice. Compatib
 | 0. Decisions | Confirm audience/topic mix, initial table group(s), dialect boundary, deployment, and progress opt-out semantics | Reviewed requirements and architecture |
 | 1. Browser slice | Load versioned SQLite asset in a Web Worker; run and display one sample problem | Working local practice loop |
 | 2. Content foundation | Define problem/evaluation format, data dictionary, topic taxonomy, and question-writing standards | Reusable content format and validated starter set |
-| 3. App foundation | Go API, MySQL migrations, session auth, role middleware, configuration | Account and API foundation |
+| 3. App foundation | Go API, MongoDB collections and indexes, session auth, role middleware, configuration | Account and API foundation |
 | 4. Problem/admin flows | Catalogue filters, problem detail, admin authoring/publishing | Manageable published problem bank |
 | 5. Progress | Local dashboard and explicit opt-in cloud progress sync | User progress with privacy choice |
 | 6. Release preparation | Hosting, HTTPS, backups, content/license review, limits, and operational notes | Small-cohort release |

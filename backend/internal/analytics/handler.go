@@ -3,11 +3,12 @@ package analytics
 import (
 	"bytes"
 	"context"
-	"database/sql"
 	"encoding/json"
 	"fmt"
+	"go.mongodb.org/mongo-driver/mongo"
 	"net/http"
 	"net/url"
+	"querio/backend/internal/database"
 	"strconv"
 	"strings"
 	"time"
@@ -27,7 +28,7 @@ FROM events
 WHERE timestamp >= now() - INTERVAL 30 DAY`
 
 type Handler struct {
-	db        *sql.DB
+	db        *mongo.Database
 	host      string
 	projectID string
 	apiKey    string
@@ -51,9 +52,9 @@ type queryResponse struct {
 	Error   string              `json:"error"`
 }
 
-func NewHandler(db *sql.DB, cfg config.Config) *Handler {
+func NewHandler(store *database.Store, cfg config.Config) *Handler {
 	return &Handler{
-		db:        db,
+		db:        store.DB,
 		host:      strings.TrimRight(cfg.PostHogHost, "/"),
 		projectID: cfg.PostHogProjectID,
 		apiKey:    cfg.PostHogAPIKey,
@@ -77,10 +78,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "analytics_unavailable", "message": "Analytics data is temporarily unavailable."})
 		return
 	}
-	if err := h.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM users").Scan(&metrics.RegisteredAccounts); err != nil {
+	count, err := h.db.Collection("users").CountDocuments(ctx, nil)
+	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "analytics_unavailable", "message": "Unable to load registered account count."})
 		return
 	}
+	metrics.RegisteredAccounts = count
 	metrics.Days = 30
 	writeJSON(w, http.StatusOK, metrics)
 }

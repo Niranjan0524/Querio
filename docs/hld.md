@@ -15,7 +15,7 @@ This document describes the main components, boundaries, and data flow for the i
 | SQL editor | Monaco Editor, subject to bundle-size and usability review |
 | Browser query engine | sql.js (SQLite compiled to WebAssembly) in a Web Worker |
 | API | Go REST API, modular monolith |
-| Application database | MySQL for accounts, sessions, problem metadata, topics, and opt-in progress |
+| Application database | MongoDB Atlas for accounts, sessions, problem metadata, topics, and opt-in progress |
 | Practice data | One versioned SQLite dataset asset loaded by the browser |
 | Query execution | Browser only; no execution database service |
 | Progress | Browser storage by default; account database only after explicit opt-in |
@@ -46,7 +46,7 @@ flowchart LR
     end
     subgraph Server[Application services]
         API[Go REST API]
-        APPDB[(MySQL application database)]
+        APPDB[(MongoDB Atlas application database)]
         API --> APPDB
     end
     AS -->|Only when user enables sync| API
@@ -106,7 +106,7 @@ sequenceDiagram
     participant UI as Browser UI
     participant Local as Browser storage
     participant API as Go API
-    participant DB as MySQL application DB
+    participant DB as MongoDB Atlas application DB
     UI->>Local: Save editor draft and progress locally
     alt User has explicitly enabled progress sync
         UI->>API: Send progress summary (not SQL text/results)
@@ -135,14 +135,14 @@ The logical system can be deployed as:
 flowchart TB
     CDN[Static frontend hosting / CDN]
     APIHOST[Go API service]
-    MYSQL[MySQL application database]
+    MONGO[MongoDB Atlas application database]
     BROWSER[User browser: WASM engine + local dataset]
     CDN --> BROWSER
     BROWSER -->|HTTPS REST| APIHOST
-    APIHOST -->|Private DB connection| MYSQL
+    APIHOST -->|TLS MongoDB connection| MONGO
 ```
 
-The exact hosting provider is intentionally undecided. GitHub Pages can host a static proof of concept, but the complete application also needs the Go API and MySQL for auth/admin/cloud sync. Hosting decisions should preserve HTTPS, secret isolation, MySQL backups, and a secure API-to-database path.
+The exact hosting provider is intentionally undecided. GitHub Pages can host a static proof of concept, but the complete application also needs the Go API and MongoDB for auth/admin/cloud sync. Hosting decisions should preserve HTTPS, secret isolation, MongoDB backups, and a secure API-to-database path.
 
 ## 7. Future evolution
 

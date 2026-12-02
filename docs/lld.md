@@ -30,8 +30,7 @@ backend/
     topic/                      Topic tag management
     progress/                   Opt-in sync and dashboard queries
     middleware/                 Session, role, CSRF, request limits
-    persistence/                MySQL connection and repositories
-  migrations/
+    database/                   MongoDB client, collections, and index setup
   config/
 ```
 
@@ -109,7 +108,7 @@ All endpoints use HTTPS, JSON, version prefix `/api/v1`, secure session cookies,
 
 There is deliberately no query-execution endpoint and no endpoint that accepts arbitrary SQL.
 
-The initial content schema is managed by MySQL migrations `0003`–`0006`: dataset versions, topics, problems, and problem-topic links. Public read handlers only return published problems whose dataset version is also published. Reference SQL is included in a published problem response because the client-side practice checker requires it; this is an educational check and is inspectable by users. Admin write endpoints are added in a subsequent content-management step.
+MongoDB collections store dataset versions, topics, and problems. Problem documents embed their topic slugs and dataset publication state so public reads can filter published content without relational joins. The API creates unique indexes for identity/content slugs and a TTL index for expired sessions at startup. Public read handlers only return published problems whose dataset version is also published. Reference SQL is included in a published problem response because the client-side practice checker requires it; this is an educational check and is inspectable by users. Admin write endpoints are added in a subsequent content-management step.
 
 ## 4. Application data model
 
@@ -214,7 +213,7 @@ erDiagram
 1. Confirm dataset source/license, supported SQLite version, and first problem taxonomy.
 2. Build a browser-only vertical slice: dataset asset, worker, editor, result table, and one checked problem.
 3. Add reusable evaluation policy and expand/validate the original question bank.
-4. Add Go API, MySQL migrations, auth, and admin content management.
+4. Add Go API, MongoDB persistence, auth, and admin content management.
 5. Add browser-local progress and dashboard.
 6. Add opt-in progress sync and account dashboard.
 7. Choose hosting, configure secrets/backups/HTTPS, and prepare a small-cohort release.

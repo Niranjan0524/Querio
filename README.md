@@ -26,21 +26,22 @@ npm install
 npm run dev
 ```
 
-In another terminal, start MySQL and set the backend environment. Use a dedicated app database account and keep its actual credentials in your ignored local `.env` or shell environment; never commit them.
+In another terminal, create a MongoDB Atlas cluster (or run MongoDB locally), then set the backend environment. Keep the connection URI in the ignored `backend/.env` file or shell environment; never commit it.
 
 ```powershell
 cd backend
-$env:MYSQL_DSN = "querio_app:your-local-password@tcp(127.0.0.1:3306)/querio?charset=utf8mb4"
+$env:MONGODB_URI = "mongodb+srv://<username>:<url-encoded-password>@<cluster-host>/?retryWrites=true&w=majority"
+$env:MONGODB_DATABASE = "querio"
 $env:API_ALLOWED_ORIGIN = "http://localhost:3000"
 $env:SESSION_COOKIE_SECURE = "false"
 go run ./cmd/api
 ```
 
-On startup the API applies embedded MySQL migrations. The frontend is available at `http://localhost:3000`. API liveness and database readiness are available at `http://localhost:8080/healthz` and `http://localhost:8080/readyz`. Set `API_ADDR` to customize the listen address. `backend/.env.example` documents the supported configuration; it is a template and is not loaded automatically.
+On startup the API connects to MongoDB and creates required indexes for unique emails, unique problem/topic slugs, and automatic expired-session cleanup. It does not import existing MySQL records. The frontend is available at `http://localhost:3000`. API liveness and database readiness are available at `http://localhost:8080/healthz` and `http://localhost:8080/readyz`. Set `API_ADDR` to customize the listen address. `backend/.env.example` documents the supported configuration; it is a template and is not loaded automatically.
 
 The initial account API provides `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, and `GET /api/v1/users/me`. Sessions use HttpOnly cookies and Argon2id password hashes. The API stores account/session data only; local practice progress is not uploaded.
 
-To create the first administrator, set `MYSQL_DSN`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_DISPLAY_NAME`, and `ADMIN_BOOTSTRAP_PASSWORD` in your local shell, then run `cd backend; go run ./cmd/bootstrap-admin`. The command creates a new admin account and refuses to modify an existing email. Clear the `ADMIN_BOOTSTRAP_*` values after it succeeds. Admin handlers should be wrapped with `authHandler.RequireRole("admin", handler)`; authorization is checked against the server-side session on each request.
+To create the first administrator, set `MONGODB_URI`, `MONGODB_DATABASE`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_DISPLAY_NAME`, and `ADMIN_BOOTSTRAP_PASSWORD` in your local shell, then run `cd backend; go run ./cmd/bootstrap-admin`. The command creates a new admin account and refuses to modify an existing email. Clear the `ADMIN_BOOTSTRAP_*` values after it succeeds. Admin handlers should be wrapped with `authHandler.RequireRole("admin", handler)`; authorization is checked against the server-side session on each request.
 
 The frontend reads `NEXT_PUBLIC_API_BASE_URL` to find the account API and defaults to `http://localhost:8080`. Copy `frontend/.env.example` to `frontend/.env.local` when using a different API address. Registration and sign-in create a browser session cookie; signing out revokes it. Account UI is available at `/register` and `/login`.
 
