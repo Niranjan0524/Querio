@@ -86,6 +86,12 @@
       "related_terms": ["column", "query"]
     },
     {
+      "id": "exists",
+      "term": "EXISTS",
+      "definition": "A predicate that is true when its subquery returns at least one row.",
+      "related_terms": ["subquery", "correlated-subquery"]
+    },
+    {
       "id": "foreign-key",
       "term": "Foreign key",
       "definition": "A column or set of columns that refers to a key in another table, expressing a relationship between records.",
@@ -206,6 +212,12 @@
       "related_terms": ["database", "table"]
     },
     {
+      "id": "recursive-cte",
+      "term": "Recursive CTE",
+      "definition": "A common table expression that repeatedly references its own prior result to walk a hierarchy or generate a sequence until recursion stops.",
+      "related_terms": ["common-table-expression", "query"]
+    },
+    {
       "id": "row",
       "term": "Row",
       "definition": "One record in a table, containing a value for each column.",
@@ -240,6 +252,24 @@
       "term": "Subquery",
       "definition": "A query nested inside another SQL statement.",
       "related_terms": ["query", "common-table-expression"]
+    },
+    {
+      "id": "scalar-subquery",
+      "term": "Scalar subquery",
+      "definition": "A subquery used as a value in an expression, expected to provide one column and one value.",
+      "related_terms": ["subquery", "expression"]
+    },
+    {
+      "id": "correlated-subquery",
+      "term": "Correlated subquery",
+      "definition": "A subquery that refers to a column from a query outside it.",
+      "related_terms": ["subquery", "exists"]
+    },
+    {
+      "id": "derived-table",
+      "term": "Derived table",
+      "definition": "A subquery in the FROM clause that acts as a named input table for the outer query.",
+      "related_terms": ["subquery", "query"]
     },
     {
       "id": "set-operation",

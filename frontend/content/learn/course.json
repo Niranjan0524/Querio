@@ -106,7 +106,7 @@
       "description": "Use nested queries, EXISTS, and correlated logic to express multi-step questions.",
       "lesson_id": "subqueries",
       "estimated_minutes": 24,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["aggregation", "joins"]
     },
     {
