@@ -1809,10 +1809,17 @@ footer { font-size: 14px; }
 .learn-copy-feedback { position: absolute; top: calc(100% + 5px); right: 0; z-index: 2; color: var(--accent); font-size: 10px; white-space: nowrap; }
 .learn-copy-feedback.is-error { color: var(--danger); }
 .learn-sql-code { overflow-x: auto; margin: 0; padding: 19px 21px; border-block: 1px solid var(--line); background: color-mix(in srgb, var(--page) 62%, var(--surface)); color: var(--ink); font: 12px/1.85 var(--font-geist-mono), ui-monospace, monospace; tab-size: 2; }
-.learn-sql-keyword { color: #c4a1ff; }
-.learn-sql-string { color: #b8d98b; }
-.learn-sql-number { color: #f1b779; }
+.learn-sql-keyword { color: #9d2381; }
+.learn-sql-function { color: #276d9a; }
+.learn-sql-identifier { color: #394a45; }
+.learn-sql-string { color: #c34242; }
+.learn-sql-number { color: #a66b1c; }
 .learn-sql-comment { color: var(--muted); font-style: italic; }
+:root[data-theme="dark"] .learn-sql-keyword { color: #d69aff; }
+:root[data-theme="dark"] .learn-sql-function { color: #7dc4e5; }
+:root[data-theme="dark"] .learn-sql-identifier { color: #d8ded6; }
+:root[data-theme="dark"] .learn-sql-string { color: #ed8585; }
+:root[data-theme="dark"] .learn-sql-number { color: #f1b779; }
 .learn-example-explanation { margin: 0; padding: 15px 19px; font-size: 13px; }
 .learn-output-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
 .learn-output { width: 100%; border-collapse: collapse; font: 11px/1.5 var(--font-geist-mono), monospace; white-space: nowrap; }

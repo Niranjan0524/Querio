@@ -11,6 +11,11 @@ export function NavigationLoadingIndicator() {
   const pathname = usePathname();
   const [loading, setLoading] = useState(false);
   const timeout = useRef<number | null>(null);
+  const currentPathname = useRef(pathname);
+
+  useEffect(() => {
+    currentPathname.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     function start() {
@@ -30,13 +35,19 @@ export function NavigationLoadingIndicator() {
       start();
     }
 
+    function onPopState() {
+      if (window.location.pathname === currentPathname.current) return;
+      currentPathname.current = window.location.pathname;
+      start();
+    }
+
     document.addEventListener("click", onDocumentClick, true);
     window.addEventListener("querio:navigation-start", start);
-    window.addEventListener("popstate", start);
+    window.addEventListener("popstate", onPopState);
     return () => {
       document.removeEventListener("click", onDocumentClick, true);
       window.removeEventListener("querio:navigation-start", start);
-      window.removeEventListener("popstate", start);
+      window.removeEventListener("popstate", onPopState);
       if (timeout.current !== null) window.clearTimeout(timeout.current);
     };
   }, []);

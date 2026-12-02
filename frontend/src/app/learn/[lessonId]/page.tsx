@@ -31,11 +31,38 @@ function inlineContent(content: string) {
   });
 }
 
+const SQL_KEYWORDS = new Set([
+  "SELECT", "FROM", "WHERE", "ORDER", "BY", "GROUP", "HAVING", "JOIN", "LEFT", "RIGHT", "INNER", "OUTER", "FULL", "CROSS", "ON", "AS", "AND", "OR", "NOT", "IN", "IS", "NULL", "BETWEEN", "LIKE", "GLOB", "LIMIT", "OFFSET", "UNION", "ALL", "DISTINCT", "WITH", "RECURSIVE", "OVER", "PARTITION", "ROWS", "RANGE", "CURRENT", "UNBOUNDED", "PRECEDING", "FOLLOWING", "ASC", "DESC", "CASE", "WHEN", "THEN", "ELSE", "END", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE", "DROP", "ALTER", "ADD", "PRIMARY", "KEY", "FOREIGN", "REFERENCES", "CHECK", "UNIQUE", "DEFAULT", "CONSTRAINT", "BEGIN", "TRANSACTION", "COMMIT", "ROLLBACK", "EXPLAIN", "QUERY", "PLAN", "PRAGMA",
+]);
+
+const SQL_FUNCTIONS = new Set([
+  "COUNT", "SUM", "AVG", "MIN", "MAX", "ROUND", "COALESCE", "IFNULL", "NULLIF", "DATE", "DATETIME", "STRFTIME", "JULIANDAY", "CAST", "SUBSTR", "LOWER", "UPPER", "LENGTH", "ROW_NUMBER", "RANK", "DENSE_RANK", "LAG", "LEAD", "FIRST_VALUE", "LAST_VALUE", "ABS",
+]);
+
 function SqlCode({ query }: { query: string }) {
-  return <pre className="learn-sql-code"><code>{query.split(/(\b(?:SELECT|FROM|WHERE|ORDER BY|GROUP BY|HAVING|JOIN|LEFT JOIN|INNER JOIN|RIGHT JOIN|FULL JOIN|ON|AS|AND|OR|NOT|IN|IS NULL|IS NOT NULL|BETWEEN|LIKE|LIMIT|OFFSET|UNION ALL|UNION|WITH|RECURSIVE|OVER|PARTITION BY|ROWS BETWEEN|UNBOUNDED PRECEDING|CURRENT ROW|ASC|DESC|CASE|WHEN|THEN|ELSE|END|INSERT INTO|VALUES|UPDATE|SET|DELETE FROM|CREATE TABLE|PRIMARY KEY|FOREIGN KEY|REFERENCES|COUNT|SUM|AVG|MIN|MAX|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD)\b|--[^\n]*|'[^']*'|\b\d+\b)/gi).map((token, index) => {
-    const kind = token.startsWith("--") ? "comment" : token.startsWith("'") ? "string" : /^\d+$/.test(token) ? "number" : "keyword";
-    return <span className={`learn-sql-${kind}`} key={index}>{token}</span>;
-  })}</code></pre>;
+  const tokens: React.ReactNode[] = [];
+  const expression = /--[^\n]*|'(?:''|[^'])*'|"(?:""|[^"])*"|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][\w$]*\b/g;
+  let previousIndex = 0;
+
+  for (const match of query.matchAll(expression)) {
+    const token = match[0];
+    const index = match.index ?? 0;
+    if (index > previousIndex) tokens.push(query.slice(previousIndex, index));
+    const upper = token.toLocaleUpperCase();
+    const nextCharacter = query.slice(index + token.length).match(/^\s*(.)/)?.[1];
+    const kind = token.startsWith("--") ? "comment"
+      : token.startsWith("'") ? "string"
+      : token.startsWith('"') ? "identifier"
+      : /^\d/.test(token) ? "number"
+      : SQL_FUNCTIONS.has(upper) && nextCharacter === "(" ? "function"
+      : SQL_KEYWORDS.has(upper) ? "keyword"
+      : "identifier";
+    tokens.push(<span className={`learn-sql-${kind}`} key={`token-${index}`}>{token}</span>);
+    previousIndex = index + token.length;
+  }
+  if (previousIndex < query.length) tokens.push(query.slice(previousIndex));
+
+  return <pre className="learn-sql-code"><code>{tokens}</code></pre>;
 }
 
 function LessonBlockView({ block }: { block: LessonBlock }) {

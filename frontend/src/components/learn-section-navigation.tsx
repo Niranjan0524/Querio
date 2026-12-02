@@ -18,21 +18,49 @@ export function LearnSectionNavigation({ sections, mode }: SectionNavigationProp
       .filter((section): section is HTMLElement => section !== null);
     if (!targets.length) return;
 
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActiveId(visible[0].target.id);
-    }, { rootMargin: "-16% 0px -68% 0px", threshold: 0 });
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
+    let frame = 0;
+    const updateActiveSection = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const activationLine = Math.max(125, window.innerHeight * 0.28);
+        let current = targets[0];
+        for (const target of targets) {
+          if (target.getBoundingClientRect().top > activationLine) break;
+          current = target;
+        }
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+          current = targets[targets.length - 1];
+        }
+        setActiveId((active) => active === current.id ? active : current.id);
+      });
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, [sections]);
 
   useEffect(() => {
-    const activeLink = [...(navigationRef.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [])]
+    const navigation = navigationRef.current;
+    const activeLink = [...(navigation?.querySelectorAll<HTMLAnchorElement>("a") ?? [])]
       .find((link) => link.hash === `#${activeId}`);
-    activeLink?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-  }, [activeId]);
+    if (!navigation || !activeLink) return;
+    const navigationBox = navigation.getBoundingClientRect();
+    const linkBox = activeLink.getBoundingClientRect();
+    if (mode === "desktop") {
+      if (linkBox.top < navigationBox.top) navigation.scrollBy({ top: linkBox.top - navigationBox.top - 8, behavior: "smooth" });
+      else if (linkBox.bottom > navigationBox.bottom) navigation.scrollBy({ top: linkBox.bottom - navigationBox.bottom + 8, behavior: "smooth" });
+    } else {
+      if (linkBox.left < navigationBox.left) navigation.scrollBy({ left: linkBox.left - navigationBox.left - 8, behavior: "smooth" });
+      else if (linkBox.right > navigationBox.right) navigation.scrollBy({ left: linkBox.right - navigationBox.right + 8, behavior: "smooth" });
+    }
+  }, [activeId, mode]);
 
   const links = sections.map((section) => (
     <a
