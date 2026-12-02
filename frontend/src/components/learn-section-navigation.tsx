@@ -29,14 +29,13 @@ export function LearnSectionNavigation({ sections, mode }: SectionNavigationProp
           if (target.getBoundingClientRect().top > activationLine) break;
           current = target;
         }
-        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
-          current = targets[targets.length - 1];
-        }
         setActiveId((active) => active === current.id ? active : current.id);
       });
     };
 
-    updateActiveSection();
+    // Hydration and browser scroll restoration can report stale geometry on
+    // mount. Always begin at the first subtopic; real scroll events take over.
+    setActiveId(targets[0].id);
     window.addEventListener("scroll", updateActiveSection, { passive: true });
     window.addEventListener("resize", updateActiveSection);
     return () => {
