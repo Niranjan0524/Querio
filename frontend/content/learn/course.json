@@ -56,7 +56,7 @@
       "description": "Calculate values, handle missing data, and create categories with CASE.",
       "lesson_id": "expressions-and-conditional-logic",
       "estimated_minutes": 20,
-      "status": "planned",
+      "status": "ready",
       "prerequisites": ["filtering-rows"]
     },
     {

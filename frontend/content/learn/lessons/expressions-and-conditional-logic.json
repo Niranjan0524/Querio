@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "id": "expressions-and-conditional-logic",
+  "module_id": "expressions-and-conditional-logic",
+  "order": 5,
+  "title": "Expressions and conditional logic",
+  "summary": "Calculate values in a query, label rows with CASE, and handle missing or differently typed values deliberately.",
+  "prerequisites": ["filtering-rows"],
+  "learning_goals": [
+    "Build arithmetic and function expressions and give calculated columns readable aliases.",
+    "Use CASE to return a value based on ordered conditions.",
+    "Handle NULL with COALESCE and use CAST while accounting for SQLite type affinity."
+  ],
+  "sections": [
+    {
+      "id": "calculate-values",
+      "title": "Calculate values with expressions",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "An [expression](/learn/glossary/expression) combines values, columns, operators, and functions to produce a value for each row. Arithmetic operators include `+`, `-`, `*`, and `/`; parentheses make the intended order clear. Calculated columns can be named with an alias. Use functions such as `ROUND(value, digits)` when the result needs a chosen decimal precision."
+        },
+        {
+          "type": "sql_example",
+          "title": "Calculate a price with 10% added",
+          "dialect": "SQLite",
+          "tables": ["products"],
+          "dataset_version": "v1",
+          "query": "SELECT product_id, product_name, price,\n       ROUND(price * 1.10, 2) AS price_with_tax\nFROM products\nORDER BY product_id\nLIMIT 5;",
+          "explanation": "The multiplication happens for each product row, ROUND keeps two decimal places, and AS names the calculated result column. The example illustrates arithmetic; the dataset does not define a tax rate.",
+          "output": {
+            "columns": ["product_id", "product_name", "price", "price_with_tax"],
+            "rows": [
+              [1, "AlphaPad", 350.0, 385.0],
+              [2, "BetaPhone", 600.0, 660.0],
+              [3, "GigaWatch", 220.0, 242.0],
+              [4, "ComfyChair", 180.0, 198.0],
+              [5, "OakDesk", 420.0, 462.0]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "case-expressions",
+      "title": "Create categories with CASE",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [CASE expression](/learn/glossary/case-expression) returns a value chosen by conditions. In searched CASE, each `WHEN` has a condition; SQLite checks them in order and uses the result for the first true condition. `ELSE` handles rows that match none of them. Without ELSE, the result is NULL for those rows. Simple CASE compares one expression with a list of values; searched CASE is more flexible for ranges and combined conditions."
+        },
+        {
+          "type": "sql_example",
+          "title": "Label employees by salary band",
+          "dialect": "SQLite",
+          "tables": ["employees"],
+          "dataset_version": "v1",
+          "query": "SELECT emp_id, name, salary,\n       CASE\n         WHEN salary >= 100000 THEN 'High'\n         WHEN salary >= 70000 THEN 'Mid'\n         ELSE 'Entry'\n       END AS salary_band\nFROM employees\nORDER BY emp_id\nLIMIT 5;",
+          "explanation": "The first matching WHEN determines the label. Test the higher threshold first so a salary of 120000 is labeled High, not Mid.",
+          "output": {
+            "columns": ["emp_id", "name", "salary", "salary_band"],
+            "rows": [
+              [1, "Victor Hale", 150000, "High"],
+              [2, "Wendy Cross", 120000, "High"],
+              [3, "Omar Diaz", 118000, "High"],
+              [4, "Priya Nair", 115000, "High"],
+              [5, "Sam Ortiz", 95000, "Mid"]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Order overlapping conditions from specific to general",
+          "content": "If multiple WHEN conditions can match the same row, put the most specific or highest-priority condition first. CASE stops at the first match."
+        }
+      ]
+    },
+    {
+      "id": "null-and-coalesce",
+      "title": "Handle missing values in expressions",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Arithmetic or most ordinary functions applied to [NULL](/learn/glossary/null) produce NULL because the value is unknown. [COALESCE](/learn/glossary/coalesce) returns the first non-NULL argument, which is useful for a display fallback or a deliberate calculation rule. Choose a fallback that makes sense for the question; replacing a missing score with zero, for example, changes its meaning."
+        },
+        {
+          "type": "sql_example",
+          "title": "Show a label when a score is missing",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT customer_id, name, credit_score,\n       COALESCE(credit_score, 'Not recorded') AS score_display\nFROM customers\nORDER BY customer_id\nLIMIT 5;",
+          "explanation": "The original score column remains available, while score_display substitutes a readable label for Dana's missing score. SQLite can return numeric values for recorded scores and text for the fallback in this result column.",
+          "output": {
+            "columns": ["customer_id", "name", "credit_score", "score_display"],
+            "rows": [
+              [1, "Amira", 780, 780],
+              [2, "Ben", 640, 640],
+              [3, "Chen", 710, 710],
+              [4, "Dana", null, "Not recorded"],
+              [5, "Elif", 590, 590]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "cast-and-sqlite-types",
+      "title": "Convert values and understand SQLite types",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "[CAST](/learn/glossary/cast) requests an explicit conversion, such as `CAST(price AS INTEGER)`. Conversion follows the database's rules and may lose information: converting a real number to INTEGER truncates its fractional part rather than rounding it. SQLite uses dynamic typing and [type affinity](/learn/glossary/type-affinity): a column's declared type influences storage and conversion, but is not a rigid guarantee that every value has one storage type."
+        },
+        {
+          "type": "sql_example",
+          "title": "Convert a product price to an integer",
+          "dialect": "SQLite",
+          "tables": ["products"],
+          "dataset_version": "v1",
+          "query": "SELECT product_id, price,\n       CAST(price AS INTEGER) AS whole_price\nFROM products\nWHERE product_id = 17;",
+          "explanation": "The stored price is 447.26. Casting it to INTEGER produces 447 by dropping the fractional part; it does not round to 447 or 448 based on the decimal value.",
+          "output": {
+            "columns": ["product_id", "price", "whole_price"],
+            "rows": [
+              [17, 447.26, 447]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Type behavior varies by database",
+          "content": "SQLite's flexible typing differs from stricter behavior in systems such as PostgreSQL and from MySQL's type rules. For portable queries, use compatible types deliberately and verify conversions in the target database."
+        },
+        {
+          "type": "exercise",
+          "prompt": "Create a result column called `credit_status` that labels a customer as `Good` when credit_score is at least 700, `Review` when it is present but lower, and `Missing` when it is NULL. Return the first five customers by customer_id.",
+          "hints": [
+            "Use a searched CASE expression with conditions in the right order.",
+            "Check `credit_score IS NULL` before the numeric threshold, then include ELSE for the remaining recorded scores."
+          ]
+        }
+      ]
+    }
+  ]
+}
