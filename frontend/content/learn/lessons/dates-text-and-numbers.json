@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "id": "dates-text-and-numbers",
+  "module_id": "dates-text-and-numbers",
+  "order": 6,
+  "title": "Working with dates, text, and numbers",
+  "summary": "Use SQLite functions to transform common values, and work safely with the date formats in Querio's practice dataset.",
+  "prerequisites": ["expressions-and-conditional-logic"],
+  "learning_goals": [
+    "Use common text and numeric scalar functions in SQLite.",
+    "Format and inspect dates with SQLite date and time functions.",
+    "Filter ISO-format date text with inclusive and exclusive range bounds."
+  ],
+  "sections": [
+    {
+      "id": "text-functions",
+      "title": "Transform and inspect text",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [text function](/learn/glossary/text-function) transforms a string or returns information about it. SQLite includes functions such as `UPPER`, `LOWER`, `TRIM`, `LENGTH`, and `SUBSTR`. These are [scalar functions](/learn/glossary/scalar-function): they produce a value for each input row and do not collapse rows into a summary."
+        },
+        {
+          "type": "sql_example",
+          "title": "Change case and inspect customer names",
+          "dialect": "SQLite",
+          "tables": ["customers"],
+          "dataset_version": "v1",
+          "query": "SELECT customer_id, name,\n       UPPER(name) AS name_upper,\n       LENGTH(name) AS name_length\nFROM customers\nORDER BY customer_id\nLIMIT 5;",
+          "explanation": "UPPER returns an uppercase version of the name, while LENGTH reports its character count. The source name remains unchanged in the table.",
+          "output": {
+            "columns": ["customer_id", "name", "name_upper", "name_length"],
+            "rows": [
+              [1, "Amira", "AMIRA", 5],
+              [2, "Ben", "BEN", 3],
+              [3, "Chen", "CHEN", 4],
+              [4, "Dana", "DANA", 4],
+              [5, "Elif", "ELIF", 4]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "numeric-functions",
+      "title": "Round and compare numeric values",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A [numeric function](/learn/glossary/numeric-function) operates on numbers. SQLite's `ROUND(value, digits)` returns a rounded value for display or a calculation; `ABS(value)` returns the non-negative magnitude. Use parentheses to make arithmetic order clear, and do not assume that formatting a decimal value changes how it was stored."
+        },
+        {
+          "type": "sql_example",
+          "title": "Calculate a sale price and its distance from 500",
+          "dialect": "SQLite",
+          "tables": ["products"],
+          "dataset_version": "v1",
+          "query": "SELECT product_id, product_name, price,\n       ROUND(price * 0.90, 2) AS sale_price,\n       ABS(price - 500) AS distance_from_500\nFROM products\nORDER BY product_id\nLIMIT 5;",
+          "explanation": "The example applies a 10% reduction and rounds the displayed sale price to two decimal places. `distance_from_500` is always non-negative.",
+          "output": {
+            "columns": ["product_id", "product_name", "price", "sale_price", "distance_from_500"],
+            "rows": [
+              [1, "AlphaPad", 350.0, 315.0, 150.0],
+              [2, "BetaPhone", 600.0, 540.0, 100.0],
+              [3, "GigaWatch", 220.0, 198.0, 280.0],
+              [4, "ComfyChair", 180.0, 162.0, 320.0],
+              [5, "OakDesk", 420.0, 378.0, 80.0]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "note",
+          "title": "Rounding is not the same as exact decimal storage",
+          "content": "SQLite REAL values use approximate floating-point representation. ROUND is useful for presentation and many calculations, but financial systems often store integer minor units (such as cents) or use a database type with exact decimal semantics."
+        }
+      ]
+    },
+    {
+      "id": "sqlite-date-values",
+      "title": "Work with SQLite date and time values",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "SQLite does not have a dedicated date/time storage class. Dates may be represented as ISO-format text, Julian day numbers, or Unix timestamps. Querio's lesson dataset stores the employee `hire_date` values as `YYYY-MM-DD` text. SQLite's [date and time functions](/learn/glossary/date-time-function), including `DATE`, `DATETIME`, and `STRFTIME`, can parse supported values and return formatted text."
+        },
+        {
+          "type": "sql_example",
+          "title": "Extract the hire year",
+          "dialect": "SQLite",
+          "tables": ["employees"],
+          "dataset_version": "v1",
+          "query": "SELECT emp_id, name, hire_date,\n       STRFTIME('%Y', hire_date) AS hire_year\nFROM employees\nORDER BY hire_date, emp_id\nLIMIT 5;",
+          "explanation": "STRFTIME formats a date using a format token; `%Y` produces the four-digit year as text. The employee ID breaks ties when hire dates match.",
+          "output": {
+            "columns": ["emp_id", "name", "hire_date", "hire_year"],
+            "rows": [
+              [1, "Victor Hale", "2015-01-05", "2015"],
+              [2, "Wendy Cross", "2015-06-01", "2015"],
+              [5, "Sam Ortiz", "2016-02-01", "2016"],
+              [3, "Omar Diaz", "2016-03-15", "2016"],
+              [20, "Nina Petro", "2016-05-01", "2016"]
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "date-ranges",
+      "title": "Filter dates with range boundaries",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Consistently formatted [ISO 8601 dates](/learn/glossary/iso-8601) in `YYYY-MM-DD` form sort chronologically as text. To select one calendar year, use an inclusive start and exclusive start of the next year. This half-open range includes every date in the year without guessing the last time of the final day. Avoid comparing localized date strings or mixing formats."
+        },
+        {
+          "type": "sql_example",
+          "title": "Find employees hired during 2020",
+          "dialect": "SQLite",
+          "tables": ["employees"],
+          "dataset_version": "v1",
+          "query": "SELECT emp_id, name, hire_date\nFROM employees\nWHERE hire_date >= '2020-01-01'\n  AND hire_date < '2021-01-01'\nORDER BY hire_date, emp_id\nLIMIT 5;",
+          "explanation": "The lower boundary includes January 1, 2020; the exclusive upper boundary excludes January 1, 2021. This works with the dataset's consistent year-month-day text dates.",
+          "output": {
+            "columns": ["emp_id", "name", "hire_date"],
+            "rows": [
+              [26, "Skyler Chen", "2020-01-10"],
+              [12, "Ava Sosa", "2020-01-15"],
+              [27, "Emerson Kim", "2020-02-26"],
+              [17, "Owen Hart", "2020-04-01"],
+              [28, "Finley Robinson", "2020-04-08"]
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Date syntax differs across SQL systems",
+          "content": "SQLite uses functions such as STRFTIME; MySQL commonly uses YEAR or DATE_FORMAT, while PostgreSQL supports EXTRACT and formatting functions. The concepts carry across systems, but the syntax and date storage rules may not."
+        },
+        {
+          "type": "exercise",
+          "prompt": "Find the first five employees hired in 2018. Return employee ID, name, and hire date, ordered from earliest to latest; make employees hired on the same date sort consistently.",
+          "hints": [
+            "Filter the text date from 2018-01-01 inclusive to 2019-01-01 exclusive.",
+            "Sort by hire_date and then emp_id before applying LIMIT."
+          ]
+        }
+      ]
+    }
+  ]
+}
