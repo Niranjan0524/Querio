@@ -6,6 +6,7 @@ const LEGACY_PROGRESS_STORE = "question-progress";
 const PROGRESS_STORE = "scoped-question-progress";
 const ATTEMPT_STORE = "question-attempt-outbox";
 export const QUESTION_PROGRESS_UPDATED = "querio-question-progress-updated";
+export const QUESTION_ATTEMPT_RECORDED = "querio-question-attempt-recorded";
 
 export type ProgressScope = { type: "guest" } | { type: "account"; userId: string };
 
@@ -111,6 +112,35 @@ export async function loadPendingQuestionAttempts(scope: ProgressScope): Promise
   }
 }
 
+export async function replaceQuestionProgress(records: QuestionProgress[], scope: ProgressScope): Promise<void> {
+  const database = await openDatabase();
+  const scopeKey = progressScopeKey(scope);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction([PROGRESS_STORE], "readwrite");
+      const store = transaction.objectStore(PROGRESS_STORE);
+      const cursorRequest = store.index("scopeKey").openCursor(IDBKeyRange.only(scopeKey));
+      cursorRequest.onsuccess = () => {
+        const cursor = cursorRequest.result;
+        if (cursor) {
+          cursor.delete();
+          cursor.continue();
+          return;
+        }
+        records.forEach((record) => store.put({ ...record, scopeKey }));
+      };
+      transaction.oncomplete = () => {
+        window.dispatchEvent(new Event(QUESTION_PROGRESS_UPDATED));
+        resolve();
+      };
+      transaction.onerror = () => reject(transaction.error ?? new Error("Unable to refresh local progress."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Unable to refresh local progress."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
 export async function removeSyncedQuestionAttempts(attemptIds: string[]): Promise<void> {
   if (attemptIds.length === 0) return;
   const database = await openDatabase();
@@ -170,6 +200,7 @@ export async function recordQuestionAttempt(
       request.onerror = () => transaction.abort();
       transaction.oncomplete = () => {
         window.dispatchEvent(new Event(QUESTION_PROGRESS_UPDATED));
+        window.dispatchEvent(new Event(QUESTION_ATTEMPT_RECORDED));
         resolve();
       };
       transaction.onerror = () => reject(transaction.error ?? new Error("Unable to save local progress."));

@@ -5,8 +5,9 @@ import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
+import { useAuth } from "@/features/account/auth-context";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
-import { loadQuestionProgress, type QuestionProgress } from "@/features/progress/progress-store";
+import { GUEST_PROGRESS_SCOPE, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
 
 function shortDate(value: string) {
@@ -14,25 +15,45 @@ function shortDate(value: string) {
 }
 
 export function ProgressDashboard() {
-  const [progress, setProgress] = useState<QuestionProgress[]>([]);
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
+  const activeScopeKey = userId ? `account:${userId}` : "guest";
+  const [progressData, setProgressData] = useState<QuestionProgress[]>([]);
+  const [progressDataScope, setProgressDataScope] = useState<string | null>(null);
+  const progress = progressDataScope === activeScopeKey ? progressData : [];
   const [questions, setQuestions] = useState<ReferenceQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
     let active = true;
-    void Promise.all([loadQuestionProgress(), loadReferenceQuestionBank()]).then(([records, bank]) => {
+    const scope: ProgressScope = userId ? { type: "account", userId } : GUEST_PROGRESS_SCOPE;
+    setLoading(true);
+    setError(null);
+    const refreshProgress = () => {
+      void loadQuestionProgress(scope).then((records) => {
+        if (active) { setProgressData(records); setProgressDataScope(activeScopeKey); }
+      }).catch(() => {
+        if (active) { setProgressData([]); setProgressDataScope(activeScopeKey); }
+      });
+    };
+    void Promise.all([loadQuestionProgress(scope), loadReferenceQuestionBank()]).then(([records, bank]) => {
       if (!active) return;
-      setProgress(records);
+      setProgressData(records);
+      setProgressDataScope(activeScopeKey);
       setQuestions(bank.questions);
       setLoading(false);
     }).catch((cause: unknown) => {
       if (!active) return;
       setError(cause instanceof Error ? cause.message : "Unable to load progress from this browser.");
+      setProgressData([]);
+      setProgressDataScope(activeScopeKey);
       setLoading(false);
     });
-    return () => { active = false; };
-  }, []);
+    window.addEventListener(QUESTION_PROGRESS_UPDATED, refreshProgress);
+    return () => { active = false; window.removeEventListener(QUESTION_PROGRESS_UPDATED, refreshProgress); };
+  }, [authLoading, activeScopeKey, userId]);
 
   const solvedIds = useMemo(() => new Set(progress.filter((record) => record.solved).map((record) => record.questionId)), [progress]);
   const attemptedCount = progress.length;

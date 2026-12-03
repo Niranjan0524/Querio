@@ -5,8 +5,9 @@ import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
+import { useAuth } from "@/features/account/auth-context";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
-import { loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type QuestionProgress } from "@/features/progress/progress-store";
+import { GUEST_PROGRESS_SCOPE, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
 import { loadReferenceQuestionBank, type ReferenceQuestionBank } from "@/lib/content";
 
 interface FilterDropdownOption {
@@ -62,6 +63,9 @@ function FilterDropdown({ label, value, options, onChange }: {
 }
 
 export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { id: string; title: string } }) {
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
+  const activeScopeKey = userId ? `account:${userId}` : "guest";
   const [bank, setBank] = useState<ReferenceQuestionBank | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedTopic, setSelectedTopic] = useState("all");
@@ -71,7 +75,9 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
   const [difficulty, setDifficulty] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("source");
-  const [progress, setProgress] = useState<QuestionProgress[]>([]);
+  const [progressData, setProgressData] = useState<QuestionProgress[]>([]);
+  const [progressDataScope, setProgressDataScope] = useState<string | null>(null);
+  const progress = progressDataScope === activeScopeKey ? progressData : [];
   const topicAboutRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -96,12 +102,14 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
   }, []);
 
   useEffect(() => {
+    if (authLoading) return;
     let active = true;
+    const activeScope: ProgressScope = userId ? { type: "account", userId } : GUEST_PROGRESS_SCOPE;
     const refreshProgress = () => {
-      void loadQuestionProgress().then((records) => {
-        if (active) setProgress(records);
+      void loadQuestionProgress(activeScope).then((records) => {
+        if (active) { setProgressData(records); setProgressDataScope(activeScopeKey); }
       }).catch(() => {
-        if (active) setProgress([]);
+        if (active) { setProgressData([]); setProgressDataScope(activeScopeKey); }
       });
     };
     const onVisible = () => {
@@ -120,7 +128,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
       window.removeEventListener(QUESTION_PROGRESS_UPDATED, refreshProgress);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [authLoading, activeScopeKey, userId]);
 
   useEffect(() => {
     let active = true;

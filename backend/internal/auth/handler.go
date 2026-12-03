@@ -99,6 +99,10 @@ func (h *Handler) RequireUser(next http.Handler) http.Handler {
 			writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
 			return
 		}
+		if expectedUser := r.Header.Get("X-Querio-Expected-User"); expectedUser != "" && expectedUser != user.ID {
+			writeError(w, http.StatusConflict, "session_changed", "The active account changed. Refresh and try again.")
+			return
+		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), sessionUserContextKey{}, user)))
 	})
 }

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadDatasetManifest, type DatasetManifest, type ReferenceQuestion } from "@/lib/content";
 import { recordQuestionAttempt } from "@/features/progress/progress-store";
+import type { ProgressScope } from "@/features/progress/progress-store";
+import { useAuth } from "@/features/account/auth-context";
 import { trackAnalyticsEvent } from "@/features/analytics/analytics";
 import { DatabasePanel, PlaygroundCard, type PracticeEngineState, type PracticeQueryOutput } from "./workspace-panels";
 import { QuestionContextTabs } from "./question-context-tabs";
@@ -41,6 +43,9 @@ function relatedTableNames(question: ReferenceQuestion | null, groups: DatasetMa
 }
 
 export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
+  const { user } = useAuth();
+  const progressScopeRef = useRef<ProgressScope>({ type: "guest" });
+  progressScopeRef.current = user ? { type: "account", userId: user.id } : { type: "guest" };
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | null>(null);
   const expectedTimeoutRef = useRef<number | null>(null);
@@ -238,11 +243,11 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         }
       }
       if (question && message.type === "query_result") {
-        void recordQuestionAttempt(question).catch(() => {});
+        void recordQuestionAttempt(question, false, progressScopeRef.current).catch(() => {});
       } else if (question && message.type === "answer_check_result") {
-        void recordQuestionAttempt(question, message.correct).catch(() => {});
+        void recordQuestionAttempt(question, message.correct, progressScopeRef.current).catch(() => {});
       } else if (question && message.type === "answer_check_error" && message.candidate) {
-        void recordQuestionAttempt(question).catch(() => {});
+        void recordQuestionAttempt(question, false, progressScopeRef.current).catch(() => {});
       }
     };
 

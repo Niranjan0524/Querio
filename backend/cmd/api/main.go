@@ -109,7 +109,7 @@ func corsMiddleware(allowedOrigin string, next http.Handler) http.Handler {
 			if origin == allowedOrigin {
 				w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
 				w.Header().Set("Access-Control-Allow-Credentials", "true")
-				w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+				w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Querio-Expected-User")
 				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 			} else {
 				http.Error(w, "origin not allowed", http.StatusForbidden)
