@@ -4,6 +4,7 @@ import { LearnNavLink } from "@/components/learn-nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnSectionNavigation } from "@/components/learn-section-navigation";
 import { LearnCourseIndex } from "@/components/learn-course-index";
+import syntaxStyles from "./learn-syntax.module.css";
 import { LearnSqlResult } from "@/components/learn-sql-result";
 import { CopySqlButton } from "@/components/copy-sql-button";
 import { courseModules, getCourseIndex, getLesson, type LessonBlock } from "@/lib/learning-content";
@@ -68,6 +69,13 @@ function SqlCode({ query }: { query: string }) {
 
 function LessonBlockView({ block, returnTo }: { block: LessonBlock; returnTo: string }) {
   if (block.type === "markdown" && block.content) return <p className="learn-prose">{inlineContent(block.content, returnTo)}</p>;
+  if (block.type === "syntax" && block.syntax) return (
+    <div className={syntaxStyles.card}>
+      <div className={syntaxStyles.heading}><div><span className="learn-example-kicker">SYNTAX</span><h3>{block.title ?? "General form"}</h3></div><div className="learn-example-tools"><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span><CopySqlButton query={block.syntax} /></div></div>
+      <SqlCode query={block.syntax} />
+      {block.explanation && <p className={syntaxStyles.explanation}>{inlineContent(block.explanation, returnTo)}</p>}
+    </div>
+  );
   if ((block.type === "callout" || block.type === "exercise") && (block.content || block.prompt)) {
     const content = block.content ?? block.prompt ?? "";
     return <aside className={`learn-callout learn-callout-${block.tone ?? "exercise"}`}><strong>{block.title ?? (block.type === "exercise" ? "Try it" : "A useful note")}</strong><p>{inlineContent(content, returnTo)}</p>{block.hints?.length ? <details><summary>Show a hint</summary><ul>{block.hints.map((hint) => <li key={hint}>{inlineContent(hint, returnTo)}</li>)}</ul></details> : null}</aside>;

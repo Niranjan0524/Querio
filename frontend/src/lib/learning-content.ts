@@ -15,7 +15,7 @@ export interface CourseModule {
 }
 
 export interface LessonBlock {
-  type: "markdown" | "callout" | "sql_example" | "sql_reference" | "exercise";
+  type: "markdown" | "callout" | "sql_example" | "sql_reference" | "syntax" | "exercise";
   content?: string;
   title?: string;
   tone?: string;
@@ -23,6 +23,7 @@ export interface LessonBlock {
   dataset_version?: string;
   tables?: string[];
   query?: string;
+  syntax?: string;
   explanation?: string;
   output?: { columns: string[]; rows: (string | number | boolean | null)[][]; truncated: boolean };
   prompt?: string;
