@@ -50,13 +50,20 @@ type attemptDocument struct {
 }
 
 type importRequest struct {
-	ImportID string             `json:"importId"`
+	Decision string             `json:"decision"`
 	Progress []QuestionProgress `json:"progress"`
 }
 
 type importDocument struct {
 	UserID    primitive.ObjectID `bson:"user_id"`
 	ImportID  string             `bson:"import_id"`
+	Progress  []QuestionProgress `bson:"progress"`
+	CreatedAt time.Time          `bson:"created_at"`
+}
+
+type importDecisionDocument struct {
+	UserID    primitive.ObjectID `bson:"user_id"`
+	Decision  string             `bson:"decision"`
 	Progress  []QuestionProgress `bson:"progress"`
 	CreatedAt time.Time          `bson:"created_at"`
 }
@@ -90,12 +97,39 @@ func (h *Handler) getProgress(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "internal_error", "Unable to load account progress.")
 		return
 	}
+	decision, err := h.readImportDecision(r, userID, progressByQuestion)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "internal_error", "Unable to load account progress.")
+		return
+	}
 	progress := make([]QuestionProgress, 0, len(progressByQuestion))
 	for _, record := range progressByQuestion {
 		progress = append(progress, record)
 	}
 	sort.Slice(progress, func(i, j int) bool { return progress[i].QuestionID < progress[j].QuestionID })
-	writeJSON(w, http.StatusOK, map[string]any{"progress": progress})
+	writeJSON(w, http.StatusOK, map[string]any{"progress": progress, "importDecision": decision})
+}
+
+func (h *Handler) readImportDecision(r *http.Request, userID primitive.ObjectID, result map[string]QuestionProgress) (string, error) {
+	var decision importDecisionDocument
+	err := h.db.Collection("question_progress_import_decisions").FindOne(r.Context(), bson.M{"user_id": userID}).Decode(&decision)
+	if err == nil {
+		if decision.Decision == "imported" {
+			mergeProgress(result, decision.Progress)
+		}
+		return decision.Decision, nil
+	}
+	if !errors.Is(err, mongo.ErrNoDocuments) {
+		return "", err
+	}
+	legacyCount, err := h.db.Collection("question_progress_imports").CountDocuments(r.Context(), bson.M{"user_id": userID})
+	if err != nil {
+		return "", err
+	}
+	if legacyCount > 0 {
+		return "imported", nil
+	}
+	return "", nil
 }
 
 func (h *Handler) readAttempts(r *http.Request, filter bson.M, result map[string]QuestionProgress) error {
@@ -137,25 +171,29 @@ func (h *Handler) readImports(r *http.Request, filter bson.M, result map[string]
 		if err := cursor.Decode(&imported); err != nil {
 			return err
 		}
-		for _, incoming := range imported.Progress {
-			record, exists := result[incoming.QuestionID]
-			if !exists {
-				result[incoming.QuestionID] = incoming
-				continue
-			}
-			record.Title, record.Topic = incoming.Title, incoming.Topic
-			record.Attempted = record.Attempted || incoming.Attempted
-			record.Solved = record.Solved || incoming.Solved
-			record.AttemptCount += incoming.AttemptCount
-			record.FirstAttemptAt = earliest(record.FirstAttemptAt, incoming.FirstAttemptAt)
-			record.LastAttemptAt = latest(record.LastAttemptAt, incoming.LastAttemptAt)
-			if incoming.SolvedAt != nil {
-				record.SolvedAt = earliestPointer(record.SolvedAt, *incoming.SolvedAt)
-			}
-			result[incoming.QuestionID] = record
-		}
+		mergeProgress(result, imported.Progress)
 	}
 	return cursor.Err()
+}
+
+func mergeProgress(result map[string]QuestionProgress, incomingRecords []QuestionProgress) {
+	for _, incoming := range incomingRecords {
+		record, exists := result[incoming.QuestionID]
+		if !exists {
+			result[incoming.QuestionID] = incoming
+			continue
+		}
+		record.Title, record.Topic = incoming.Title, incoming.Topic
+		record.Attempted = record.Attempted || incoming.Attempted
+		record.Solved = record.Solved || incoming.Solved
+		record.AttemptCount += incoming.AttemptCount
+		record.FirstAttemptAt = earliest(record.FirstAttemptAt, incoming.FirstAttemptAt)
+		record.LastAttemptAt = latest(record.LastAttemptAt, incoming.LastAttemptAt)
+		if incoming.SolvedAt != nil {
+			record.SolvedAt = earliestPointer(record.SolvedAt, *incoming.SolvedAt)
+		}
+		result[incoming.QuestionID] = record
+	}
 }
 
 func (h *Handler) recordAttempts(w http.ResponseWriter, r *http.Request) {
@@ -197,8 +235,8 @@ func (h *Handler) importProgress(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &input) {
 		return
 	}
-	input.ImportID = strings.TrimSpace(input.ImportID)
-	if input.ImportID == "" || len(input.ImportID) > 100 || len(input.Progress) > 5000 {
+	input.Decision = strings.TrimSpace(input.Decision)
+	if (input.Decision != "imported" && input.Decision != "kept_separate") || len(input.Progress) > 5000 || (input.Decision == "kept_separate" && len(input.Progress) != 0) {
 		writeError(w, http.StatusBadRequest, "invalid_import", "The progress import is invalid.")
 		return
 	}
@@ -208,13 +246,22 @@ func (h *Handler) importProgress(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	doc := importDocument{UserID: userID, ImportID: input.ImportID, Progress: input.Progress, CreatedAt: time.Now().UTC()}
-	_, err := h.db.Collection("question_progress_imports").InsertOne(r.Context(), doc)
+	doc := importDecisionDocument{UserID: userID, Decision: input.Decision, Progress: input.Progress, CreatedAt: time.Now().UTC()}
+	_, err := h.db.Collection("question_progress_import_decisions").InsertOne(r.Context(), doc)
 	if err != nil && !mongo.IsDuplicateKeyError(err) {
 		writeError(w, http.StatusInternalServerError, "internal_error", "Unable to import browser progress.")
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	var stored importDecisionDocument
+	if err := h.db.Collection("question_progress_import_decisions").FindOne(r.Context(), bson.M{"user_id": userID}).Decode(&stored); err != nil {
+		writeError(w, http.StatusInternalServerError, "internal_error", "Unable to confirm the progress import.")
+		return
+	}
+	if stored.Decision != input.Decision {
+		writeError(w, http.StatusConflict, "decision_resolved", "A progress import decision was already saved for this account.")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"decision": stored.Decision})
 }
 
 func currentUserID(w http.ResponseWriter, r *http.Request) (primitive.ObjectID, bool) {
