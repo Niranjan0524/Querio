@@ -37,21 +37,54 @@
           "content": "A [database](/learn/glossary/database) contains related [tables](/learn/glossary/table). Each table holds records of one kind. A [row](/learn/glossary/row) is one record; a [column](/learn/glossary/column) is one named attribute shared by the rows. For example, `customers` has columns such as `customer_id`, `name`, `city`, and `signup_date`."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Read selected columns from a table",
+          "syntax": "SELECT column_name, another_column\nFROM table_name;",
+          "explanation": "Replace the column names with columns in the table and use the table's name after FROM."
+        },
+        {
           "type": "sql_example",
           "title": "Inspect a few customers",
           "dialect": "SQLite",
-          "tables": ["customers"],
+          "tables": [
+            "customers"
+          ],
           "dataset_version": "v1",
           "query": "SELECT customer_id, name, city\nFROM customers\nORDER BY customer_id\nLIMIT 5;",
           "explanation": "The result has three columns. Each result row represents one customer, and the ascending customer_id order makes this preview repeatable.",
           "output": {
-            "columns": ["customer_id", "name", "city"],
+            "columns": [
+              "customer_id",
+              "name",
+              "city"
+            ],
             "rows": [
-              [1, "Amira", "Toronto"],
-              [2, "Ben", "Toronto"],
-              [3, "Chen", "Ottawa"],
-              [4, "Dana", "Calgary"],
-              [5, "Elif", "Toronto"]
+              [
+                1,
+                "Amira",
+                "Toronto"
+              ],
+              [
+                2,
+                "Ben",
+                "Toronto"
+              ],
+              [
+                3,
+                "Chen",
+                "Ottawa"
+              ],
+              [
+                4,
+                "Dana",
+                "Calgary"
+              ],
+              [
+                5,
+                "Elif",
+                "Toronto"
+              ]
             ],
             "truncated": false
           }
@@ -71,6 +104,13 @@
           "tone": "tip",
           "title": "Start by checking the schema",
           "content": "Before writing a query, look up the exact table and column names, then note which key columns connect the tables you need. Do not assume that similarly named columns mean the same thing."
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Define a primary key and a foreign key",
+          "syntax": "CREATE TABLE child_table (\n  id INTEGER PRIMARY KEY,\n  parent_id INTEGER REFERENCES parent_table(id)\n);",
+          "explanation": "A primary key identifies each row. A foreign key points to a key in another table."
         }
       ]
     },
@@ -89,6 +129,13 @@
             "Start with the `customers` table and look for its identifier column.",
             "Check the `accounts` table for a column that stores a customer identifier."
           ]
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Read a query from source to result",
+          "syntax": "SELECT column_names\nFROM table_name\nWHERE row_condition\nORDER BY sort_column\nLIMIT row_count;",
+          "explanation": "A clause can be left out when it is not needed. SQL keywords are often capitalized to make each part easier to spot."
         }
       ]
     }

@@ -24,6 +24,13 @@ Supported version 1 blocks:
 - `sql_example`: a SQLite query, table references, explanation, and an exact output snapshot.
 - `sql_reference`: a display-only SQL statement for DDL, DML, transaction control, or engine-specific diagnostics. Its context identifies illustrative tables or a reference to the bundled schema; it must not be run against the course dataset.
 - `exercise`: a practice prompt with optional progressive hints; do not embed the solution in the prompt.
+- `syntax`: the general form of a SQL pattern, shown before its worked example.
+
+## Teaching order and readability
+
+Build each lesson as short sections, one idea at a time. Start with a plain-language explanation, show a `syntax` block for the new SQL pattern, then show a worked `sql_example` or `sql_reference` that uses it. When a section teaches two distinct forms, give each form its own syntax block immediately before its example. Explain unfamiliar terms in context and link to the glossary when it offers a fuller definition. Keep paragraphs focused; use callouts for a specific tip or common mistake, and finish with an exercise when learners can apply the idea.
+
+The course index's `preview_topics` are the short SQL attributes learners see when they hover or focus a lesson title. List the concrete concepts taught there (for example `LEFT JOIN`, `RIGHT JOIN`, and `CROSS JOIN`), rather than repeating the lesson title.
 
 Glossary links use the stable route form `/learn/glossary/<term-id>`, for example `[primary key](/learn/glossary/primary-key)`. Link targets must exist in `glossary.json`. SQL is stored as plain text in `query` or `statement`; rendering and syntax highlighting belong to the UI.
 
@@ -40,9 +47,9 @@ For a conceptual illustration that does not use the practice database, use a SQL
 3. Verify every query and output against the named dataset version. A lesson change must not silently change an expected result.
 4. Use `sql_reference` for mutating, schema-changing, transaction-control, or engine-specific diagnostic examples. These snippets are display-only and must never be executed against the bundled practice database.
 5. Give every lesson, section, module, and glossary entry a stable lowercase kebab-case ID. Avoid reusing IDs after removal.
-6. Prefer short explanations followed by examples. Explain behavior and the reason for a clause, not just its spelling.
+6. For each new SQL concept, show its syntax before the worked example. Explain behavior and the reason for a clause, not just its spelling.
 7. Use glossary links for concepts that receive a fuller definition elsewhere; keep the link text meaningful when read aloud.
 8. Add a prerequisite only when a learner needs that earlier lesson to understand the new one.
 9. Keep editorial content independent of React, CSS classes, component names, and route implementation details.
 
-The lesson JSON must conform to `lesson.schema.json`. Content validation should additionally check course references, unique IDs, glossary links, SQL execution, and equality between stored output snapshots and SQLite results.
+The lesson JSON must conform to `lesson.schema.json`. Content validation should additionally check course references, unique IDs, glossary links, syntax-before-example ordering, SQL execution, and equality between stored output snapshots and SQLite results.

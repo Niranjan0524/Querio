@@ -5,7 +5,9 @@
   "order": 7,
   "title": "Aggregating data",
   "summary": "Summarize rows with aggregate functions, group by dimensions, filter groups, and calculate conditional totals.",
-  "prerequisites": ["filtering-rows"],
+  "prerequisites": [
+    "filtering-rows"
+  ],
   "learning_goals": [
     "Use COUNT, SUM, AVG, MIN, and MAX and understand how they handle NULL values.",
     "Group rows by one or more columns and distinguish WHERE from HAVING.",
@@ -21,17 +23,38 @@
           "content": "An [aggregate function](/learn/glossary/aggregate-function) summarizes values across rows. `COUNT(*)` counts every input row. `COUNT(column)` counts only rows where that column is not NULL; `COUNT(DISTINCT column)` counts distinct non-NULL values. `SUM` and `AVG` operate on non-NULL inputs, as do `MIN` and `MAX`. When no non-NULL input exists, COUNT returns zero, while SUM and AVG return NULL."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Summarize values across rows",
+          "syntax": "SELECT COUNT(*),\n       COUNT(column_name),\n       SUM(number_column),\n       AVG(number_column),\n       MIN(number_column),\n       MAX(number_column)\nFROM table_name;",
+          "explanation": "COUNT(*) counts rows. The other functions ignore NULL inputs; COUNT(column_name) counts only non-NULL values."
+        },
+        {
           "type": "sql_example",
           "title": "Summarize employee salaries and manager assignments",
           "dialect": "SQLite",
-          "tables": ["employees"],
+          "tables": [
+            "employees"
+          ],
           "dataset_version": "v1",
           "query": "SELECT COUNT(*) AS employee_rows,\n       COUNT(manager_id) AS employees_with_manager,\n       ROUND(AVG(salary), 2) AS average_salary,\n       MIN(salary) AS lowest_salary,\n       MAX(salary) AS highest_salary\nFROM employees;",
           "explanation": "There are 75 employee rows, but only 74 have a manager_id. COUNT(manager_id) excludes the NULL manager value. The other aggregates summarize salary values across all rows.",
           "output": {
-            "columns": ["employee_rows", "employees_with_manager", "average_salary", "lowest_salary", "highest_salary"],
+            "columns": [
+              "employee_rows",
+              "employees_with_manager",
+              "average_salary",
+              "lowest_salary",
+              "highest_salary"
+            ],
             "rows": [
-              [75, 74, 85613.33, 52000, 150000]
+              [
+                75,
+                74,
+                85613.33,
+                52000,
+                150000
+              ]
             ],
             "truncated": false
           }
@@ -47,21 +70,60 @@
           "content": "[GROUP BY](/learn/glossary/group-by) creates one group for each distinct combination of the listed grouping values. Aggregate functions then calculate a result for each group. To group by multiple columns, list each column separated by commas. In a portable grouped query, every selected expression should either be grouped or aggregated; SQLite can accept some ungrouped columns but may choose an arbitrary value for them."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Calculate one summary per group",
+          "syntax": "SELECT grouping_column, COUNT(*) AS row_count\nFROM table_name\nGROUP BY grouping_column;",
+          "explanation": "Add more grouping columns after commas. Every selected value should be grouped or calculated by an aggregate."
+        },
+        {
           "type": "sql_example",
           "title": "Summarize orders per customer",
           "dialect": "SQLite",
-          "tables": ["orders"],
+          "tables": [
+            "orders"
+          ],
           "dataset_version": "v1",
           "query": "SELECT customer_id,\n       COUNT(*) AS order_count,\n       ROUND(SUM(amount), 2) AS total_spend,\n       ROUND(AVG(amount), 2) AS average_order\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2\nORDER BY total_spend DESC, customer_id\nLIMIT 5;",
           "explanation": "The result has one row per customer with orders. COUNT, SUM, and AVG summarize each customer's group. HAVING keeps only groups with at least two orders; the final sort and limit show the five largest totals.",
           "output": {
-            "columns": ["customer_id", "order_count", "total_spend", "average_order"],
+            "columns": [
+              "customer_id",
+              "order_count",
+              "total_spend",
+              "average_order"
+            ],
             "rows": [
-              [1, 10, 4170.0, 417.0],
-              [7, 8, 3380.0, 422.5],
-              [6, 4, 1515.0, 378.75],
-              [9, 4, 880.0, 220.0],
-              [5, 2, 660.0, 330.0]
+              [
+                1,
+                10,
+                4170,
+                417
+              ],
+              [
+                7,
+                8,
+                3380,
+                422.5
+              ],
+              [
+                6,
+                4,
+                1515,
+                378.75
+              ],
+              [
+                9,
+                4,
+                880,
+                220
+              ],
+              [
+                5,
+                2,
+                660,
+                330
+              ]
             ],
             "truncated": false
           }
@@ -89,6 +151,13 @@
             "Use an inclusive lower date and exclusive upper date in WHERE on order_date.",
             "Group by customer_id, then use HAVING COUNT(*) >= 3."
           ]
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Filter source rows and then filter groups",
+          "syntax": "SELECT grouping_column, COUNT(*) AS row_count\nFROM table_name\nWHERE row_condition\nGROUP BY grouping_column\nHAVING COUNT(*) >= minimum_count;",
+          "explanation": "WHERE filters rows before grouping; HAVING filters the grouped results."
         }
       ]
     },
@@ -101,21 +170,60 @@
           "content": "[Conditional aggregation](/learn/glossary/conditional-aggregation) places a CASE expression inside an aggregate. For a conditional count, sum 1 for matching rows and 0 for the rest. For a conditional total, return the amount for matching rows and 0 otherwise. This lets one grouped query produce several related measures."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Count matching rows inside each group",
+          "syntax": "SUM(CASE WHEN condition THEN 1 ELSE 0 END)",
+          "explanation": "The CASE expression contributes 1 for a match and 0 otherwise; SUM adds those contributions."
+        },
+        {
           "type": "sql_example",
           "title": "Count discounted orders by sales representative",
           "dialect": "SQLite",
-          "tables": ["orders"],
+          "tables": [
+            "orders"
+          ],
           "dataset_version": "v1",
           "query": "SELECT rep_id,\n       COUNT(*) AS order_count,\n       SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) AS discounted_orders,\n       ROUND(SUM(CASE WHEN discount > 0 THEN amount ELSE 0 END), 2) AS discounted_order_value\nFROM orders\nGROUP BY rep_id\nORDER BY rep_id\nLIMIT 5;",
           "explanation": "Each representative gets one result row. The CASE expression contributes 1 only for orders with a positive discount and contributes the order amount to the conditional total only for those same orders.",
           "output": {
-            "columns": ["rep_id", "order_count", "discounted_orders", "discounted_order_value"],
+            "columns": [
+              "rep_id",
+              "order_count",
+              "discounted_orders",
+              "discounted_order_value"
+            ],
             "rows": [
-              [16, 16, 3, 1400.52],
-              [17, 13, 5, 2952.43],
-              [18, 12, 4, 1365.62],
-              [19, 3, 2, 1275.21],
-              [20, 10, 3, 2736.06]
+              [
+                16,
+                16,
+                3,
+                1400.52
+              ],
+              [
+                17,
+                13,
+                5,
+                2952.43
+              ],
+              [
+                18,
+                12,
+                4,
+                1365.62
+              ],
+              [
+                19,
+                3,
+                2,
+                1275.21
+              ],
+              [
+                20,
+                10,
+                3,
+                2736.06
+              ]
             ],
             "truncated": false
           }

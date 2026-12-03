@@ -5,7 +5,10 @@
   "order": 12,
   "title": "Window functions",
   "summary": "Rank rows, compare neighboring values, and calculate running or moving summaries while keeping row-level detail.",
-  "prerequisites": ["aggregation", "common-table-expressions"],
+  "prerequisites": [
+    "aggregation",
+    "common-table-expressions"
+  ],
   "learning_goals": [
     "Define a window with OVER, PARTITION BY, and an ordering.",
     "Use ROW_NUMBER, RANK, and DENSE_RANK and explain how ties affect each result.",
@@ -25,6 +28,13 @@
           "tone": "note",
           "title": "Window order does not sort the final result",
           "content": "The ORDER BY inside OVER controls the calculation. Add a separate query-level ORDER BY when the displayed rows must appear in a particular order."
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Calculate across a window and keep each row",
+          "syntax": "SELECT columns,\n       aggregate_function(value) OVER (\n         PARTITION BY group_column\n         ORDER BY sort_column\n       ) AS window_value\nFROM table_name;",
+          "explanation": "A window function adds a result to each input row; GROUP BY instead combines rows into summaries."
         }
       ]
     },
@@ -37,24 +47,96 @@
           "content": "`ROW_NUMBER()` assigns a unique sequence number. [`RANK()` and `DENSE_RANK()`](/learn/glossary/rank-functions) give tied values the same rank; RANK leaves a gap after a tie, while DENSE_RANK does not. Use a tie-breaker in ROW_NUMBER's ordering when you need a repeatable choice. For RANK and DENSE_RANK, leave tie-breakers out of the window ordering when equal values should remain peers."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Assign a position or rank within each group",
+          "syntax": "ROW_NUMBER() OVER (\n  PARTITION BY group_column\n  ORDER BY sort_value DESC, unique_id\n)",
+          "explanation": "ROW_NUMBER assigns a unique position. Use RANK or DENSE_RANK when equal sort values should tie."
+        },
+        {
           "type": "sql_example",
           "title": "Compare ranking functions within a department",
           "dialect": "SQLite",
-          "tables": ["employees"],
+          "tables": [
+            "employees"
+          ],
           "dataset_version": "v1",
           "query": "SELECT emp_id, name, salary,\n       ROW_NUMBER() OVER (\n         PARTITION BY department_id\n         ORDER BY salary DESC, emp_id\n       ) AS row_num,\n       RANK() OVER (\n         PARTITION BY department_id\n         ORDER BY salary DESC\n       ) AS salary_rank,\n       DENSE_RANK() OVER (\n         PARTITION BY department_id\n         ORDER BY salary DESC\n       ) AS dense_rank\nFROM employees\nWHERE department_id = 1\nORDER BY salary DESC, emp_id\nLIMIT 8;",
           "explanation": "Both employees earning 95000 tie at rank 4. RANK skips rank 5, while DENSE_RANK assigns the next distinct salary rank 5. ROW_NUMBER still assigns separate row numbers using emp_id as a tie-breaker.",
           "output": {
-            "columns": ["emp_id", "name", "salary", "row_num", "salary_rank", "dense_rank"],
+            "columns": [
+              "emp_id",
+              "name",
+              "salary",
+              "row_num",
+              "salary_rank",
+              "dense_rank"
+            ],
             "rows": [
-              [1, "Victor Hale", 150000, 1, 1, 1],
-              [2, "Wendy Cross", 120000, 2, 2, 2],
-              [11, "Noah Reed", 99000, 3, 3, 3],
-              [5, "Sam Ortiz", 95000, 4, 4, 4],
-              [6, "Lena Park", 95000, 5, 4, 4],
-              [10, "David Kim", 82000, 6, 6, 5],
-              [12, "Ava Sosa", 76000, 7, 7, 6],
-              [13, "Liam Fox", 72000, 8, 8, 7]
+              [
+                1,
+                "Victor Hale",
+                150000,
+                1,
+                1,
+                1
+              ],
+              [
+                2,
+                "Wendy Cross",
+                120000,
+                2,
+                2,
+                2
+              ],
+              [
+                11,
+                "Noah Reed",
+                99000,
+                3,
+                3,
+                3
+              ],
+              [
+                5,
+                "Sam Ortiz",
+                95000,
+                4,
+                4,
+                4
+              ],
+              [
+                6,
+                "Lena Park",
+                95000,
+                5,
+                4,
+                4
+              ],
+              [
+                10,
+                "David Kim",
+                82000,
+                6,
+                6,
+                5
+              ],
+              [
+                12,
+                "Ava Sosa",
+                76000,
+                7,
+                7,
+                6
+              ],
+              [
+                13,
+                "Liam Fox",
+                72000,
+                8,
+                8,
+                7
+              ]
             ],
             "truncated": false
           }
@@ -70,43 +152,131 @@
           "content": "A [window frame](/learn/glossary/window-frame) determines which rows in the ordered partition contribute to a calculation for the current row. For a row-by-row running total, explicitly write `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Including a stable second sort key avoids ambiguous order when dates tie."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Add values from the start through the current row",
+          "syntax": "SUM(value) OVER (\n  PARTITION BY group_column\n  ORDER BY date_column, unique_id\n  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n)",
+          "explanation": "The frame begins at the first row in the partition and ends at the current row."
+        },
+        {
           "type": "sql_example",
           "title": "Calculate a running transaction total",
           "dialect": "SQLite",
-          "tables": ["transactions"],
+          "tables": [
+            "transactions"
+          ],
           "dataset_version": "v1",
           "query": "SELECT transaction_id, transaction_date, amount,\n       ROUND(SUM(amount) OVER (\n         PARTITION BY account_id\n         ORDER BY transaction_date, transaction_id\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ), 2) AS running_total\nFROM transactions\nWHERE account_id = 101\nORDER BY transaction_date, transaction_id\nLIMIT 6;",
           "explanation": "The window restarts for each account and includes every earlier transaction plus the current row. The visible input is restricted to account 101 before the window calculation.",
           "output": {
-            "columns": ["transaction_id", "transaction_date", "amount", "running_total"],
+            "columns": [
+              "transaction_id",
+              "transaction_date",
+              "amount",
+              "running_total"
+            ],
             "rows": [
-              [9002, "2026-01-02", 66.53, 66.53],
-              [9000, "2026-01-16", 436.04, 502.57],
-              [9001, "2026-01-21", 331.35, 833.92],
-              [9004, "2026-02-03", 695.94, 1529.86],
-              [9005, "2026-02-13", 220.97, 1750.83],
-              [9003, "2026-02-20", 226.67, 1977.5]
+              [
+                9002,
+                "2026-01-02",
+                66.53,
+                66.53
+              ],
+              [
+                9000,
+                "2026-01-16",
+                436.04,
+                502.57
+              ],
+              [
+                9001,
+                "2026-01-21",
+                331.35,
+                833.92
+              ],
+              [
+                9004,
+                "2026-02-03",
+                695.94,
+                1529.86
+              ],
+              [
+                9005,
+                "2026-02-13",
+                220.97,
+                1750.83
+              ],
+              [
+                9003,
+                "2026-02-20",
+                226.67,
+                1977.5
+              ]
             ],
             "truncated": false
           }
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Average the current row and two preceding rows",
+          "syntax": "AVG(value) OVER (\n  PARTITION BY group_column\n  ORDER BY date_column, unique_id\n  ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n)",
+          "explanation": "This is a three-row moving window once two preceding rows are available."
+        },
+        {
           "type": "sql_example",
           "title": "Calculate a three-row moving average",
           "dialect": "SQLite",
-          "tables": ["transactions"],
+          "tables": [
+            "transactions"
+          ],
           "dataset_version": "v1",
           "query": "SELECT transaction_id, transaction_date, amount,\n       ROUND(AVG(amount) OVER (\n         PARTITION BY account_id\n         ORDER BY transaction_date, transaction_id\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n       ), 2) AS moving_average\nFROM transactions\nWHERE account_id = 101\nORDER BY transaction_date, transaction_id\nLIMIT 6;",
           "explanation": "The frame includes the current transaction and up to two preceding transactions in this account's date ordering. Near the start of a partition, the frame contains fewer than three rows.",
           "output": {
-            "columns": ["transaction_id", "transaction_date", "amount", "moving_average"],
+            "columns": [
+              "transaction_id",
+              "transaction_date",
+              "amount",
+              "moving_average"
+            ],
             "rows": [
-              [9002, "2026-01-02", 66.53, 66.53],
-              [9000, "2026-01-16", 436.04, 251.29],
-              [9001, "2026-01-21", 331.35, 277.97],
-              [9004, "2026-02-03", 695.94, 487.78],
-              [9005, "2026-02-13", 220.97, 416.09],
-              [9003, "2026-02-20", 226.67, 381.19]
+              [
+                9002,
+                "2026-01-02",
+                66.53,
+                66.53
+              ],
+              [
+                9000,
+                "2026-01-16",
+                436.04,
+                251.29
+              ],
+              [
+                9001,
+                "2026-01-21",
+                331.35,
+                277.97
+              ],
+              [
+                9004,
+                "2026-02-03",
+                695.94,
+                487.78
+              ],
+              [
+                9005,
+                "2026-02-13",
+                220.97,
+                416.09
+              ],
+              [
+                9003,
+                "2026-02-20",
+                226.67,
+                381.19
+              ]
             ],
             "truncated": false
           }
@@ -122,22 +292,73 @@
           "content": "[`LAG()` and `LEAD()`](/learn/glossary/lag-lead) return a value from the previous or next row in the ordered partition without joining the table to itself. The first row has no previous value, so LAG returns NULL unless a fallback is supplied. Use these functions for changes over time, gaps, and sequence comparisons."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Read a value from the prior or next row",
+          "syntax": "LAG(value) OVER (\n  PARTITION BY group_column\n  ORDER BY date_column, unique_id\n)\nLEAD(value) OVER (\n  PARTITION BY group_column\n  ORDER BY date_column, unique_id\n)",
+          "explanation": "LAG reads from an earlier row; LEAD reads from a later row. The first or last row may have no neighbor and return NULL."
+        },
+        {
           "type": "sql_example",
           "title": "Compare each transaction with the prior one",
           "dialect": "SQLite",
-          "tables": ["transactions"],
+          "tables": [
+            "transactions"
+          ],
           "dataset_version": "v1",
           "query": "SELECT transaction_id, transaction_date, amount,\n       LAG(amount) OVER (\n         PARTITION BY account_id\n         ORDER BY transaction_date, transaction_id\n       ) AS previous_amount,\n       ROUND(amount - LAG(amount) OVER (\n         PARTITION BY account_id\n         ORDER BY transaction_date, transaction_id\n       ), 2) AS change_from_previous\nFROM transactions\nWHERE account_id = 101\nORDER BY transaction_date, transaction_id\nLIMIT 6;",
           "explanation": "The first transaction has no predecessor, so both prior amount and change are NULL. Later rows compare each amount with the preceding transaction for the same account.",
           "output": {
-            "columns": ["transaction_id", "transaction_date", "amount", "previous_amount", "change_from_previous"],
+            "columns": [
+              "transaction_id",
+              "transaction_date",
+              "amount",
+              "previous_amount",
+              "change_from_previous"
+            ],
             "rows": [
-              [9002, "2026-01-02", 66.53, null, null],
-              [9000, "2026-01-16", 436.04, 66.53, 369.51],
-              [9001, "2026-01-21", 331.35, 436.04, -104.69],
-              [9004, "2026-02-03", 695.94, 331.35, 364.59],
-              [9005, "2026-02-13", 220.97, 695.94, -474.97],
-              [9003, "2026-02-20", 226.67, 220.97, 5.7]
+              [
+                9002,
+                "2026-01-02",
+                66.53,
+                null,
+                null
+              ],
+              [
+                9000,
+                "2026-01-16",
+                436.04,
+                66.53,
+                369.51
+              ],
+              [
+                9001,
+                "2026-01-21",
+                331.35,
+                436.04,
+                -104.69
+              ],
+              [
+                9004,
+                "2026-02-03",
+                695.94,
+                331.35,
+                364.59
+              ],
+              [
+                9005,
+                "2026-02-13",
+                220.97,
+                695.94,
+                -474.97
+              ],
+              [
+                9003,
+                "2026-02-20",
+                226.67,
+                220.97,
+                5.7
+              ]
             ],
             "truncated": false
           }

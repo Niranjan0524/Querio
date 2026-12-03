@@ -69,6 +69,14 @@ for (const module of course.modules) {
     for (const section of lesson.sections) {
       if (sectionIds.has(section.id)) failures.push(`${module.lesson_id}: duplicate section anchor ${section.id}.`);
       sectionIds.add(section.id);
+      let syntaxReady = false;
+      for (const block of section.blocks) {
+        if (block.type === "syntax") syntaxReady = true;
+        else if (block.type === "sql_example" || block.type === "sql_reference") {
+          if (!syntaxReady) failures.push(`${module.lesson_id} / ${section.title}: show SQL syntax before “${block.title}”.`);
+          syntaxReady = false;
+        }
+      }
     }
     allLessons.push({ module, lesson });
   } catch (error) {

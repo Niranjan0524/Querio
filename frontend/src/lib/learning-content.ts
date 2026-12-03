@@ -24,8 +24,12 @@ export interface LessonBlock {
   dataset_version?: string;
   tables?: string[];
   query?: string;
+  statement?: string;
   syntax?: string;
   explanation?: string;
+  effect?: string;
+  execution?: "display_only";
+  context?: "illustrative" | "dataset_reference";
   output?: { columns: string[]; rows: (string | number | boolean | null)[][]; truncated: boolean };
   prompt?: string;
   hints?: string[];

@@ -5,7 +5,10 @@
   "order": 10,
   "title": "Subqueries",
   "summary": "Nest a query to calculate a value, test membership or existence, and solve correlated multi-step questions.",
-  "prerequisites": ["aggregation", "joins"],
+  "prerequisites": [
+    "aggregation",
+    "joins"
+  ],
   "learning_goals": [
     "Use scalar subqueries, IN, EXISTS, and NOT EXISTS in filters.",
     "Recognize and reason about correlated subqueries.",
@@ -21,21 +24,54 @@
           "content": "A [subquery](/learn/glossary/subquery) is a SELECT nested inside another statement. A [scalar subquery](/learn/glossary/scalar-subquery) is used where one value is expected, such as in a comparison. Make sure it returns one column and one logical value; an aggregate without GROUP BY is a common way to calculate a single comparison value."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Compare a value with a one-value query",
+          "syntax": "SELECT column_names\nFROM table_name\nWHERE value_column > (\n  SELECT AVG(value_column)\n  FROM table_name\n);",
+          "explanation": "A scalar subquery returns one column and one value for the comparison."
+        },
+        {
           "type": "sql_example",
           "title": "Find employees earning above the company average",
           "dialect": "SQLite",
-          "tables": ["employees"],
+          "tables": [
+            "employees"
+          ],
           "dataset_version": "v1",
           "query": "SELECT emp_id, name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees)\nORDER BY salary DESC, emp_id\nLIMIT 5;",
           "explanation": "The inner query calculates one average salary. The outer query returns employees whose salary is greater than that value.",
           "output": {
-            "columns": ["emp_id", "name", "salary"],
+            "columns": [
+              "emp_id",
+              "name",
+              "salary"
+            ],
             "rows": [
-              [1, "Victor Hale", 150000],
-              [26, "Skyler Chen", 137000],
-              [66, "Casey Green", 136000],
-              [41, "Lane McKenzie", 133000],
-              [61, "Sam Adams", 133000]
+              [
+                1,
+                "Victor Hale",
+                150000
+              ],
+              [
+                26,
+                "Skyler Chen",
+                137000
+              ],
+              [
+                66,
+                "Casey Green",
+                136000
+              ],
+              [
+                41,
+                "Lane McKenzie",
+                133000
+              ],
+              [
+                61,
+                "Sam Adams",
+                133000
+              ]
             ],
             "truncated": false
           }
@@ -51,40 +87,93 @@
           "content": "Use `IN (subquery)` when comparing a value with a set returned by another query. Use [EXISTS](/learn/glossary/exists) when the question is whether at least one related row exists; the subquery can select the constant `1` because its output values are not used. `NOT EXISTS` is a useful way to find rows with no match."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Check whether a value is in a returned set",
+          "syntax": "SELECT column_names\nFROM outer_table\nWHERE key_column IN (\n  SELECT key_column FROM related_table\n);",
+          "explanation": "IN compares the outer value with the values returned by the subquery."
+        },
+        {
           "type": "sql_example",
           "title": "Find customers with a large order",
           "dialect": "SQLite",
-          "tables": ["customers", "orders"],
+          "tables": [
+            "customers",
+            "orders"
+          ],
           "dataset_version": "v1",
           "query": "SELECT customer_id, name\nFROM customers\nWHERE customer_id IN (\n  SELECT customer_id FROM orders WHERE amount >= 1000\n)\nORDER BY customer_id\nLIMIT 6;",
           "explanation": "The inner query returns customer IDs with at least one order of 1000 or more. IN keeps customers whose ID appears in that result.",
           "output": {
-            "columns": ["customer_id", "name"],
+            "columns": [
+              "customer_id",
+              "name"
+            ],
             "rows": [
-              [18, "Taylor Wilson"],
-              [27, "Emerson Stewart"],
-              [33, "Alex Cooper"],
-              [39, "Jules Turner"],
-              [40, "Kai Brooks"],
-              [46, "Remy Thompson"]
+              [
+                18,
+                "Taylor Wilson"
+              ],
+              [
+                27,
+                "Emerson Stewart"
+              ],
+              [
+                33,
+                "Alex Cooper"
+              ],
+              [
+                39,
+                "Jules Turner"
+              ],
+              [
+                40,
+                "Kai Brooks"
+              ],
+              [
+                46,
+                "Remy Thompson"
+              ]
             ],
             "truncated": false
           }
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Check whether any related row exists",
+          "syntax": "SELECT outer_columns\nFROM outer_table AS outer_row\nWHERE EXISTS (\n  SELECT 1 FROM related_table AS inner_row\n  WHERE inner_row.key = outer_row.key\n);",
+          "explanation": "EXISTS is true when the subquery returns at least one row; SELECT 1 is a conventional placeholder."
+        },
+        {
           "type": "sql_example",
           "title": "Find customers without orders using NOT EXISTS",
           "dialect": "SQLite",
-          "tables": ["customers", "orders"],
+          "tables": [
+            "customers",
+            "orders"
+          ],
           "dataset_version": "v1",
           "query": "SELECT c.customer_id, c.name\nFROM customers AS c\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM orders AS o\n  WHERE o.customer_id = c.customer_id\n)\nORDER BY c.customer_id;",
           "explanation": "The inner query checks for an order matching the current customer. NOT EXISTS keeps the customer only when that correlated check finds no row.",
           "output": {
-            "columns": ["customer_id", "name"],
+            "columns": [
+              "customer_id",
+              "name"
+            ],
             "rows": [
-              [4, "Dana"],
-              [10, "Jonas"],
-              [11, "Kira"]
+              [
+                4,
+                "Dana"
+              ],
+              [
+                10,
+                "Jonas"
+              ],
+              [
+                11,
+                "Kira"
+              ]
             ],
             "truncated": false
           }
@@ -106,43 +195,132 @@
           "content": "A [correlated subquery](/learn/glossary/correlated-subquery) refers to a column from the outer query. This lets the inner query calculate a value relative to each outer row, such as the average salary in that employee's department. Conceptually, the result depends on the current outer row; the database may still optimize how it executes the query."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Compare each row with its group's value",
+          "syntax": "SELECT outer_row.column_name\nFROM table_name AS outer_row\nWHERE outer_row.value > (\n  SELECT AVG(inner_row.value)\n  FROM table_name AS inner_row\n  WHERE inner_row.group_id = outer_row.group_id\n);",
+          "explanation": "The inner query refers to the current outer row through its alias, so the comparison is made within each group."
+        },
+        {
           "type": "sql_example",
           "title": "Find employees above their department average",
           "dialect": "SQLite",
-          "tables": ["employees", "departments"],
+          "tables": [
+            "employees",
+            "departments"
+          ],
           "dataset_version": "v1",
           "query": "SELECT e.emp_id, e.name, d.department_name, e.salary\nFROM employees AS e\nJOIN departments AS d ON d.department_id = e.department_id\nWHERE e.salary > (\n  SELECT AVG(e2.salary)\n  FROM employees AS e2\n  WHERE e2.department_id = e.department_id\n)\nORDER BY e.department_id, e.salary DESC, e.emp_id\nLIMIT 6;",
           "explanation": "The inner query uses the outer employee's department_id to calculate that department's average salary. The outer query keeps employees above their own department average.",
           "output": {
-            "columns": ["emp_id", "name", "department_name", "salary"],
+            "columns": [
+              "emp_id",
+              "name",
+              "department_name",
+              "salary"
+            ],
             "rows": [
-              [1, "Victor Hale", "Engineering", 150000],
-              [2, "Wendy Cross", "Engineering", 120000],
-              [11, "Noah Reed", "Engineering", 99000],
-              [5, "Sam Ortiz", "Engineering", 95000],
-              [6, "Lena Park", "Engineering", 95000],
-              [3, "Omar Diaz", "Sales", 118000]
+              [
+                1,
+                "Victor Hale",
+                "Engineering",
+                150000
+              ],
+              [
+                2,
+                "Wendy Cross",
+                "Engineering",
+                120000
+              ],
+              [
+                11,
+                "Noah Reed",
+                "Engineering",
+                99000
+              ],
+              [
+                5,
+                "Sam Ortiz",
+                "Engineering",
+                95000
+              ],
+              [
+                6,
+                "Lena Park",
+                "Engineering",
+                95000
+              ],
+              [
+                3,
+                "Omar Diaz",
+                "Sales",
+                118000
+              ]
             ],
             "truncated": false
           }
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Keep rows tied for the latest date per entity",
+          "syntax": "SELECT outer_row.*\nFROM table_name AS outer_row\nWHERE outer_row.date_column = (\n  SELECT MAX(inner_row.date_column)\n  FROM table_name AS inner_row\n  WHERE inner_row.entity_id = outer_row.entity_id\n);",
+          "explanation": "This keeps all rows tied at the latest date. Use ROW_NUMBER when the task asks you to choose exactly one row."
+        },
+        {
           "type": "sql_example",
           "title": "Find each customer's latest order date",
           "dialect": "SQLite",
-          "tables": ["orders"],
+          "tables": [
+            "orders"
+          ],
           "dataset_version": "v1",
           "query": "SELECT o.customer_id, o.order_id, o.order_date, o.amount\nFROM orders AS o\nWHERE o.order_date = (\n  SELECT MAX(i.order_date)\n  FROM orders AS i\n  WHERE i.customer_id = o.customer_id\n)\nORDER BY o.customer_id\nLIMIT 6;",
           "explanation": "For each outer order, the correlated subquery finds the latest order date for that same customer. If a customer has multiple orders on the latest date, this query returns all of them; add a tie-break rule if exactly one row is required.",
           "output": {
-            "columns": ["customer_id", "order_id", "order_date", "amount"],
+            "columns": [
+              "customer_id",
+              "order_id",
+              "order_date",
+              "amount"
+            ],
             "rows": [
-              [1, 5037, "2026-06-04", 310.0],
-              [2, 5003, "2025-03-10", 640.0],
-              [3, 5040, "2026-06-25", 120.0],
-              [5, 5027, "2026-03-27", 440.0],
-              [6, 5036, "2026-05-28", 520.0],
-              [7, 5038, "2026-06-12", 280.0]
+              [
+                1,
+                5037,
+                "2026-06-04",
+                310
+              ],
+              [
+                2,
+                5003,
+                "2025-03-10",
+                640
+              ],
+              [
+                3,
+                5040,
+                "2026-06-25",
+                120
+              ],
+              [
+                5,
+                5027,
+                "2026-03-27",
+                440
+              ],
+              [
+                6,
+                5036,
+                "2026-05-28",
+                520
+              ],
+              [
+                7,
+                5038,
+                "2026-06-12",
+                280
+              ]
             ],
             "truncated": false
           }
@@ -158,21 +336,48 @@
           "content": "A subquery in the FROM clause acts as a [derived table](/learn/glossary/derived-table). Give it an alias, then query its columns in the outer SELECT. This is useful when one step calculates a summary and a later step filters or joins that summary."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Query a derived table",
+          "syntax": "SELECT summary_columns\nFROM (\n  SELECT grouping_column, aggregate_value\n  FROM source_table\n  GROUP BY grouping_column\n) AS summary;",
+          "explanation": "The subquery creates a temporary result for this statement. SQLite requires an alias for the derived table."
+        },
+        {
           "type": "sql_example",
           "title": "Filter a customer summary in an outer query",
           "dialect": "SQLite",
-          "tables": ["orders"],
+          "tables": [
+            "orders"
+          ],
           "dataset_version": "v1",
           "query": "SELECT totals.customer_id, totals.total_spend\nFROM (\n  SELECT customer_id, ROUND(SUM(amount), 2) AS total_spend\n  FROM orders\n  GROUP BY customer_id\n) AS totals\nWHERE totals.total_spend >= 1000\nORDER BY totals.total_spend DESC, totals.customer_id\nLIMIT 5;",
           "explanation": "The inner query produces one total per customer. The outer query filters and sorts those derived summary rows.",
           "output": {
-            "columns": ["customer_id", "total_spend"],
+            "columns": [
+              "customer_id",
+              "total_spend"
+            ],
             "rows": [
-              [1, 4170.0],
-              [46, 3409.21],
-              [7, 3380.0],
-              [61, 2572.38],
-              [39, 2339.09]
+              [
+                1,
+                4170
+              ],
+              [
+                46,
+                3409.21
+              ],
+              [
+                7,
+                3380
+              ],
+              [
+                61,
+                2572.38
+              ],
+              [
+                39,
+                2339.09
+              ]
             ],
             "truncated": false
           }

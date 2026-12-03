@@ -5,7 +5,9 @@
   "order": 3,
   "title": "Filtering rows",
   "summary": "Use WHERE to keep rows that meet comparisons, combine conditions safely, match sets and ranges, and handle missing values.",
-  "prerequisites": ["your-first-queries"],
+  "prerequisites": [
+    "your-first-queries"
+  ],
   "learning_goals": [
     "Filter rows with comparison operators and WHERE.",
     "Combine conditions with AND, OR, NOT, and parentheses.",
@@ -21,21 +23,54 @@
           "content": "`WHERE` keeps input rows whose [condition](/learn/glossary/condition) is true. Common comparisons are `=`, `<>` (not equal), `<`, `>`, `<=`, and `>=`. Text values and dates are written in single quotes; numbers are not. A condition that evaluates to false or unknown is not kept."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Keep rows that meet a condition",
+          "syntax": "SELECT column_names\nFROM table_name\nWHERE column_name >= value;",
+          "explanation": "WHERE is evaluated for each input row. Only rows whose condition is true remain."
+        },
+        {
           "type": "sql_example",
           "title": "Find customers with higher credit scores",
           "dialect": "SQLite",
-          "tables": ["customers"],
+          "tables": [
+            "customers"
+          ],
           "dataset_version": "v1",
           "query": "SELECT customer_id, name, credit_score\nFROM customers\nWHERE credit_score >= 700\nORDER BY credit_score DESC, customer_id\nLIMIT 5;",
           "explanation": "The comparison filters out scores below 700. A NULL score does not satisfy the comparison. The customer ID breaks ties so the limited result is repeatable.",
           "output": {
-            "columns": ["customer_id", "name", "credit_score"],
+            "columns": [
+              "customer_id",
+              "name",
+              "credit_score"
+            ],
             "rows": [
-              [39, "Jules Turner", 824],
-              [42, "Marley Chen", 823],
-              [47, "Shiloh Adams", 811],
-              [56, "Elliot Campbell", 811],
-              [52, "Adrian Patel", 809]
+              [
+                39,
+                "Jules Turner",
+                824
+              ],
+              [
+                42,
+                "Marley Chen",
+                823
+              ],
+              [
+                47,
+                "Shiloh Adams",
+                811
+              ],
+              [
+                56,
+                "Elliot Campbell",
+                811
+              ],
+              [
+                52,
+                "Adrian Patel",
+                809
+              ]
             ],
             "truncated": false
           }
@@ -51,21 +86,54 @@
           "content": "`AND` requires both conditions to be true. `OR` requires at least one. Parentheses make mixed logic explicit: in SQL, `AND` is evaluated before `OR`. `NOT` reverses a condition, but remember that comparisons involving NULL can still evaluate to unknown rather than true."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Combine conditions with AND and OR",
+          "syntax": "SELECT column_names\nFROM table_name\nWHERE (condition_one OR condition_two)\n  AND condition_three;",
+          "explanation": "Parentheses show which alternatives belong together. AND requires both sides; OR requires at least one."
+        },
+        {
           "type": "sql_example",
           "title": "Choose customers from either city who meet a score threshold",
           "dialect": "SQLite",
-          "tables": ["customers"],
+          "tables": [
+            "customers"
+          ],
           "dataset_version": "v1",
           "query": "SELECT customer_id, name, city\nFROM customers\nWHERE (city = 'Toronto' OR city = 'Ottawa')\n  AND credit_score >= 700\nORDER BY customer_id\nLIMIT 5;",
           "explanation": "The parentheses make the intended rule clear: the customer must be from Toronto or Ottawa, and must also have a score of at least 700.",
           "output": {
-            "columns": ["customer_id", "name", "city"],
+            "columns": [
+              "customer_id",
+              "name",
+              "city"
+            ],
             "rows": [
-              [1, "Amira", "Toronto"],
-              [3, "Chen", "Ottawa"],
-              [7, "Grace", "Ottawa"],
-              [12, "Leo", "Ottawa"],
-              [33, "Alex Cooper", "Toronto"]
+              [
+                1,
+                "Amira",
+                "Toronto"
+              ],
+              [
+                3,
+                "Chen",
+                "Ottawa"
+              ],
+              [
+                7,
+                "Grace",
+                "Ottawa"
+              ],
+              [
+                12,
+                "Leo",
+                "Ottawa"
+              ],
+              [
+                33,
+                "Alex Cooper",
+                "Toronto"
+              ]
             ],
             "truncated": false
           }
@@ -81,19 +149,44 @@
           "content": "Use `IN` when a value may match one of several listed values. `BETWEEN low AND high` includes both endpoints. `LIKE` matches text patterns: `%` stands for any sequence of characters, and `_` stands for one character. In SQLite, the default LIKE behavior is case-insensitive for ASCII letters; behavior for non-ASCII characters and other database systems can differ."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Match a list, range, or text pattern",
+          "syntax": "SELECT column_names\nFROM table_name\nWHERE column_name IN (value_one, value_two)\n   OR column_name BETWEEN low_value AND high_value\n   OR text_column LIKE 'prefix%';",
+          "explanation": "These are alternative condition forms: use the one that matches the question. BETWEEN includes both endpoints, and percent matches any text after the prefix."
+        },
+        {
           "type": "sql_example",
           "title": "Find B-named products in a price range",
           "dialect": "SQLite",
-          "tables": ["products"],
+          "tables": [
+            "products"
+          ],
           "dataset_version": "v1",
           "query": "SELECT product_id, product_name, price\nFROM products\nWHERE product_name LIKE 'B%'\n  AND price BETWEEN 200 AND 700\nORDER BY product_id;",
           "explanation": "The pattern keeps product names that begin with B, and BETWEEN includes products priced exactly 200 or 700 as well as those between them.",
           "output": {
-            "columns": ["product_id", "product_name", "price"],
+            "columns": [
+              "product_id",
+              "product_name",
+              "price"
+            ],
             "rows": [
-              [2, "BetaPhone", 600.0],
-              [17, "Bluetooth Speaker", 447.26],
-              [26, "Bookshelf", 441.62]
+              [
+                2,
+                "BetaPhone",
+                600
+              ],
+              [
+                17,
+                "Bluetooth Speaker",
+                447.26
+              ],
+              [
+                26,
+                "Bookshelf",
+                441.62
+              ]
             ],
             "truncated": false
           }
@@ -115,21 +208,48 @@
           "content": "[NULL](/learn/glossary/null) marks a missing or unknown value. It is not zero, an empty string, or an ordinary value. A comparison such as `credit_score = NULL` does not find missing scores because the comparison evaluates to unknown. Use `IS NULL` or `IS NOT NULL`. A WHERE clause keeps only rows for which its condition is true, so both false and unknown are filtered out."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Find rows with a missing value",
+          "syntax": "SELECT column_names\nFROM table_name\nWHERE column_name IS NULL;",
+          "explanation": "Use IS NOT NULL to keep rows where the column has a value. Do not compare with = NULL."
+        },
+        {
           "type": "sql_example",
           "title": "Find customers without a recorded score",
           "dialect": "SQLite",
-          "tables": ["customers"],
+          "tables": [
+            "customers"
+          ],
           "dataset_version": "v1",
           "query": "SELECT customer_id, name\nFROM customers\nWHERE credit_score IS NULL\nORDER BY customer_id\nLIMIT 5;",
           "explanation": "IS NULL explicitly tests whether the score is missing. The result is limited to five rows and ordered by customer ID.",
           "output": {
-            "columns": ["customer_id", "name"],
+            "columns": [
+              "customer_id",
+              "name"
+            ],
             "rows": [
-              [4, "Dana"],
-              [11, "Kira"],
-              [13, "Avery Bennett"],
-              [24, "Rowan Singh"],
-              [35, "Dakota Clarke"]
+              [
+                4,
+                "Dana"
+              ],
+              [
+                11,
+                "Kira"
+              ],
+              [
+                13,
+                "Avery Bennett"
+              ],
+              [
+                24,
+                "Rowan Singh"
+              ],
+              [
+                35,
+                "Dakota Clarke"
+              ]
             ],
             "truncated": false
           }

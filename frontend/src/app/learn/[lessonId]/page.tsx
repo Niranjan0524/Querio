@@ -80,8 +80,11 @@ function LessonBlockView({ block, returnTo }: { block: LessonBlock; returnTo: st
     const content = block.content ?? block.prompt ?? "";
     return <aside className={`learn-callout learn-callout-${block.tone ?? "exercise"}`}><strong>{block.title ?? (block.type === "exercise" ? "Try it" : "A useful note")}</strong><p>{inlineContent(content, returnTo)}</p>{block.hints?.length ? <details><summary>Show a hint</summary><ul>{block.hints.map((hint) => <li key={hint}>{inlineContent(hint, returnTo)}</li>)}</ul></details> : null}</aside>;
   }
-  if ((block.type === "sql_example" || block.type === "sql_reference") && block.query) return (
-    <div className="learn-example"><div className="learn-example-heading"><div><span className="learn-example-kicker">{block.type === "sql_reference" ? "SQL REFERENCE" : "EXAMPLE"}</span><h3>{block.title}</h3></div><div className="learn-example-tools"><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span><CopySqlButton query={block.query} /></div></div><SqlCode query={block.query} />{block.explanation && <p className="learn-example-explanation">{inlineContent(block.explanation, returnTo)}</p>}<LearnSqlResult query={block.query} runnable={block.type === "sql_example" && Boolean(block.dataset_version && block.tables?.length)} initialResult={block.output} /></div>
+  if (block.type === "sql_example" && block.query) return (
+    <div className="learn-example"><div className="learn-example-heading"><div><span className="learn-example-kicker">EXAMPLE</span><h3>{block.title}</h3></div><div className="learn-example-tools"><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span><CopySqlButton query={block.query} /></div></div><SqlCode query={block.query} />{block.explanation && <p className="learn-example-explanation">{inlineContent(block.explanation, returnTo)}</p>}<LearnSqlResult query={block.query} runnable={Boolean(block.dataset_version && block.tables?.length)} initialResult={block.output} /></div>
+  );
+  if (block.type === "sql_reference" && block.statement) return (
+    <div className="learn-example"><div className="learn-example-heading"><div><span className="learn-example-kicker">SQL REFERENCE · DISPLAY ONLY</span><h3>{block.title}</h3></div><div className="learn-example-tools"><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span><CopySqlButton query={block.statement} /></div></div><SqlCode query={block.statement} />{block.effect && <p className="learn-example-explanation">{inlineContent(block.effect, returnTo)}</p>}</div>
   );
   return null;
 }

@@ -5,7 +5,9 @@
   "order": 4,
   "title": "Sorting and result shape",
   "summary": "Control which rows appear and in what order, including ties, missing values, and pages of results.",
-  "prerequisites": ["filtering-rows"],
+  "prerequisites": [
+    "filtering-rows"
+  ],
   "learning_goals": [
     "Sort query results with ORDER BY in ascending or descending order.",
     "Use secondary sort keys to make ties deterministic and understand SQLite's default NULL ordering.",
@@ -21,21 +23,54 @@
           "content": "A query does not promise row order unless it has an [ORDER BY](/learn/glossary/order-by) clause. Add `ASC` for ascending order or `DESC` for descending order. `ASC` is the default. Sort by the value that represents the ranking you need, such as price, date, or score."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Sort the result",
+          "syntax": "SELECT column_names\nFROM table_name\nORDER BY sort_column DESC;",
+          "explanation": "ASC means ascending and DESC means descending. ASC is the default."
+        },
+        {
           "type": "sql_example",
           "title": "Show the five most expensive products",
           "dialect": "SQLite",
-          "tables": ["products"],
+          "tables": [
+            "products"
+          ],
           "dataset_version": "v1",
           "query": "SELECT product_id, product_name, price\nFROM products\nORDER BY price DESC, product_id ASC\nLIMIT 5;",
           "explanation": "Price is sorted from highest to lowest. Product ID is a tie-breaker, so the result remains deterministic if products share a price.",
           "output": {
-            "columns": ["product_id", "product_name", "price"],
+            "columns": [
+              "product_id",
+              "product_name",
+              "price"
+            ],
             "rows": [
-              [25, "Task Lamp", 902.59],
-              [30, "Storage Cart", 897.16],
-              [29, "Guest Chair", 866.33],
-              [11, "Wireless Keyboard", 624.89],
-              [2, "BetaPhone", 600.0]
+              [
+                25,
+                "Task Lamp",
+                902.59
+              ],
+              [
+                30,
+                "Storage Cart",
+                897.16
+              ],
+              [
+                29,
+                "Guest Chair",
+                866.33
+              ],
+              [
+                11,
+                "Wireless Keyboard",
+                624.89
+              ],
+              [
+                2,
+                "BetaPhone",
+                600
+              ]
             ],
             "truncated": false
           }
@@ -51,22 +86,66 @@
           "content": "List sort keys in priority order. SQL applies the next key only when earlier keys tie. For example, sort employees by department, then salary from high to low, then employee ID from low to high. This is also how to make a limited result stable when the main ranking column has duplicates."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Sort by priority, then break ties",
+          "syntax": "ORDER BY first_sort_column ASC,\n         second_sort_column DESC,\n         unique_id ASC;",
+          "explanation": "SQL uses the next sort key only when earlier keys tie."
+        },
+        {
           "type": "sql_example",
           "title": "Sort employees within departments",
           "dialect": "SQLite",
-          "tables": ["employees"],
+          "tables": [
+            "employees"
+          ],
           "dataset_version": "v1",
           "query": "SELECT emp_id, name, department_id, salary\nFROM employees\nORDER BY department_id ASC, salary DESC, emp_id ASC\nLIMIT 6;",
           "explanation": "Department is the primary key for ordering, salary orders people within a department, and employee ID resolves equal salaries.",
           "output": {
-            "columns": ["emp_id", "name", "department_id", "salary"],
+            "columns": [
+              "emp_id",
+              "name",
+              "department_id",
+              "salary"
+            ],
             "rows": [
-              [1, "Victor Hale", 1, 150000],
-              [2, "Wendy Cross", 1, 120000],
-              [11, "Noah Reed", 1, 99000],
-              [5, "Sam Ortiz", 1, 95000],
-              [6, "Lena Park", 1, 95000],
-              [10, "David Kim", 1, 82000]
+              [
+                1,
+                "Victor Hale",
+                1,
+                150000
+              ],
+              [
+                2,
+                "Wendy Cross",
+                1,
+                120000
+              ],
+              [
+                11,
+                "Noah Reed",
+                1,
+                99000
+              ],
+              [
+                5,
+                "Sam Ortiz",
+                1,
+                95000
+              ],
+              [
+                6,
+                "Lena Park",
+                1,
+                95000
+              ],
+              [
+                10,
+                "David Kim",
+                1,
+                82000
+              ]
             ],
             "truncated": false
           }
@@ -82,21 +161,54 @@
           "content": "Rows with NULL in a sort column still appear; NULL is not filtered out by ORDER BY. SQLite sorts NULL before other values in ascending order and after them in descending order by default. If missing values should appear somewhere specific, state that choice explicitly; other database systems can use different defaults."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Sort a column that may contain NULL",
+          "syntax": "SELECT column_names\nFROM table_name\nORDER BY column_name ASC;",
+          "explanation": "SQLite places NULL before other values in ascending order by default. Add an explicit expression or sort rule when missing values need a different position."
+        },
+        {
           "type": "sql_example",
           "title": "Notice missing scores at the start of an ascending sort",
           "dialect": "SQLite",
-          "tables": ["customers"],
+          "tables": [
+            "customers"
+          ],
           "dataset_version": "v1",
           "query": "SELECT customer_id, name, credit_score\nFROM customers\nORDER BY credit_score ASC, customer_id ASC\nLIMIT 5;",
           "explanation": "The customers with missing scores appear first under SQLite's default ascending order. The customer ID makes their order deterministic.",
           "output": {
-            "columns": ["customer_id", "name", "credit_score"],
+            "columns": [
+              "customer_id",
+              "name",
+              "credit_score"
+            ],
             "rows": [
-              [4, "Dana", null],
-              [11, "Kira", null],
-              [13, "Avery Bennett", null],
-              [24, "Rowan Singh", null],
-              [35, "Dakota Clarke", null]
+              [
+                4,
+                "Dana",
+                null
+              ],
+              [
+                11,
+                "Kira",
+                null
+              ],
+              [
+                13,
+                "Avery Bennett",
+                null
+              ],
+              [
+                24,
+                "Rowan Singh",
+                null
+              ],
+              [
+                35,
+                "Dakota Clarke",
+                null
+              ]
             ],
             "truncated": false
           }
@@ -118,19 +230,44 @@
           "content": "[LIMIT](/learn/glossary/limit) caps the number of returned rows. Adding [OFFSET](/learn/glossary/offset) skips rows first, which supports simple [pagination](/learn/glossary/pagination). Always use a deterministic ORDER BY when dividing rows into pages; otherwise, a row can move between pages. Even with a stable order, inserts or deletes between requests can shift offset-based pages."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Return one page of an ordered result",
+          "syntax": "SELECT column_names\nFROM table_name\nORDER BY sort_column, unique_id\nLIMIT page_size OFFSET rows_to_skip;",
+          "explanation": "Use a deterministic ORDER BY so the page boundary is repeatable."
+        },
+        {
           "type": "sql_example",
           "title": "Request the second page of products",
           "dialect": "SQLite",
-          "tables": ["products"],
+          "tables": [
+            "products"
+          ],
           "dataset_version": "v1",
           "query": "SELECT product_id, product_name, price\nFROM products\nORDER BY price DESC, product_id ASC\nLIMIT 3 OFFSET 2;",
           "explanation": "The query skips the first two products in the stable price ranking, then returns the next three.",
           "output": {
-            "columns": ["product_id", "product_name", "price"],
+            "columns": [
+              "product_id",
+              "product_name",
+              "price"
+            ],
             "rows": [
-              [29, "Guest Chair", 866.33],
-              [11, "Wireless Keyboard", 624.89],
-              [2, "BetaPhone", 600.0]
+              [
+                29,
+                "Guest Chair",
+                866.33
+              ],
+              [
+                11,
+                "Wireless Keyboard",
+                624.89
+              ],
+              [
+                2,
+                "BetaPhone",
+                600
+              ]
             ],
             "truncated": false
           }

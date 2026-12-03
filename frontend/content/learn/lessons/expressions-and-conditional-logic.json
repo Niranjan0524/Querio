@@ -5,7 +5,9 @@
   "order": 5,
   "title": "Expressions and conditional logic",
   "summary": "Calculate values in a query, label rows with CASE, and handle missing or differently typed values deliberately.",
-  "prerequisites": ["filtering-rows"],
+  "prerequisites": [
+    "filtering-rows"
+  ],
   "learning_goals": [
     "Build arithmetic and function expressions and give calculated columns readable aliases.",
     "Use CASE to return a value based on ordered conditions.",
@@ -21,21 +23,60 @@
           "content": "An [expression](/learn/glossary/expression) combines values, columns, operators, and functions to produce a value for each row. Arithmetic operators include `+`, `-`, `*`, and `/`; parentheses make the intended order clear. Calculated columns can be named with an alias. Use functions such as `ROUND(value, digits)` when the result needs a chosen decimal precision."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Calculate a value for each row",
+          "syntax": "SELECT column_name * multiplier AS calculated_value\nFROM table_name;",
+          "explanation": "Use parentheses when an expression has several operations and give the result a clear alias."
+        },
+        {
           "type": "sql_example",
           "title": "Calculate a price with 10% added",
           "dialect": "SQLite",
-          "tables": ["products"],
+          "tables": [
+            "products"
+          ],
           "dataset_version": "v1",
           "query": "SELECT product_id, product_name, price,\n       ROUND(price * 1.10, 2) AS price_with_tax\nFROM products\nORDER BY product_id\nLIMIT 5;",
           "explanation": "The multiplication happens for each product row, ROUND keeps two decimal places, and AS names the calculated result column. The example illustrates arithmetic; the dataset does not define a tax rate.",
           "output": {
-            "columns": ["product_id", "product_name", "price", "price_with_tax"],
+            "columns": [
+              "product_id",
+              "product_name",
+              "price",
+              "price_with_tax"
+            ],
             "rows": [
-              [1, "AlphaPad", 350.0, 385.0],
-              [2, "BetaPhone", 600.0, 660.0],
-              [3, "GigaWatch", 220.0, 242.0],
-              [4, "ComfyChair", 180.0, 198.0],
-              [5, "OakDesk", 420.0, 462.0]
+              [
+                1,
+                "AlphaPad",
+                350,
+                385
+              ],
+              [
+                2,
+                "BetaPhone",
+                600,
+                660
+              ],
+              [
+                3,
+                "GigaWatch",
+                220,
+                242
+              ],
+              [
+                4,
+                "ComfyChair",
+                180,
+                198
+              ],
+              [
+                5,
+                "OakDesk",
+                420,
+                462
+              ]
             ],
             "truncated": false
           }
@@ -51,21 +92,60 @@
           "content": "A [CASE expression](/learn/glossary/case-expression) returns a value chosen by conditions. In searched CASE, each `WHEN` has a condition; SQLite checks them in order and uses the result for the first true condition. `ELSE` handles rows that match none of them. Without ELSE, the result is NULL for those rows. Simple CASE compares one expression with a list of values; searched CASE is more flexible for ranges and combined conditions."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Choose a result with CASE",
+          "syntax": "CASE\n  WHEN condition_one THEN result_one\n  WHEN condition_two THEN result_two\n  ELSE fallback_result\nEND",
+          "explanation": "SQL checks WHEN conditions in order and returns the first matching result. ELSE is used when none match."
+        },
+        {
           "type": "sql_example",
           "title": "Label employees by salary band",
           "dialect": "SQLite",
-          "tables": ["employees"],
+          "tables": [
+            "employees"
+          ],
           "dataset_version": "v1",
           "query": "SELECT emp_id, name, salary,\n       CASE\n         WHEN salary >= 100000 THEN 'High'\n         WHEN salary >= 70000 THEN 'Mid'\n         ELSE 'Entry'\n       END AS salary_band\nFROM employees\nORDER BY emp_id\nLIMIT 5;",
           "explanation": "The first matching WHEN determines the label. Test the higher threshold first so a salary of 120000 is labeled High, not Mid.",
           "output": {
-            "columns": ["emp_id", "name", "salary", "salary_band"],
+            "columns": [
+              "emp_id",
+              "name",
+              "salary",
+              "salary_band"
+            ],
             "rows": [
-              [1, "Victor Hale", 150000, "High"],
-              [2, "Wendy Cross", 120000, "High"],
-              [3, "Omar Diaz", 118000, "High"],
-              [4, "Priya Nair", 115000, "High"],
-              [5, "Sam Ortiz", 95000, "Mid"]
+              [
+                1,
+                "Victor Hale",
+                150000,
+                "High"
+              ],
+              [
+                2,
+                "Wendy Cross",
+                120000,
+                "High"
+              ],
+              [
+                3,
+                "Omar Diaz",
+                118000,
+                "High"
+              ],
+              [
+                4,
+                "Priya Nair",
+                115000,
+                "High"
+              ],
+              [
+                5,
+                "Sam Ortiz",
+                95000,
+                "Mid"
+              ]
             ],
             "truncated": false
           }
@@ -87,21 +167,60 @@
           "content": "Arithmetic or most ordinary functions applied to [NULL](/learn/glossary/null) produce NULL because the value is unknown. [COALESCE](/learn/glossary/coalesce) returns the first non-NULL argument, which is useful for a display fallback or a deliberate calculation rule. Choose a fallback that makes sense for the question; replacing a missing score with zero, for example, changes its meaning."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Use the first value that is not NULL",
+          "syntax": "COALESCE(value_one, value_two, fallback_value)",
+          "explanation": "COALESCE returns the first non-NULL argument. Choose a fallback that makes sense for the data."
+        },
+        {
           "type": "sql_example",
           "title": "Show a label when a score is missing",
           "dialect": "SQLite",
-          "tables": ["customers"],
+          "tables": [
+            "customers"
+          ],
           "dataset_version": "v1",
           "query": "SELECT customer_id, name, credit_score,\n       COALESCE(credit_score, 'Not recorded') AS score_display\nFROM customers\nORDER BY customer_id\nLIMIT 5;",
           "explanation": "The original score column remains available, while score_display substitutes a readable label for Dana's missing score. SQLite can return numeric values for recorded scores and text for the fallback in this result column.",
           "output": {
-            "columns": ["customer_id", "name", "credit_score", "score_display"],
+            "columns": [
+              "customer_id",
+              "name",
+              "credit_score",
+              "score_display"
+            ],
             "rows": [
-              [1, "Amira", 780, 780],
-              [2, "Ben", 640, 640],
-              [3, "Chen", 710, 710],
-              [4, "Dana", null, "Not recorded"],
-              [5, "Elif", 590, 590]
+              [
+                1,
+                "Amira",
+                780,
+                780
+              ],
+              [
+                2,
+                "Ben",
+                640,
+                640
+              ],
+              [
+                3,
+                "Chen",
+                710,
+                710
+              ],
+              [
+                4,
+                "Dana",
+                null,
+                "Not recorded"
+              ],
+              [
+                5,
+                "Elif",
+                590,
+                590
+              ]
             ],
             "truncated": false
           }
@@ -117,17 +236,34 @@
           "content": "[CAST](/learn/glossary/cast) requests an explicit conversion, such as `CAST(price AS INTEGER)`. Conversion follows the database's rules and may lose information: converting a real number to INTEGER truncates its fractional part rather than rounding it. SQLite uses dynamic typing and [type affinity](/learn/glossary/type-affinity): a column's declared type influences storage and conversion, but is not a rigid guarantee that every value has one storage type."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Convert a value to another type",
+          "syntax": "CAST(expression AS target_type)",
+          "explanation": "SQLite supports types such as INTEGER, REAL, TEXT, and NUMERIC. Conversion can change or lose precision."
+        },
+        {
           "type": "sql_example",
           "title": "Convert a product price to an integer",
           "dialect": "SQLite",
-          "tables": ["products"],
+          "tables": [
+            "products"
+          ],
           "dataset_version": "v1",
           "query": "SELECT product_id, price,\n       CAST(price AS INTEGER) AS whole_price\nFROM products\nWHERE product_id = 17;",
           "explanation": "The stored price is 447.26. Casting it to INTEGER produces 447 by dropping the fractional part; it does not round to 447 or 448 based on the decimal value.",
           "output": {
-            "columns": ["product_id", "price", "whole_price"],
+            "columns": [
+              "product_id",
+              "price",
+              "whole_price"
+            ],
             "rows": [
-              [17, 447.26, 447]
+              [
+                17,
+                447.26,
+                447
+              ]
             ],
             "truncated": false
           }

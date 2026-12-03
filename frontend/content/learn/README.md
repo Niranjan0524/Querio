@@ -40,12 +40,15 @@ Supported blocks:
 - `markdown`: lesson explanation. Inline code uses backticks, emphasis uses `**bold**`, and glossary links use `[term](/learn/glossary/term-id)`.
 - `callout`: short note or tip with `tone`, `title`, and `content`.
 - `sql_example`: a query with an explanation and optional authored `output`. For an example that uses the practice database, include `dialect: "SQLite"`, `dataset_version` matching `course.json`, and the exact table names in `tables`. These examples get a Run in SQLite action.
-- `sql_reference`: a display-only SQL example. Keep it for syntax or concepts that should not be run against the practice dataset.
+- `sql_reference`: a display-only SQL statement with `statement` and `effect`. Use it for writes, schema changes, transaction control, or diagnostics that should not run against the practice dataset.
 - `exercise`: a prompt with optional hints.
+- `syntax`: the general form of a SQL pattern. Show it before the worked example, and add a separate syntax block before each example when a section teaches multiple forms.
 
 For dataset-backed examples, keep authored output columns and rows in sync with the query. Use deterministic ordering and a reasonable `LIMIT` where the lesson is teaching a preview. The browser SQL worker caps execution results; the lesson view displays at most 20 rows.
 
 Glossary IDs referenced in lesson text must exist in `glossary.json`. `practice-links.json` maps lesson IDs to exact practice topic names from the question bank. Update it when the practice taxonomy changes; do not link a lesson to a merely similar topic.
+
+Keep each section focused on one concept. Use a short plain-language introduction, then a syntax block, then its example and output. Put common mistakes or portability notes in a concise callout. Use `preview_topics` in `course.json` for concrete subtopics shown when a learner hovers or focuses a course-index title.
 
 ## Validate changes
 
@@ -57,4 +60,4 @@ npm run typecheck
 npm run build
 ```
 
-The learning validator checks course and lesson IDs, section anchors, glossary links, dataset versions and tables, and runs dataset-backed examples against the canonical `datasets/sql-practice-lab/practice.sqlite` database using the installed sql.js engine. The build prepares the public dataset assets and verifies the statically generated Learn and glossary routes.
+The learning validator checks course and lesson IDs, section anchors, glossary links, syntax-before-example ordering, dataset versions and tables, and runs dataset-backed examples against the canonical `datasets/sql-practice-lab/practice.sqlite` database using the installed sql.js engine. The build prepares the public dataset assets and verifies the statically generated Learn and glossary routes.

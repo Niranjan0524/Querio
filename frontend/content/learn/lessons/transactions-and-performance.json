@@ -5,7 +5,10 @@
   "order": 15,
   "title": "Transactions and performance basics",
   "summary": "Group related writes safely, understand what indexes do, and read a basic SQLite query plan before tuning.",
-  "prerequisites": ["modifying-data-and-defining-tables", "joins"],
+  "prerequisites": [
+    "modifying-data-and-defining-tables",
+    "joins"
+  ],
   "learning_goals": [
     "Use BEGIN, COMMIT, and ROLLBACK to control a transaction.",
     "Explain the benefits and costs of indexes, including composite index column order.",
@@ -21,6 +24,13 @@
           "content": "A [transaction](/learn/glossary/transaction) groups database statements into one unit. Use `BEGIN` to start, `COMMIT` to keep the changes, and `ROLLBACK` to discard uncommitted changes. Transactions support the practical ACID guarantees: changes are atomic, constraints keep the data consistent, concurrent work is isolated according to the database's rules, and committed changes are durable according to its configuration. Keep write transactions short so they do not hold resources longer than needed."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Commit a group of changes",
+          "syntax": "BEGIN;\n-- write statements\nCOMMIT;",
+          "explanation": "COMMIT keeps the changes made since BEGIN."
+        },
+        {
           "type": "sql_reference",
           "title": "Commit a validated enrollment change",
           "dialect": "SQLite",
@@ -28,6 +38,13 @@
           "context": "illustrative",
           "statement": "BEGIN;\n\nUPDATE enrollments\nSET grade = 95\nWHERE student_id = 101\n  AND course_id = 'SQL-101';\n\nCOMMIT;",
           "effect": "Starts a transaction, changes one enrollment, and commits it. The example refers to the illustrative tables from the previous lesson and is never run against the practice database."
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Discard uncommitted changes",
+          "syntax": "BEGIN;\n-- write statements\nROLLBACK;",
+          "explanation": "ROLLBACK undoes the uncommitted changes in the transaction."
         },
         {
           "type": "sql_reference",
@@ -55,6 +72,13 @@
           "content": "An [index](/learn/glossary/index) is an auxiliary structure that can help the database find rows or satisfy an ordering without scanning every table row. Indexes take storage and add work to INSERT, UPDATE, and DELETE, so adding one for every column is not a good default. A composite index can help queries using its leading columns; column order should match the filters and ordering the workload needs."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Create an index for a common lookup",
+          "syntax": "CREATE INDEX index_name\nON table_name (leading_column, next_column);",
+          "explanation": "For a composite index, column order matters. Put columns used by common filters and ordering in a useful leading sequence."
+        },
+        {
           "type": "sql_reference",
           "title": "Consider a composite index for customer order history",
           "dialect": "SQLite",
@@ -78,6 +102,13 @@
         {
           "type": "markdown",
           "content": "A [query plan](/learn/glossary/query-plan) shows how the engine expects to execute a statement. SQLite's `EXPLAIN QUERY PLAN` is a quick diagnostic. The detail may show a table scan (`SCAN`), an indexed lookup (`SEARCH ... USING INDEX`), or a temporary sort. A SCAN is not automatically wrong: it can be reasonable for a small table or when most rows are needed. Plan wording and choices can change with SQLite versions, indexes, and statistics."
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Ask SQLite to show a query plan",
+          "syntax": "EXPLAIN QUERY PLAN\nSELECT columns\nFROM table_name\nWHERE indexed_column = value;",
+          "explanation": "This displays the planner's chosen strategy; it does not execute a data-changing statement."
         },
         {
           "type": "sql_reference",

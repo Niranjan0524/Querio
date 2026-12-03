@@ -5,7 +5,9 @@
   "order": 14,
   "title": "Modifying data and defining tables",
   "summary": "Learn the core statements that create tables and add, update, or delete rows, with constraints that protect data quality.",
-  "prerequisites": ["sql-and-relational-data"],
+  "prerequisites": [
+    "sql-and-relational-data"
+  ],
   "learning_goals": [
     "Use CREATE TABLE to define columns, keys, defaults, and constraints.",
     "Write INSERT, UPDATE, and DELETE statements with explicit columns and safe row conditions.",
@@ -21,6 +23,13 @@
           "content": "`CREATE TABLE` is part of [data definition language (DDL)](/learn/glossary/data-definition-language): it defines a table's columns and rules. A [constraint](/learn/glossary/constraint) protects data: `NOT NULL` requires a value, `UNIQUE` prevents duplicate values, `CHECK` validates a condition, and primary and foreign keys identify and relate rows. `DEFAULT` supplies a value when an INSERT omits that column."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Define columns and protect data with constraints",
+          "syntax": "CREATE TABLE table_name (\n  id INTEGER PRIMARY KEY,\n  required_text TEXT NOT NULL,\n  unique_text TEXT UNIQUE,\n  checked_value REAL CHECK (checked_value >= 0),\n  parent_id INTEGER REFERENCES parent_table(id)\n);",
+          "explanation": "Constraints are declared beside columns or after them. A foreign key requires a matching parent row when enforcement is enabled."
+        },
+        {
           "type": "sql_reference",
           "title": "Define a small enrollment schema",
           "dialect": "SQLite",
@@ -34,6 +43,13 @@
           "tone": "note",
           "title": "SQLite foreign-key enforcement is connection-specific",
           "content": "SQLite only enforces foreign-key constraints when foreign-key support is enabled for the connection. Applications should enable and verify it with `PRAGMA foreign_keys = ON` for each connection that writes data."
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Enable SQLite foreign-key checks for a connection",
+          "syntax": "PRAGMA foreign_keys = ON;",
+          "explanation": "Run this for each SQLite connection that needs foreign-key enforcement."
         },
         {
           "type": "sql_reference",
@@ -55,6 +71,13 @@
           "content": "`INSERT INTO` adds rows. Name the target columns explicitly so the statement does not depend on an implicit table-column order. Values must line up with the listed columns. A table constraint can reject an insert that violates a required value, unique key, check, or enabled foreign key."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Add a row using named columns",
+          "syntax": "INSERT INTO table_name (column_a, column_b)\nVALUES (value_a, value_b);",
+          "explanation": "List columns explicitly and supply values in the same order."
+        },
+        {
           "type": "sql_reference",
           "title": "Insert related student and enrollment rows",
           "dialect": "SQLite",
@@ -74,6 +97,13 @@
           "content": "`UPDATE` changes values in matching rows; `DELETE` removes matching rows. Always inspect the intended target rows before changing or deleting data, and include a WHERE condition unless every row is intentionally in scope. Without WHERE, UPDATE affects every row and DELETE removes every row in the table. These examples are display-only and use the illustrative schema above."
         },
         {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Change selected rows",
+          "syntax": "UPDATE table_name\nSET column_name = new_value\nWHERE row_condition;",
+          "explanation": "Check the WHERE condition carefully: without it, every row is updated."
+        },
+        {
           "type": "sql_reference",
           "title": "Update one enrollment grade",
           "dialect": "SQLite",
@@ -81,6 +111,13 @@
           "context": "illustrative",
           "statement": "UPDATE enrollments\nSET grade = 95\nWHERE student_id = 101\n  AND course_id = 'SQL-101';",
           "effect": "Changes the grade for the specified student-course pair. The composite key condition scopes the update to at most one row."
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Remove selected rows",
+          "syntax": "DELETE FROM table_name\nWHERE row_condition;",
+          "explanation": "Without WHERE, every row in the table is deleted."
         },
         {
           "type": "sql_reference",
@@ -106,6 +143,13 @@
         {
           "type": "markdown",
           "content": "`ALTER TABLE` changes a table definition after creation. SQLite supports common changes such as adding a column, while exact capabilities and syntax vary across database systems. Schema changes should be planned and reviewed because they affect every query and application that uses the table."
+        },
+        {
+          "type": "syntax",
+          "dialect": "SQLite",
+          "title": "Add a column to an existing table",
+          "syntax": "ALTER TABLE table_name\nADD COLUMN column_name data_type;",
+          "explanation": "In SQLite, a newly added column is NULL for existing rows unless a supported default is supplied."
         },
         {
           "type": "sql_reference",
