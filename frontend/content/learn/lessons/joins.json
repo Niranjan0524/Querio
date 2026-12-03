@@ -18,7 +18,13 @@
       "blocks": [
         {
           "type": "markdown",
-          "content": "A [JOIN](/learn/glossary/join) combines row pairs that satisfy an `ON` condition. An [INNER JOIN](/learn/glossary/inner-join) keeps only matching pairs. Join columns that express the relationship, usually a key in one table and its corresponding reference in another. Table aliases make multi-table queries shorter and help qualify columns that share a name."
+          "content": "A [JOIN](/learn/glossary/join) looks for related rows in two tables. An [INNER JOIN](/learn/glossary/inner-join) returns a row only when both tables have a match. The `ON` condition tells SQL which values identify the relationship, such as a department ID in both tables."
+        },
+        {
+          "type": "syntax",
+          "title": "Match rows by related columns",
+          "syntax": "SELECT columns\nFROM left_table AS l\nINNER JOIN right_table AS r\n  ON l.key = r.key;",
+          "explanation": "`l` and `r` are short table aliases. `INNER` is optional: `JOIN` by itself means `INNER JOIN` in SQLite."
         },
         {
           "type": "sql_example",
@@ -27,7 +33,7 @@
           "tables": ["employees", "departments"],
           "dataset_version": "v1",
           "query": "SELECT e.emp_id, e.name, d.department_name, e.salary\nFROM employees AS e\nINNER JOIN departments AS d\n  ON e.department_id = d.department_id\nORDER BY e.emp_id\nLIMIT 6;",
-          "explanation": "Each employee is matched to the department with the same department_id. Only rows with a match in both tables appear.",
+          "explanation": "The employee's department_id is matched to the department table's department_id. Employees without a matching department are left out.",
           "output": {
             "columns": ["emp_id", "name", "department_name", "salary"],
             "rows": [
@@ -49,7 +55,13 @@
       "blocks": [
         {
           "type": "markdown",
-          "content": "A [LEFT JOIN](/learn/glossary/left-join) keeps every row from the left table, even when there is no matching right-side row. Right-side columns are NULL when no match exists. Use LEFT JOIN when the question asks for all entities, including those with no related record."
+          "content": "A [LEFT JOIN](/learn/glossary/left-join) starts with the left table and keeps every one of its rows. When no right-table row matches, SQL fills the right-table columns with `NULL`. Use it when the question says to include every customer, product, or other left-side entity."
+        },
+        {
+          "type": "syntax",
+          "title": "Keep every row from the left table",
+          "syntax": "SELECT columns\nFROM left_table AS l\nLEFT JOIN right_table AS r\n  ON l.key = r.key;",
+          "explanation": "`LEFT OUTER JOIN` means the same thing as `LEFT JOIN`; `OUTER` is optional."
         },
         {
           "type": "sql_example",
@@ -58,7 +70,7 @@
           "tables": ["customers", "orders"],
           "dataset_version": "v1",
           "query": "SELECT c.customer_id, c.name, o.order_id, o.amount\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON c.customer_id = o.customer_id\n AND o.amount >= 500\nORDER BY c.customer_id, o.order_id\nLIMIT 8;",
-          "explanation": "The amount requirement is part of the join condition, so customers without an order of at least 500 remain in the result with NULL order columns.",
+          "explanation": "The amount condition is part of `ON`, so each customer stays in the result even without a qualifying order. Their order columns show `NULL` when no order of 500 or more matches.",
           "output": {
             "columns": ["customer_id", "name", "order_id", "amount"],
             "rows": [
@@ -83,12 +95,68 @@
       ]
     },
     {
+      "id": "right-and-full-join",
+      "title": "Keep right-side rows with RIGHT and FULL JOIN",
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "A `RIGHT JOIN` keeps every row from the table on the right, adding `NULL` values for missing left-side matches. A `FULL OUTER JOIN` keeps every row from both tables. These are useful when the right table is the one whose rows must all appear. In many queries, swapping the table order lets you write the same logic with `LEFT JOIN`, which is familiar and widely supported."
+        },
+        {
+          "type": "syntax",
+          "title": "Keep all rows from the right table",
+          "syntax": "SELECT columns\nFROM left_table AS l\nRIGHT JOIN right_table AS r\n  ON l.key = r.key;",
+          "explanation": "`RIGHT OUTER JOIN` is an equivalent spelling. SQLite supports RIGHT JOIN; swapping the table order and using LEFT JOIN is a portable alternative."
+        },
+        {
+          "type": "sql_example",
+          "title": "Show every order, with its customer when available",
+          "dialect": "SQLite",
+          "tables": ["customers", "orders"],
+          "dataset_version": "v1",
+          "query": "SELECT o.order_id, c.customer_id, c.name\nFROM customers AS c\nRIGHT JOIN orders AS o\n  ON c.customer_id = o.customer_id\nORDER BY o.order_id\nLIMIT 5;",
+          "explanation": "Orders are on the right, so every order remains in the result. If an order has no matching customer, the customer columns are `NULL`.",
+          "output": {
+            "columns": ["order_id", "customer_id", "name"],
+            "rows": [[5001, 1, "Amira"], [5002, 7, "Grace"], [5003, 2, "Ben"], [5004, 1, "Amira"], [5005, 6, "Farid"]],
+            "truncated": false
+          }
+        },
+        {
+          "type": "syntax",
+          "title": "Keep unmatched rows from both tables",
+          "syntax": "SELECT columns\nFROM left_table AS l\nFULL OUTER JOIN right_table AS r\n  ON l.key = r.key;",
+          "explanation": "`FULL JOIN` is a shorter spelling of `FULL OUTER JOIN`. SQLite supports both spellings."
+        },
+        {
+          "type": "sql_example",
+          "title": "Compare all customers and orders",
+          "dialect": "SQLite",
+          "tables": ["customers", "orders"],
+          "dataset_version": "v1",
+          "query": "SELECT c.customer_id, c.name, o.order_id\nFROM customers AS c\nFULL OUTER JOIN orders AS o\n  ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id\nLIMIT 8;",
+          "explanation": "Matching customer and order rows appear together. A customer without an order has `NULL` order columns; an order without a customer has `NULL` customer columns.",
+          "output": {
+            "columns": ["customer_id", "name", "order_id"],
+            "rows": [[1, "Amira", 5001], [1, "Amira", 5004], [1, "Amira", 5008], [1, "Amira", 5011], [1, "Amira", 5014], [1, "Amira", 5018], [1, "Amira", 5021], [1, "Amira", 5028]],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
       "id": "find-unmatched-rows",
       "title": "Find records without a match",
       "blocks": [
         {
           "type": "markdown",
-          "content": "A common anti-join pattern is to LEFT JOIN, then keep rows where a non-nullable key from the right table is NULL. For example, test `o.order_id IS NULL` to find customers with no matching order. Choose a right-side key that cannot be NULL on a real matching row."
+          "content": "To find rows with no match, first use `LEFT JOIN`. Then check a right-side key that should always exist in a real order. If that key is `NULL`, SQL found no order for that customer. This pattern is often called an anti-join."
+        },
+        {
+          "type": "syntax",
+          "title": "Keep only rows with no match",
+          "syntax": "SELECT left_columns\nFROM left_table AS l\nLEFT JOIN right_table AS r\n  ON l.key = r.key\nWHERE r.key IS NULL;",
+          "explanation": "Use a right-side key that cannot be `NULL` on a matching row, such as a primary key."
         },
         {
           "type": "sql_example",
@@ -97,7 +165,7 @@
           "tables": ["customers", "orders"],
           "dataset_version": "v1",
           "query": "SELECT c.customer_id, c.name\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;",
-          "explanation": "Customers with no order have no matching order_id, so the left join supplies NULL and the WHERE condition keeps them.",
+          "explanation": "Customers without orders get `NULL` for `o.order_id`; the `WHERE` condition keeps those customers and filters out the matches.",
           "output": {
             "columns": ["customer_id", "name"],
             "rows": [
@@ -116,7 +184,13 @@
       "blocks": [
         {
           "type": "markdown",
-          "content": "In a one-to-many relationship, one left-side row can match several right-side rows, so its values repeat in the result. A many-to-many relationship is commonly represented through a [bridge table](/learn/glossary/bridge-table). Here, `order_items` links orders to products: one order can contain many items, and one product can appear in many orders. A [join fan-out](/learn/glossary/fan-out) is the row multiplication that can happen as matches are combined. If you aggregate after joining multiple one-to-many tables, totals can be overstated; summarize each relationship at the needed grain before combining totals."
+          "content": "One row can match several rows in another table. For example, one order can have several items, so the order ID appears more than once after the join. A many-to-many relationship is usually connected through a [bridge table](/learn/glossary/bridge-table); here, `order_items` connects orders to products. This row multiplication is called [join fan-out](/learn/glossary/fan-out). If you add values after joining multiple one-to-many tables, the totals may be counted more than once."
+        },
+        {
+          "type": "syntax",
+          "title": "Join a chain of related tables",
+          "syntax": "SELECT columns\nFROM first_table AS a\nJOIN bridge_table AS b ON a.key = b.key\nJOIN third_table AS c ON b.other_key = c.key;",
+          "explanation": "Each JOIN adds another table. Follow the key columns to keep each relationship clear."
         },
         {
           "type": "sql_example",
@@ -125,7 +199,7 @@
           "tables": ["orders", "order_items", "products"],
           "dataset_version": "v1",
           "query": "SELECT o.order_id, oi.item_id, p.product_name, oi.quantity\nFROM orders AS o\nINNER JOIN order_items AS oi ON o.order_id = oi.order_id\nINNER JOIN products AS p ON oi.product_id = p.product_id\nORDER BY o.order_id, oi.item_id\nLIMIT 6;",
-          "explanation": "Each output row is one order item, not one order. The order ID repeats because a single order can contain multiple items.",
+          "explanation": "Each output row represents one item in an order. The order ID repeats because an order can contain several items.",
           "output": {
             "columns": ["order_id", "item_id", "product_name", "quantity"],
             "rows": [
@@ -147,7 +221,13 @@
       "blocks": [
         {
           "type": "markdown",
-          "content": "A [self join](/learn/glossary/self-join) joins a table to itself with separate aliases. In an employee hierarchy, one alias can represent the employee and another the manager. A [CROSS JOIN](/learn/glossary/cross-join) pairs every row from one input with every row from the other, producing a Cartesian product; use it only when every combination is intended. Forgetting a join condition can create the same kind of unexpectedly large result."
+          "content": "A [self join](/learn/glossary/self-join) uses one table twice. Give each copy a different alias so SQL can tell their roles apart—for example, employee and manager. A [CROSS JOIN](/learn/glossary/cross-join) makes every possible pair of rows. Its result can grow quickly, so use it only when you need every combination."
+        },
+        {
+          "type": "syntax",
+          "title": "Compare rows within one table",
+          "syntax": "SELECT e.columns, m.columns\nFROM employees AS e\nLEFT JOIN employees AS m\n  ON e.manager_id = m.emp_id;",
+          "explanation": "The aliases `e` and `m` refer to two roles played by the same employees table."
         },
         {
           "type": "sql_example",
@@ -156,7 +236,7 @@
           "tables": ["employees"],
           "dataset_version": "v1",
           "query": "SELECT e.emp_id, e.name AS employee, m.name AS manager\nFROM employees AS e\nLEFT JOIN employees AS m\n  ON e.manager_id = m.emp_id\nORDER BY e.emp_id\nLIMIT 5;",
-          "explanation": "The employee table is used twice under different aliases. LEFT JOIN keeps the CEO even though the CEO has no manager, so manager is NULL for that row.",
+          "explanation": "The same table is read as employee (`e`) and manager (`m`). `LEFT JOIN` keeps the CEO, whose manager columns are `NULL` because the CEO has no manager.",
           "output": {
             "columns": ["emp_id", "employee", "manager"],
             "rows": [
@@ -166,6 +246,26 @@
               [4, "Priya Nair", "Victor Hale"],
               [5, "Sam Ortiz", "Wendy Cross"]
             ],
+            "truncated": false
+          }
+        },
+        {
+          "type": "syntax",
+          "title": "Create every possible pair",
+          "syntax": "SELECT columns\nFROM first_table\nCROSS JOIN second_table;",
+          "explanation": "If the first table has 3 rows and the second has 4, CROSS JOIN returns 12 pairs."
+        },
+        {
+          "type": "sql_example",
+          "title": "Pair a few employees with departments",
+          "dialect": "SQLite",
+          "tables": ["employees", "departments"],
+          "dataset_version": "v1",
+          "query": "SELECT e.name, d.department_name\nFROM employees AS e\nCROSS JOIN departments AS d\nORDER BY e.emp_id, d.department_id\nLIMIT 6;",
+          "explanation": "Every employee is paired with every department. The LIMIT keeps this demonstration small; it does not change the CROSS JOIN's all-pairs behavior.",
+          "output": {
+            "columns": ["name", "department_name"],
+            "rows": [["Victor Hale", "Engineering"], ["Victor Hale", "Sales"], ["Victor Hale", "Finance"], ["Victor Hale", "HR"], ["Victor Hale", "Research"], ["Victor Hale", "Engineering - Platform"]],
             "truncated": false
           }
         },
