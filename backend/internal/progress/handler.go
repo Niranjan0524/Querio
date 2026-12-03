@@ -1,0 +1,305 @@
+package progress
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"sort"
+	"strings"
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
+	"querio/backend/internal/auth"
+	"querio/backend/internal/database"
+)
+
+type Handler struct{ db *mongo.Database }
+
+type QuestionProgress struct {
+	QuestionID     string  `json:"questionId" bson:"question_id"`
+	Title          string  `json:"title" bson:"title"`
+	Topic          string  `json:"topic" bson:"topic"`
+	Attempted      bool    `json:"attempted" bson:"attempted"`
+	Solved         bool    `json:"solved" bson:"solved"`
+	AttemptCount   int     `json:"attemptCount" bson:"attempt_count"`
+	FirstAttemptAt string  `json:"firstAttemptAt" bson:"first_attempt_at"`
+	LastAttemptAt  string  `json:"lastAttemptAt" bson:"last_attempt_at"`
+	SolvedAt       *string `json:"solvedAt" bson:"solved_at"`
+}
+
+type attemptRequest struct {
+	AttemptID   string `json:"attemptId"`
+	QuestionID  string `json:"questionId"`
+	Title       string `json:"title"`
+	Topic       string `json:"topic"`
+	Solved      bool   `json:"solved"`
+	AttemptedAt string `json:"attemptedAt"`
+}
+
+type attemptDocument struct {
+	UserID      primitive.ObjectID `bson:"user_id"`
+	AttemptID   string             `bson:"attempt_id"`
+	QuestionID  string             `bson:"question_id"`
+	Title       string             `bson:"title"`
+	Topic       string             `bson:"topic"`
+	Solved      bool               `bson:"solved"`
+	AttemptedAt string             `bson:"attempted_at"`
+}
+
+type importRequest struct {
+	ImportID string             `json:"importId"`
+	Progress []QuestionProgress `json:"progress"`
+}
+
+type importDocument struct {
+	UserID    primitive.ObjectID `bson:"user_id"`
+	ImportID  string             `bson:"import_id"`
+	Progress  []QuestionProgress `bson:"progress"`
+	CreatedAt time.Time          `bson:"created_at"`
+}
+
+func NewHandler(store *database.Store) *Handler { return &Handler{db: store.DB} }
+
+func (h *Handler) RegisterRoutes(mux *http.ServeMux, authHandler *auth.Handler) {
+	mux.Handle("GET /api/v1/progress", authHandler.RequireUser(http.HandlerFunc(h.getProgress)))
+	mux.Handle("POST /api/v1/progress/attempts", authHandler.RequireUser(http.HandlerFunc(h.recordAttempts)))
+	mux.Handle("POST /api/v1/progress/import", authHandler.RequireUser(http.HandlerFunc(h.importProgress)))
+}
+
+func (h *Handler) getProgress(w http.ResponseWriter, r *http.Request) {
+	user, ok := auth.SessionUser(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
+		return
+	}
+	userID, err := primitive.ObjectIDFromHex(user.ID)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
+		return
+	}
+	filter := bson.M{"user_id": userID}
+	progressByQuestion := map[string]QuestionProgress{}
+	if err := h.readAttempts(r, filter, progressByQuestion); err != nil {
+		writeError(w, http.StatusInternalServerError, "internal_error", "Unable to load account progress.")
+		return
+	}
+	if err := h.readImports(r, filter, progressByQuestion); err != nil {
+		writeError(w, http.StatusInternalServerError, "internal_error", "Unable to load account progress.")
+		return
+	}
+	progress := make([]QuestionProgress, 0, len(progressByQuestion))
+	for _, record := range progressByQuestion {
+		progress = append(progress, record)
+	}
+	sort.Slice(progress, func(i, j int) bool { return progress[i].QuestionID < progress[j].QuestionID })
+	writeJSON(w, http.StatusOK, map[string]any{"progress": progress})
+}
+
+func (h *Handler) readAttempts(r *http.Request, filter bson.M, result map[string]QuestionProgress) error {
+	cursor, err := h.db.Collection("question_attempts").Find(r.Context(), filter)
+	if err != nil {
+		return err
+	}
+	defer cursor.Close(r.Context())
+	for cursor.Next(r.Context()) {
+		var attempt attemptDocument
+		if err := cursor.Decode(&attempt); err != nil {
+			return err
+		}
+		record := result[attempt.QuestionID]
+		if record.AttemptCount == 0 {
+			record = QuestionProgress{QuestionID: attempt.QuestionID, Title: attempt.Title, Topic: attempt.Topic, FirstAttemptAt: attempt.AttemptedAt}
+		}
+		record.Attempted = true
+		record.AttemptCount++
+		record.LastAttemptAt = latest(record.LastAttemptAt, attempt.AttemptedAt)
+		record.FirstAttemptAt = earliest(record.FirstAttemptAt, attempt.AttemptedAt)
+		if attempt.Solved {
+			record.Solved = true
+			record.SolvedAt = earliestPointer(record.SolvedAt, attempt.AttemptedAt)
+		}
+		result[attempt.QuestionID] = record
+	}
+	return cursor.Err()
+}
+
+func (h *Handler) readImports(r *http.Request, filter bson.M, result map[string]QuestionProgress) error {
+	cursor, err := h.db.Collection("question_progress_imports").Find(r.Context(), filter)
+	if err != nil {
+		return err
+	}
+	defer cursor.Close(r.Context())
+	for cursor.Next(r.Context()) {
+		var imported importDocument
+		if err := cursor.Decode(&imported); err != nil {
+			return err
+		}
+		for _, incoming := range imported.Progress {
+			record, exists := result[incoming.QuestionID]
+			if !exists {
+				result[incoming.QuestionID] = incoming
+				continue
+			}
+			record.Title, record.Topic = incoming.Title, incoming.Topic
+			record.Attempted = record.Attempted || incoming.Attempted
+			record.Solved = record.Solved || incoming.Solved
+			record.AttemptCount += incoming.AttemptCount
+			record.FirstAttemptAt = earliest(record.FirstAttemptAt, incoming.FirstAttemptAt)
+			record.LastAttemptAt = latest(record.LastAttemptAt, incoming.LastAttemptAt)
+			if incoming.SolvedAt != nil {
+				record.SolvedAt = earliestPointer(record.SolvedAt, *incoming.SolvedAt)
+			}
+			result[incoming.QuestionID] = record
+		}
+	}
+	return cursor.Err()
+}
+
+func (h *Handler) recordAttempts(w http.ResponseWriter, r *http.Request) {
+	userID, ok := currentUserID(w, r)
+	if !ok {
+		return
+	}
+	var input struct {
+		Attempts []attemptRequest `json:"attempts"`
+	}
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	if len(input.Attempts) == 0 || len(input.Attempts) > 250 {
+		writeError(w, http.StatusBadRequest, "invalid_attempts", "Submit between 1 and 250 attempts.")
+		return
+	}
+	collection := h.db.Collection("question_attempts")
+	for _, attempt := range input.Attempts {
+		if err := validateAttempt(attempt); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid_attempt", err.Error())
+			return
+		}
+		doc := attemptDocument{UserID: userID, AttemptID: attempt.AttemptID, QuestionID: attempt.QuestionID, Title: attempt.Title, Topic: attempt.Topic, Solved: attempt.Solved, AttemptedAt: attempt.AttemptedAt}
+		if _, err := collection.InsertOne(r.Context(), doc); err != nil && !mongo.IsDuplicateKeyError(err) {
+			writeError(w, http.StatusInternalServerError, "internal_error", "Unable to save account progress.")
+			return
+		}
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) importProgress(w http.ResponseWriter, r *http.Request) {
+	userID, ok := currentUserID(w, r)
+	if !ok {
+		return
+	}
+	var input importRequest
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	input.ImportID = strings.TrimSpace(input.ImportID)
+	if input.ImportID == "" || len(input.ImportID) > 100 || len(input.Progress) > 5000 {
+		writeError(w, http.StatusBadRequest, "invalid_import", "The progress import is invalid.")
+		return
+	}
+	for _, record := range input.Progress {
+		if err := validateProgress(record); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid_import", err.Error())
+			return
+		}
+	}
+	doc := importDocument{UserID: userID, ImportID: input.ImportID, Progress: input.Progress, CreatedAt: time.Now().UTC()}
+	_, err := h.db.Collection("question_progress_imports").InsertOne(r.Context(), doc)
+	if err != nil && !mongo.IsDuplicateKeyError(err) {
+		writeError(w, http.StatusInternalServerError, "internal_error", "Unable to import browser progress.")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func currentUserID(w http.ResponseWriter, r *http.Request) (primitive.ObjectID, bool) {
+	user, ok := auth.SessionUser(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
+		return primitive.NilObjectID, false
+	}
+	userID, err := primitive.ObjectIDFromHex(user.ID)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
+		return primitive.NilObjectID, false
+	}
+	return userID, true
+}
+
+func validateAttempt(value attemptRequest) error {
+	if strings.TrimSpace(value.AttemptID) == "" || len(value.AttemptID) > 100 || strings.TrimSpace(value.QuestionID) == "" || len(value.QuestionID) > 200 || strings.TrimSpace(value.Title) == "" || len(value.Title) > 300 || len(value.Topic) > 200 {
+		return errors.New("An attempt is missing required fields or exceeds the allowed size.")
+	}
+	if _, err := time.Parse(time.RFC3339Nano, value.AttemptedAt); err != nil {
+		return errors.New("An attempt timestamp is invalid.")
+	}
+	return nil
+}
+
+func validateProgress(value QuestionProgress) error {
+	if strings.TrimSpace(value.QuestionID) == "" || len(value.QuestionID) > 200 || strings.TrimSpace(value.Title) == "" || len(value.Title) > 300 || len(value.Topic) > 200 || value.AttemptCount < 1 || value.AttemptCount > 1000000 || !value.Attempted {
+		return errors.New("A progress record is missing required fields or exceeds the allowed size.")
+	}
+	if _, err := time.Parse(time.RFC3339Nano, value.FirstAttemptAt); err != nil {
+		return errors.New("A progress timestamp is invalid.")
+	}
+	if _, err := time.Parse(time.RFC3339Nano, value.LastAttemptAt); err != nil {
+		return errors.New("A progress timestamp is invalid.")
+	}
+	if value.SolvedAt != nil {
+		if _, err := time.Parse(time.RFC3339Nano, *value.SolvedAt); err != nil {
+			return errors.New("A solved timestamp is invalid.")
+		}
+	}
+	return nil
+}
+
+func earliest(a, b string) string {
+	if a == "" || b < a {
+		return b
+	}
+	return a
+}
+func latest(a, b string) string {
+	if b > a {
+		return b
+	}
+	return a
+}
+func earliestPointer(a *string, b string) *string {
+	if a == nil || b < *a {
+		value := b
+		return &value
+	}
+	return a
+}
+
+func decodeJSON(w http.ResponseWriter, r *http.Request, target any) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(target); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_request", "Request body must be valid JSON.")
+		return false
+	}
+	if decoder.Decode(&struct{}{}) != io.EOF {
+		writeError(w, http.StatusBadRequest, "invalid_request", "Request body must contain one JSON object.")
+		return false
+	}
+	return true
+}
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func writeError(w http.ResponseWriter, status int, code, message string) {
+	writeJSON(w, status, map[string]string{"error": code, "message": message})
+}

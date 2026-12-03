@@ -87,6 +87,22 @@ func (h *Handler) RequireRole(role string, next http.Handler) http.Handler {
 	})
 }
 
+// RequireUser protects a handler with the current server-side session.
+func (h *Handler) RequireUser(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && !h.checkOrigin(w, r) {
+			return
+		}
+		user, err := h.sessionUser(r)
+		if err != nil {
+			h.clearSessionCookie(w)
+			writeError(w, http.StatusUnauthorized, "unauthenticated", "Sign in to continue.")
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), sessionUserContextKey{}, user)))
+	})
+}
+
 func SessionUser(ctx context.Context) (User, bool) {
 	user, ok := ctx.Value(sessionUserContextKey{}).(User)
 	return user, ok

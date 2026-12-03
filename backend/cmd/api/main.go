@@ -13,6 +13,7 @@ import (
 	"querio/backend/internal/config"
 	"querio/backend/internal/database"
 	"querio/backend/internal/problem"
+	"querio/backend/internal/progress"
 )
 
 func main() {
@@ -24,6 +25,7 @@ func main() {
 	mux := http.NewServeMux()
 	var authHandler *auth.Handler
 	var analyticsHandler *analytics.Handler
+	var progressHandler *progress.Handler
 	var store *database.Store
 	if cfg.MongoURI != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -39,6 +41,7 @@ func main() {
 		}()
 		authHandler = auth.NewHandler(store, cfg)
 		analyticsHandler = analytics.NewHandler(store, cfg)
+		progressHandler = progress.NewHandler(store)
 		problem.NewHandler(store).RegisterRoutes(mux)
 		log.Printf("MongoDB connected to database %q; authentication routes enabled", cfg.MongoDatabase)
 	} else {
@@ -61,6 +64,7 @@ func main() {
 	})
 	if authHandler != nil {
 		authHandler.RegisterRoutes(mux)
+		progressHandler.RegisterRoutes(mux, authHandler)
 		mux.Handle("GET /api/v1/admin/analytics", authHandler.RequireRole("admin", analyticsHandler))
 	} else {
 		mux.HandleFunc("/api/v1/auth/", serviceUnavailable)
@@ -68,6 +72,8 @@ func main() {
 		mux.HandleFunc("/api/v1/topics", serviceUnavailable)
 		mux.HandleFunc("/api/v1/problems", serviceUnavailable)
 		mux.HandleFunc("/api/v1/problems/", serviceUnavailable)
+		mux.HandleFunc("/api/v1/progress", serviceUnavailable)
+		mux.HandleFunc("/api/v1/progress/", serviceUnavailable)
 	}
 
 	server := &http.Server{
