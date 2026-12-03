@@ -95,10 +95,16 @@ export function ProgressDashboard() {
         <div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><LearnNavLink /><AccountActions /><ThemeToggle /></div>
       </nav>
       <header className="progress-heading">
-        <div><p className="eyebrow">Your learning, on this device</p><h1>Progress dashboard.</h1><p>Practice activity is saved locally in this browser. SQL text and query results are never stored here.</p></div>
+        <div>
+          <p className="eyebrow">{user ? "Your account progress" : "Your learning, on this device"}</p>
+          <h1>Progress dashboard.</h1>
+          <p>{user
+            ? "Your practice history syncs to your account when you’re online. This browser keeps a copy for offline use. SQL text and query results are never stored here."
+            : "Practice activity is saved in this browser. Sign in to sync it across devices, and choose whether to add this history to your account. SQL text and query results are never stored here."}</p>
+        </div>
         <a className="primary-link" href="/practice">Continue practicing <span aria-hidden="true">↗</span></a>
       </header>
-      {loading ? <LoadingState description="Reading this browser’s practice history." title="Gathering your progress" variant="panel" /> : error ? (
+      {loading ? <LoadingState description={user ? "Reading your account’s practice history." : "Reading this browser’s practice history."} title="Gathering your progress" variant="panel" /> : error ? (
         <div className="catalogue-message catalogue-error" role="alert"><p>{error}</p><p>Your practice still works. Progress is unavailable in this browser session.</p></div>
       ) : (
         <>
@@ -153,7 +159,7 @@ export function ProgressDashboard() {
                   <span className="progress-list-arrow" aria-hidden="true">↗</span>
                 </a>
               ))}
-            </div> : <div className="progress-empty"><span aria-hidden="true">✳</span><h3>Your practice history starts here.</h3><p>Run or check a query on a question to record local progress.</p><a href="/practice">Browse questions</a></div>}
+            </div> : <div className="progress-empty"><span aria-hidden="true">✳</span><h3>Your practice history starts here.</h3><p>{user ? "Run or check a query on a question to add progress to your account." : "Run or check a query on a question to save progress in this browser."}</p><a href="/practice">Browse questions</a></div>}
           </section>
         </>
       )}

@@ -89,7 +89,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <p className="eyebrow"><span className="status-dot" aria-hidden="true" /> Secure account access</p>
         <h1 id="auth-title">{isRegister ? "Create your account." : "Welcome back."}</h1>
         <p className="auth-description">{isRegister ? "Every great query starts with a connection." : "Let’s reconnect to your database."}</p>
-        <div className="auth-benefit"><span aria-hidden="true">✳</span><p>Sign in to keep your account available across sessions. Your practice progress remains local to this browser unless you choose otherwise.</p></div>
+        <div className="auth-benefit"><span aria-hidden="true">✳</span><p>Sign in to access your account across sessions. You can choose whether to add this browser’s practice progress to your account.</p></div>
         <p className="auth-security-note"><span aria-hidden="true">⌁</span> Credentials are sent to Querio’s secure account API, never run as SQL.</p>
       </div>
 
@@ -171,6 +171,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </section>
     </section>
 
-    <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Your practice progress stays local to this browser.</span><a href="/practice" className="back-top">Practice questions</a></footer>
+    <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Practice progress syncs to your account after you sign in.</span><a href="/practice" className="back-top">Practice questions</a></footer>
   </main>;
 }
