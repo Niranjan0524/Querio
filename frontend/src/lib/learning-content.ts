@@ -38,6 +38,10 @@ export interface Lesson {
   sections: { id: string; title: string; blocks: LessonBlock[] }[];
 }
 
+export interface CourseIndexModule extends CourseModule {
+  subtopics: { id: string; title: string }[];
+}
+
 export const courseModules = (course.modules as CourseModule[]).filter((module) => module.status === "ready");
 export const glossaryTerms = glossary.terms as { id: string; term: string; definition: string; related_terms: string[] }[];
 
@@ -53,6 +57,13 @@ export async function getLesson(slug: string): Promise<Lesson | null> {
   } catch {
     return null;
   }
+}
+
+export async function getCourseIndex(): Promise<CourseIndexModule[]> {
+  return Promise.all(courseModules.map(async (module) => {
+    const lesson = await getLesson(module.lesson_id);
+    return { ...module, subtopics: lesson?.sections.map(({ id, title }) => ({ id, title })) ?? [] };
+  }));
 }
 
 export function getGlossaryTerm(id: string) {
