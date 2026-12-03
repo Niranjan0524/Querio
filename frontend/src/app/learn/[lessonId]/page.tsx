@@ -20,11 +20,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lessonId:
   return lesson ? { title: `${lesson.title} — Learn SQL — Querio`, description: lesson.summary } : {};
 }
 
-function inlineContent(content: string) {
+function inlineContent(content: string, returnTo: string) {
   const pattern = /(\[[^\]]+\]\(\/learn\/glossary\/[^)]+\)|`[^`]+`|\*\*[^*]+\*\*)/g;
   return content.split(pattern).filter(Boolean).map((part, index) => {
     const link = part.match(/^\[([^\]]+)\]\((\/learn\/glossary\/[^)]+)\)$/);
-    if (link) return <a className="learn-glossary-link" href={link[2]} key={index}>{link[1]}</a>;
+    if (link) return <a className="learn-glossary-link" href={`${link[2]}?returnTo=${encodeURIComponent(returnTo)}`} key={index}>{link[1]}</a>;
     if (part.startsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
     if (part.startsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
     return part;
@@ -65,14 +65,14 @@ function SqlCode({ query }: { query: string }) {
   return <pre className="learn-sql-code"><code>{tokens}</code></pre>;
 }
 
-function LessonBlockView({ block }: { block: LessonBlock }) {
-  if (block.type === "markdown" && block.content) return <p className="learn-prose">{inlineContent(block.content)}</p>;
+function LessonBlockView({ block, returnTo }: { block: LessonBlock; returnTo: string }) {
+  if (block.type === "markdown" && block.content) return <p className="learn-prose">{inlineContent(block.content, returnTo)}</p>;
   if ((block.type === "callout" || block.type === "exercise") && (block.content || block.prompt)) {
     const content = block.content ?? block.prompt ?? "";
-    return <aside className={`learn-callout learn-callout-${block.tone ?? "exercise"}`}><strong>{block.title ?? (block.type === "exercise" ? "Try it" : "A useful note")}</strong><p>{inlineContent(content)}</p>{block.hints?.length ? <details><summary>Show a hint</summary><ul>{block.hints.map((hint) => <li key={hint}>{inlineContent(hint)}</li>)}</ul></details> : null}</aside>;
+    return <aside className={`learn-callout learn-callout-${block.tone ?? "exercise"}`}><strong>{block.title ?? (block.type === "exercise" ? "Try it" : "A useful note")}</strong><p>{inlineContent(content, returnTo)}</p>{block.hints?.length ? <details><summary>Show a hint</summary><ul>{block.hints.map((hint) => <li key={hint}>{inlineContent(hint, returnTo)}</li>)}</ul></details> : null}</aside>;
   }
   if ((block.type === "sql_example" || block.type === "sql_reference") && block.query) return (
-    <div className="learn-example"><div className="learn-example-heading"><div><span className="learn-example-kicker">{block.type === "sql_reference" ? "SQL REFERENCE" : "EXAMPLE"}</span><h3>{block.title}</h3></div><div className="learn-example-tools"><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span><CopySqlButton query={block.query} /></div></div><SqlCode query={block.query} />{block.explanation && <p className="learn-example-explanation">{inlineContent(block.explanation)}</p>}<LearnSqlResult query={block.query} runnable={block.type === "sql_example" && Boolean(block.dataset_version && block.tables?.length)} initialResult={block.output} /></div>
+    <div className="learn-example"><div className="learn-example-heading"><div><span className="learn-example-kicker">{block.type === "sql_reference" ? "SQL REFERENCE" : "EXAMPLE"}</span><h3>{block.title}</h3></div><div className="learn-example-tools"><span className="learn-example-dialect">{block.dialect ?? "SQLite"}</span><CopySqlButton query={block.query} /></div></div><SqlCode query={block.query} />{block.explanation && <p className="learn-example-explanation">{inlineContent(block.explanation, returnTo)}</p>}<LearnSqlResult query={block.query} runnable={block.type === "sql_example" && Boolean(block.dataset_version && block.tables?.length)} initialResult={block.output} /></div>
   );
   return null;
 }
@@ -96,7 +96,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
           <LearnSectionNavigation key={lessonId} mode="mobile" sections={lesson.sections.map(({ id, title }) => ({ id, title }))} />
           <header className="learn-lesson-header"><p className="eyebrow">LESSON {String(currentIndex + 1).padStart(2, "0")} <i /> {courseModules[currentIndex].estimated_minutes} MIN</p><h1>{lesson.title}</h1><p>{lesson.summary}</p></header>
           <section className="learn-goals"><h2>What you’ll learn</h2><ul>{lesson.learning_goals.map((goal) => <li key={goal}><span aria-hidden="true">✓</span>{goal}</li>)}</ul></section>
-          <div className="learn-lesson-sections">{lesson.sections.map((section) => <section className="learn-lesson-section" id={section.id} key={section.id}><h2>{section.title}</h2>{section.blocks.map((block, index) => <LessonBlockView block={block} key={`${section.id}-${index}`} />)}</section>)}</div>
+          <div className="learn-lesson-sections">{lesson.sections.map((section) => <section className="learn-lesson-section" id={section.id} key={section.id}><h2>{section.title}</h2>{section.blocks.map((block, index) => <LessonBlockView block={block} returnTo={`/learn/${lessonId}#${section.id}`} key={`${section.id}-${index}`} />)}</section>)}</div>
           <section className="learn-practice-bridge" aria-labelledby="learn-practice-title">
             <div className="learn-practice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19.5 19 5m0 0h-8m8 0v8M6 6h5M6 6v5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
             <div className="learn-practice-copy"><p className="eyebrow">PUT IT INTO PRACTICE</p><h2 id="learn-practice-title">Ready to use what you learned?</h2><p>Try a related SQL challenge against the same practice dataset.</p></div>
