@@ -1,0 +1,50 @@
+.progress-import-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgb(18 20 18 / 56%);
+  backdrop-filter: blur(5px);
+}
+
+.progress-import-dialog {
+  width: min(100%, 520px);
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.progress-import-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 24px;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-size: 22px;
+}
+
+.progress-import-dialog .eyebrow { margin-bottom: 10px; }
+.progress-import-dialog h2 { margin: 0; font-size: clamp(23px, 5vw, 30px); line-height: 1.2; letter-spacing: -0.8px; }
+.progress-import-copy { margin: 15px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.progress-import-note { margin: 11px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.progress-import-error { margin: 14px 0 0; color: var(--danger); font-size: 13px; }
+.progress-import-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
+.progress-import-actions button { font: inherit; cursor: pointer; }
+.progress-import-actions button:disabled { cursor: wait; opacity: .65; }
+
+@media (max-width: 520px) {
+  .progress-import-actions { flex-direction: column-reverse; }
+  .progress-import-actions button { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-import-backdrop { backdrop-filter: none; }
+}

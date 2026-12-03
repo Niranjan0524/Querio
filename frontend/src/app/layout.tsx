@@ -3,8 +3,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/features/account/auth-context";
 import { AnalyticsProvider } from "@/features/analytics/analytics-provider";
 import { NavigationLoadingIndicator } from "@/components/navigation-loading-indicator";
+import { ProgressImportPrompt } from "@/features/progress/progress-import-prompt";
 import "./globals.css";
 import "@/features/analytics/analytics.css";
+import "@/features/progress/progress-import-prompt.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -21,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-theme="dark">
-      <body className={`${geist.variable} ${geistMono.variable}`}><AuthProvider><AnalyticsProvider><NavigationLoadingIndicator />{children}</AnalyticsProvider></AuthProvider></body>
+      <body className={`${geist.variable} ${geistMono.variable}`}><AuthProvider><ProgressImportPrompt /><AnalyticsProvider><NavigationLoadingIndicator />{children}</AnalyticsProvider></AuthProvider></body>
     </html>
   );
 }
