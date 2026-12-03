@@ -7,7 +7,7 @@ import { LearnCourseIndex } from "@/components/learn-course-index";
 import syntaxStyles from "./learn-syntax.module.css";
 import { LearnSqlResult } from "@/components/learn-sql-result";
 import { CopySqlButton } from "@/components/copy-sql-button";
-import { courseModules, getCourseIndex, getLesson, type LessonBlock } from "@/lib/learning-content";
+import { courseModules, getLesson, type LessonBlock } from "@/lib/learning-content";
 import { getPracticeTopicSlug, getPracticeTopicsForLesson } from "@/lib/learning-practice-links";
 
 export function generateStaticParams() {
@@ -90,7 +90,6 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
   const { lessonId } = await params;
   const lesson = await getLesson(lessonId);
   if (!lesson) notFound();
-  const courseIndex = await getCourseIndex();
   const currentIndex = courseModules.findIndex((module) => module.lesson_id === lessonId);
   const previous = courseModules[currentIndex - 1];
   const next = courseModules[currentIndex + 1];
@@ -100,7 +99,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
     <main className="learn-page learn-reader-page">
       <nav className="topbar learn-topbar" aria-label="Main navigation"><a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a><div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><LearnNavLink active /><ThemeToggle defaultTheme="light" /></div></nav>
       <div className="learn-reader-layout">
-        <LearnCourseIndex currentLessonId={lessonId} modules={courseIndex} />
+        <LearnCourseIndex currentLessonId={lessonId} modules={courseModules} />
         <article className="learn-lesson">
           <div className="learn-breadcrumb"><a href="/learn">Learn SQL</a><span aria-hidden="true">/</span><span>Lesson {String(currentIndex + 1).padStart(2, "0")}</span></div>
           <LearnSectionNavigation key={lessonId} mode="mobile" sections={lesson.sections.map(({ id, title }) => ({ id, title }))} />
