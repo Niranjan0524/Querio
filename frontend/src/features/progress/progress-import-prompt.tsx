@@ -60,9 +60,12 @@ export function ProgressImportPrompt() {
     setBusy(true);
     setError(null);
     try {
+      const guestProgress = decision === "imported"
+        ? await loadQuestionProgress(GUEST_PROGRESS_SCOPE)
+        : [];
       await accountRequest<{ decision: string }>("/api/v1/progress/import", {
         decision,
-        progress: decision === "imported" ? pending.records : [],
+        progress: guestProgress,
       }, pending.userId);
       if (decision === "imported") {
         const response = await accountRequest<AccountProgressResponse>("/api/v1/progress", undefined, pending.userId);
