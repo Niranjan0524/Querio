@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
+import { MobileNavigation } from "@/components/mobile-navigation";
 import { LoadingState } from "@/components/loading-state";
 import { announceNavigationStart } from "@/components/navigation-loading-indicator";
 import { AccountActions } from "@/features/account/account-actions";
@@ -59,6 +60,7 @@ export function PracticeSession({ questionId }: PracticeSessionProps) {
           {question && <span className="ide-progress-label">Question {String(index + 1).padStart(3, "0")} of {questions.length}</span>}
           <ThemeToggle />
         </div>
+        <MobileNavigation />
       </nav>
       {loading ? <div className="ide-load-state"><LoadingState description="Loading the prompt and setting up the editor." title="Opening your practice workspace" variant="page" /></div> : error ? <div className="ide-load-state" role="alert">{error}</div> : !question ? (
         <div className="ide-load-state" role="alert"><h1>Question not found</h1><a href="/practice">Browse all questions</a></div>

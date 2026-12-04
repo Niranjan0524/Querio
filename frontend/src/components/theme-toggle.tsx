@@ -29,6 +29,7 @@ export function ThemeToggle({ defaultTheme }: { defaultTheme?: Theme } = {}) {
   return (
     <div className="theme-toggle" role="group" aria-label="Color theme">
       <button
+        aria-label="Use light theme"
         aria-pressed={theme === "light"}
         className="theme-option"
         onClick={() => changeTheme("light")}
@@ -38,6 +39,7 @@ export function ThemeToggle({ defaultTheme }: { defaultTheme?: Theme } = {}) {
         <span>Light</span>
       </button>
       <button
+        aria-label="Use dark theme"
         aria-pressed={theme === "dark"}
         className="theme-option"
         onClick={() => changeTheme("dark")}

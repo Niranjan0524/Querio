@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/components/theme-toggle";
+import { MobileNavigation } from "@/components/mobile-navigation";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
@@ -18,6 +19,7 @@ export default function HomePage() {
           <AccountActions />
           <ThemeToggle />
         </div>
+        <MobileNavigation />
       </nav>
       <section className="hero" aria-labelledby="welcome-title" id="top">
         <div className="hero-copy">
@@ -27,10 +29,22 @@ export default function HomePage() {
             Practice interview-style SQL against realistic relational datasets. Start with a sample query or choose a topic and solve a challenge.
           </p>
           <div className="hero-actions">
-            <a className="primary-link" href="#practice">Try a sample query <span aria-hidden="true">↘</span></a>
-            <a className="secondary-link" href="/practice">Browse topics &amp; companies <span aria-hidden="true">↗</span></a>
+            <a className="primary-link" href="/learn">Start learning <span aria-hidden="true">↗</span></a>
+            <a className="secondary-link" href="#practice">Try a sample query <span aria-hidden="true">↘</span></a>
           </div>
-          <p className="privacy-note"><span aria-hidden="true">✳</span> Browser-first practice. Your work stays yours.</p>
+          <section className="hero-start-note" aria-label="Start learning without an account">
+            <span className="hero-start-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.6" /><path d="M3.5 9h17M7 6.8h.01M10 6.8h.01m1.5 6.2-2 2 2 2m3-4 2 2-2 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+            <div className="hero-start-copy">
+              <p className="hero-start-label">START RIGHT AWAY</p>
+              <p className="hero-start-rotator" aria-hidden="true">
+                <span className="hero-start-phrase">No login. No signup.</span>
+                <span className="hero-start-phrase">Run SQL right here.</span>
+                <span className="hero-start-phrase">Progress sync is optional.</span>
+              </p>
+              <p className="sr-only">No login or signup is needed. Learn and run SQL in your browser. Create an account only if you want to sync progress.</p>
+              <p className="hero-start-detail">Learn and practice in your browser. Create an account only if you want progress synced.</p>
+            </div>
+          </section>
         </div>
         <div className="hero-art" aria-label="Preview of the Querio SQL workspace">
           <div className="editor-window">

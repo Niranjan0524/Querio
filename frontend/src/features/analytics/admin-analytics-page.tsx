@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
+import { MobileNavigation } from "@/components/mobile-navigation";
 import { AccountActions, Brand } from "@/features/account/account-actions";
 import { accountRequest, useAuth } from "@/features/account/auth-context";
 
@@ -59,7 +60,7 @@ export function AdminAnalyticsPage() {
   return <main className="page-shell admin-analytics-page">
     <nav className="topbar" aria-label="Admin navigation">
       <Brand />
-      <div className="topbar-actions"><a className="nav-note" href="/practice">Browse questions</a><LearnNavLink /><AccountActions /><ThemeToggle /></div>
+      <div className="topbar-actions"><a className="nav-note" href="/practice">Browse questions</a><LearnNavLink /><AccountActions /><ThemeToggle /></div><MobileNavigation />
     </nav>
     <header className="admin-analytics-heading">
       <div><p className="eyebrow">ADMIN · PRODUCT ANALYTICS</p><h1>Querio activity</h1><p>Usage over the last 30 days, with all-time registered accounts.</p></div>

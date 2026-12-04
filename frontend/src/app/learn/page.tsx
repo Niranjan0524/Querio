@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { MobileNavigation } from "@/components/mobile-navigation";
 import { courseModules } from "@/lib/learning-content";
 
 export const metadata: Metadata = {
@@ -48,7 +49,7 @@ export default function LearnPage() {
     <main className="learn-page">
       <nav className="topbar learn-topbar" aria-label="Main navigation">
         <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
-        <div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><LearnNavLink active /><ThemeToggle defaultTheme="light" /></div>
+        <div className="topbar-actions"><a className="nav-note" href="/practice">Practice questions</a><LearnNavLink active /><ThemeToggle defaultTheme="light" /></div><MobileNavigation />
       </nav>
 
       <header className="learn-hero">
