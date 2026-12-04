@@ -2,12 +2,20 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
+	"net"
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 	"querio/backend/internal/analytics"
 	"querio/backend/internal/auth"
 	"querio/backend/internal/config"
@@ -76,9 +84,13 @@ func main() {
 		mux.HandleFunc("/api/v1/progress/", serviceUnavailable)
 	}
 
+	apiHandler := http.Handler(mux)
+	if store != nil {
+		apiHandler = apiRateLimitMiddleware(store.DB, cfg.TrustProxy, apiHandler)
+	}
 	server := &http.Server{
 		Addr:              cfg.APIAddr,
-		Handler:           corsMiddleware(cfg.AllowedOrigin, mux),
+		Handler:           securityHeadersMiddleware(corsMiddleware(cfg.AllowedOrigin, apiHandler)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      20 * time.Second,
@@ -89,6 +101,68 @@ func main() {
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
+}
+
+func apiRateLimitMiddleware(db *mongo.Database, trustProxy bool, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1" && !strings.HasPrefix(r.URL.Path, "/api/v1/") {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		const window = time.Minute
+		windowStart := time.Now().UTC().Truncate(window)
+		windowEnd := windowStart.Add(window)
+		ip := clientIP(r, trustProxy)
+		digest := sha256.Sum256([]byte("api:" + ip + ":" + windowStart.Format(time.RFC3339)))
+		id := hex.EncodeToString(digest[:])
+		var rateLimit struct {
+			Count int64 `bson:"count"`
+		}
+		err := db.Collection("auth_rate_limits").FindOneAndUpdate(r.Context(), bson.M{"_id": id}, bson.M{
+			"$inc":         bson.M{"count": 1},
+			"$setOnInsert": bson.M{"expires_at": windowEnd.Add(window)},
+		}, options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)).Decode(&rateLimit)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "rate_limit_unavailable", "message": "The API is temporarily unavailable. Please try again shortly."})
+			return
+		}
+		if rateLimit.Count > 300 {
+			retryAfter := int(time.Until(windowEnd).Seconds())
+			if retryAfter < 1 {
+				retryAfter = 1
+			}
+			w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+			writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "rate_limited", "message": "Too many API requests. Please wait before trying again."})
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func clientIP(r *http.Request, trustProxy bool) string {
+	if trustProxy {
+		if forwarded := net.ParseIP(strings.TrimSpace(r.Header.Get("X-Real-IP"))); forwarded != nil {
+			return forwarded.String()
+		}
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err == nil {
+		return host
+	}
+	return r.RemoteAddr
+}
+
+func securityHeadersMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		w.Header().Set("Strict-Transport-Security", "max-age=31536000")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func serviceUnavailable(w http.ResponseWriter, _ *http.Request) {

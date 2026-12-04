@@ -11,10 +11,8 @@ import { announceNavigationStart } from "@/components/navigation-loading-indicat
 type AuthField = "displayName" | "email" | "password";
 
 function meetsPasswordPolicy(password: string) {
-  return Array.from(password).length >= 6
-    && /\p{Lu}/u.test(password)
-    && /\p{Ll}/u.test(password)
-    && /[\p{P}\p{S}]/u.test(password);
+  return Array.from(password).length >= 15
+    && new TextEncoder().encode(password).length <= 128;
 }
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
@@ -38,7 +36,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     ? "Use at least 2 characters."
     : null;
   const passwordError = isRegister && touched.password && !meetsPasswordPolicy(password)
-    ? "Use 6+ characters with uppercase, lowercase, and a special character."
+    ? "Use a passphrase with at least 15 characters and no more than 128 bytes."
     : null;
 
   function markTouched(field: AuthField) {
@@ -125,11 +123,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               {emailError && <p className="auth-field-error" id="auth-email-error">{emailError}</p>}
               <div className="auth-code-line auth-input-line">
                 <span className="auth-line-number">09</span><span className="auth-indent" /><span className="auth-function">hash</span><span className="auth-punctuation">('</span>
-                <input aria-describedby={passwordError ? "auth-password-error" : "auth-password-help"} aria-invalid={Boolean(passwordError)} aria-label="Password" autoComplete="new-password" maxLength={128} minLength={6} onBlur={() => markTouched("password")} onChange={(event) => setPassword(event.target.value)} placeholder="6+ chars, mixed case + symbol" required type={showPassword ? "text" : "password"} value={password} />
+                <input aria-describedby={passwordError ? "auth-password-error" : "auth-password-help"} aria-invalid={Boolean(passwordError)} aria-label="Password" autoComplete="new-password" maxLength={128} minLength={15} onBlur={() => markTouched("password")} onChange={(event) => setPassword(event.target.value)} placeholder="15+ character passphrase" required type={showPassword ? "text" : "password"} value={password} />
                 <button aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="auth-password-toggle" onClick={() => setShowPassword((visible) => !visible)} type="button">{showPassword ? "Hide" : "Show"}</button>
                 <span className="auth-punctuation">')</span>
               </div>
-              {passwordError ? <p className="auth-field-error" id="auth-password-error">{passwordError}</p> : <p className="auth-field-hint" id="auth-password-help">At least 6 characters · uppercase · lowercase · special character</p>}
+              {passwordError ? <p className="auth-field-error" id="auth-password-error">{passwordError}</p> : <p className="auth-field-hint" id="auth-password-help">At least 15 characters · passphrases are welcome</p>}
               <div className="auth-code-line"><span className="auth-line-number">10</span><span className="auth-punctuation">);</span></div>
             </> : <>
               <div className="auth-code-line"><span className="auth-line-number">01</span><span className="auth-keyword">SELECT</span> <span className="auth-column">user_id, display_name</span></div>

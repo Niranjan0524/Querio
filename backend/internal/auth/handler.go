@@ -9,8 +9,10 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/mail"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -18,6 +20,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 	"querio/backend/internal/config"
 	"querio/backend/internal/database"
 )
@@ -53,6 +56,10 @@ type sessionDocument struct {
 	UserID    primitive.ObjectID `bson:"user_id"`
 	ExpiresAt time.Time          `bson:"expires_at"`
 	CreatedAt time.Time          `bson:"created_at"`
+}
+
+type authRateLimitDocument struct {
+	Count int64 `bson:"count"`
 }
 
 type registerRequest struct {
@@ -120,8 +127,8 @@ func BootstrapAdmin(ctx context.Context, store *database.Store, email, displayNa
 	if n := utf8.RuneCountInString(displayName); n < 2 || n > 80 {
 		return errors.New("display name must be between 2 and 80 characters")
 	}
-	if len(password) < 12 || len(password) > 128 {
-		return errors.New("password must be between 12 and 128 bytes")
+	if !validPasswordPolicy(password) {
+		return errors.New("password must contain at least 15 characters and no more than 128 bytes")
 	}
 	users := store.DB.Collection("users")
 	count, err := users.CountDocuments(ctx, bson.M{"role": "admin"})
@@ -169,6 +176,9 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	input.Email, input.DisplayName = normalizeEmail(input.Email), strings.TrimSpace(input.DisplayName)
+	if !h.allowAuthAttempt(w, r, "register", input.Email) {
+		return
+	}
 	if err := validateEmail(input.Email); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_email", err.Error())
 		return
@@ -178,7 +188,7 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !validPasswordPolicy(input.Password) {
-		writeError(w, http.StatusBadRequest, "invalid_password", "Password must be at least 6 characters, no more than 128 bytes, and include an uppercase letter, a lowercase letter, and a special character.")
+		writeError(w, http.StatusBadRequest, "invalid_password", "Use a passphrase with at least 15 characters and no more than 128 bytes.")
 		return
 	}
 	hash, err := hashPassword(input.Password)
@@ -215,6 +225,9 @@ func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	email := normalizeEmail(input.Email)
+	if !h.allowAuthAttempt(w, r, "login", email) {
+		return
+	}
 	if validateEmail(email) != nil || len(input.Password) == 0 || len(input.Password) > 128 {
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "Email or password is incorrect.")
 		return
@@ -231,6 +244,66 @@ func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"user": publicUser(doc)})
+}
+
+// allowAuthAttempt enforces shared fixed-window limits using MongoDB, so limits
+// apply across API instances. The identifier is hashed before it is persisted.
+func (h *Handler) allowAuthAttempt(w http.ResponseWriter, r *http.Request, action, email string) bool {
+	const window = 15 * time.Minute
+	now := time.Now().UTC()
+	windowStart := now.Truncate(window)
+	windowEnd := windowStart.Add(window)
+	identifiers := []struct {
+		kind  string
+		value string
+		limit int64
+	}{{kind: "ip", value: remoteIP(r, h.cfg.TrustProxy), limit: 30}}
+	if email != "" {
+		identifiers = append(identifiers, struct {
+			kind  string
+			value string
+			limit int64
+		}{kind: "email", value: email, limit: 8})
+	}
+
+	for _, identifier := range identifiers {
+		key := sessionHash(action + ":" + identifier.kind + ":" + identifier.value + ":" + windowStart.Format(time.RFC3339))
+		var count authRateLimitDocument
+		filter := bson.M{"_id": key}
+		update := bson.M{
+			"$inc":         bson.M{"count": 1},
+			"$setOnInsert": bson.M{"expires_at": windowEnd.Add(window).UTC()},
+		}
+		err := h.db.Collection("auth_rate_limits").FindOneAndUpdate(r.Context(), filter, update,
+			options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)).Decode(&count)
+		if err != nil {
+			writeError(w, http.StatusServiceUnavailable, "rate_limit_unavailable", "Sign-in is temporarily unavailable. Please try again shortly.")
+			return false
+		}
+		if count.Count > identifier.limit {
+			retryAfter := int(time.Until(windowEnd).Seconds())
+			if retryAfter < 1 {
+				retryAfter = 1
+			}
+			w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+			writeError(w, http.StatusTooManyRequests, "rate_limited", "Too many account requests. Please wait before trying again.")
+			return false
+		}
+	}
+	return true
+}
+
+func remoteIP(r *http.Request, trustProxy bool) string {
+	if trustProxy {
+		if forwarded := net.ParseIP(strings.TrimSpace(r.Header.Get("X-Real-IP"))); forwarded != nil {
+			return forwarded.String()
+		}
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err == nil {
+		return host
+	}
+	return r.RemoteAddr
 }
 
 func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {

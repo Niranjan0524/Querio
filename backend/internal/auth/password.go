@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	"golang.org/x/crypto/argon2"
@@ -34,16 +33,16 @@ func hashPassword(password string) (string, error) {
 }
 
 func validPasswordPolicy(password string) bool {
-	if utf8.RuneCountInString(password) < 6 || len(password) > 128 {
+	if utf8.RuneCountInString(password) < 15 || len(password) > 128 {
 		return false
 	}
-	var hasUpper, hasLower, hasSpecial bool
-	for _, character := range password {
-		hasUpper = hasUpper || unicode.IsUpper(character)
-		hasLower = hasLower || unicode.IsLower(character)
-		hasSpecial = hasSpecial || unicode.IsPunct(character) || unicode.IsSymbol(character)
+	// Reject common starter passwords without introducing an external lookup.
+	switch strings.ToLower(strings.TrimSpace(password)) {
+	case "passwordpassword", "password123456", "qwertyuiopasdfg", "letmeinletmein", "adminadminadmin":
+		return false
+	default:
+		return true
 	}
-	return hasUpper && hasLower && hasSpecial
 }
 
 func verifyPassword(encoded, password string) bool {

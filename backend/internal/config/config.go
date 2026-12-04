@@ -15,6 +15,7 @@ type Config struct {
 	MongoDatabase    string
 	AllowedOrigin    string
 	CookieSecure     bool
+	TrustProxy       bool
 	SessionHours     int
 	PostHogHost      string
 	PostHogProjectID string
@@ -43,6 +44,13 @@ func Load() (Config, error) {
 			return Config{}, fmt.Errorf("SESSION_COOKIE_SECURE must be true or false")
 		}
 		cfg.CookieSecure = parsed
+	}
+	if value := os.Getenv("API_TRUST_PROXY"); value != "" {
+		parsed, err := strconv.ParseBool(value)
+		if err != nil {
+			return Config{}, fmt.Errorf("API_TRUST_PROXY must be true or false")
+		}
+		cfg.TrustProxy = parsed
 	}
 	if value := os.Getenv("SESSION_TTL_HOURS"); value != "" {
 		hours, err := strconv.Atoi(value)
