@@ -79,6 +79,7 @@ interface PlaygroundCardProps {
 }
 
 export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, engineState, tableCount, schema, insertRequest, query, output, running, checking, ready, onQueryChange, onRun, onCheck, onRetry }: PlaygroundCardProps) {
+  const [wrapLines, setWrapLines] = useState(false);
   const answerCheck = output?.type === "answer_check_result" ? output : null;
   const answerCheckError = output?.type === "answer_check_error" ? output : null;
   const result = output?.type === "query_result" ? output : answerCheck?.candidate ?? answerCheckError?.candidate ?? null;
@@ -91,8 +92,21 @@ export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, eng
         {engineState === "ready" && tableCount !== null ? `SQLite ready · ${tableCount} tables` : engineState === "restarting" ? "Restarting worker…" : engineState === "error" ? "Engine unavailable" : "Loading browser database…"}
       </div>
     </div>
-    <div className="sql-label" id="sql-query-label">Your SQL query</div>
-    <SqlCodeEditor value={query} schema={schema} onChange={onQueryChange} insertRequest={insertRequest} />
+    <div className="sql-editor-label-row">
+      <div className="sql-label" id="sql-query-label">Your SQL query</div>
+      <button
+        aria-label={wrapLines ? "Disable line wrapping" : "Wrap long SQL lines"}
+        aria-pressed={wrapLines}
+        className={`sql-wrap-toggle${wrapLines ? " is-active" : ""}`}
+        onClick={() => setWrapLines((value) => !value)}
+        title={wrapLines ? "Turn off line wrapping" : "Wrap long SQL lines to the editor width"}
+        type="button"
+      >
+        <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 6h16M4 10h11a3 3 0 0 1 0 6h-2m0 0 2-2m-2 2 2 2M4 20h9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" /></svg>
+        <span>Wrap lines</span>
+      </button>
+    </div>
+    <SqlCodeEditor value={query} schema={schema} wrapLines={wrapLines} onChange={onQueryChange} insertRequest={insertRequest} />
     <div className="playground-controls">
       <p id="sql-helper">Runs locally in your browser · One statement · Up to 200 rows</p>
       <div className="playground-actions">

@@ -1,0 +1,60 @@
+.playground-card .sql-editor-label-row {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 19px 21px 8px;
+}
+
+.playground-card .sql-label {
+  margin: 0;
+}
+
+.sql-wrap-toggle {
+  display: inline-flex;
+  min-height: 30px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface-soft) 48%, transparent);
+  font: 550 12px/1 var(--font-geist-sans), "Geist", sans-serif;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sql-wrap-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sql-wrap-toggle:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  color: var(--ink);
+}
+
+.sql-wrap-toggle.is-active {
+  border-color: color-mix(in srgb, var(--accent) 66%, var(--line));
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.sql-wrap-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+  .playground-card .sql-editor-label-row {
+    margin: 17px 13px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sql-wrap-toggle { transition: none; }
+}

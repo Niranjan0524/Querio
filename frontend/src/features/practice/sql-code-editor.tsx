@@ -4,10 +4,12 @@ import { basicSetup, EditorView } from "codemirror";
 import { sql, SQLite } from "@codemirror/lang-sql";
 import { Compartment } from "@codemirror/state";
 import { useEffect, useMemo, useRef } from "react";
+import "./sql-code-editor.css";
 
 interface SqlCodeEditorProps {
   value: string;
   schema: Record<string, string[]>;
+  wrapLines: boolean;
   onChange: (value: string) => void;
   insertRequest?: { id: number; text: string } | null;
 }
@@ -31,11 +33,12 @@ const editorTheme = EditorView.theme({
   ".cm-completionDetail": { marginLeft: "9px", color: "var(--muted)", fontStyle: "normal" },
 });
 
-export function SqlCodeEditor({ value, schema, onChange, insertRequest = null }: SqlCodeEditorProps) {
+export function SqlCodeEditor({ value, schema, wrapLines, onChange, insertRequest = null }: SqlCodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const sqlCompartment = useRef(new Compartment());
+  const wrappingCompartment = useRef(new Compartment());
   const schemaForCompletion = useMemo(() => schema, [schema]);
 
   onChangeRef.current = onChange;
@@ -48,6 +51,7 @@ export function SqlCodeEditor({ value, schema, onChange, insertRequest = null }:
       extensions: [
         basicSetup,
         sqlCompartment.current.of(sqlSupport(schemaForCompletion)),
+        wrappingCompartment.current.of(wrapLines ? EditorView.lineWrapping : []),
         editorTheme,
         EditorView.contentAttributes.of({
           "aria-label": "Your SQL query",
@@ -93,6 +97,12 @@ export function SqlCodeEditor({ value, schema, onChange, insertRequest = null }:
       effects: sqlCompartment.current.reconfigure(sqlSupport(schemaForCompletion)),
     });
   }, [schemaForCompletion]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: wrappingCompartment.current.reconfigure(wrapLines ? EditorView.lineWrapping : []),
+    });
+  }, [wrapLines]);
 
   return <div className="sql-editor sql-code-editor" ref={hostRef} />;
 }
