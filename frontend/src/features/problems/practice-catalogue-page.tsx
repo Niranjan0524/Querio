@@ -70,8 +70,9 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
   const [bank, setBank] = useState<ReferenceQuestionBank | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedTopic, setSelectedTopic] = useState("all");
-  const [browseMode, setBrowseMode] = useState<"topics" | "companies">("topics");
+  const [browseMode, setBrowseMode] = useState<"topics" | "companies" | "interview">("topics");
   const [selectedCompany, setSelectedCompany] = useState("all");
+  const [selectedInterviewSet, setSelectedInterviewSet] = useState("all");
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -147,6 +148,15 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
       count: bank.questions.filter((question) => question.topic === topic).length,
       slug: topicSlug(topic),
     })) : [];
+  const interviewSets = topics
+    .flatMap((topic) => {
+      const interviewSetName = topic.name.match(/^Top 100\s*[-–]\s*(.+)$/i)?.[1];
+      return interviewSetName ? [{ ...topic, interviewSetName }] : [];
+    })
+    .sort((a, b) => a.interviewSetName.localeCompare(b.interviewSetName));
+  const regularTopics = topics.filter((topic) => !/^Top 100\s*[-–]/i.test(topic.name));
+  const regularTopicQuestionCount = regularTopics.reduce((total, topic) => total + topic.count, 0);
+  const interviewQuestionCount = interviewSets.reduce((total, set) => total + set.count, 0);
   const companies = bank ? [...new Map(bank.questions
     .filter((question) => question.company)
     .map((question) => [question.company!.id, question.company!])).values()]
@@ -166,7 +176,11 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
     const filtered = bank.questions.filter((question) => {
       const matchesCollection = browseMode === "companies"
         ? Boolean(question.company) && (selectedCompany === "all" || question.company?.id === selectedCompany)
-        : selectedTopic === "all" || topicSlug(question.topic) === selectedTopic;
+        : browseMode === "interview"
+          ? /^Top 100\s*[-–]/i.test(question.topic)
+            && (selectedInterviewSet === "all" || topicSlug(question.topic) === selectedInterviewSet)
+          : !/^Top 100\s*[-–]/i.test(question.topic)
+            && (selectedTopic === "all" || topicSlug(question.topic) === selectedTopic);
       const searchable = `${question.title} ${question.topic} ${question.company?.name ?? ""} ${question.prompt_html.replace(/<[^>]*>/g, " ")}`.toLocaleLowerCase();
       const record = progressByQuestion.get(question.id);
       const matchesStatus = statusFilter === "all"
@@ -214,25 +228,39 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
               </details>
             </div>
             <div className="practice-browse-modes" aria-label="Choose a question collection">
-              <button aria-pressed={browseMode === "topics"} onClick={() => setBrowseMode("topics")} type="button"><span aria-hidden="true">◈</span> Topics <small>{topics.length}</small></button>
+              <button aria-pressed={browseMode === "topics"} onClick={() => setBrowseMode("topics")} type="button"><span aria-hidden="true">◈</span> Topics <small>{regularTopics.length}</small></button>
               <button aria-pressed={browseMode === "companies"} onClick={() => setBrowseMode("companies")} type="button"><span aria-hidden="true">▦</span> Company sets <small>{companies.length}</small></button>
+              <button aria-pressed={browseMode === "interview"} className="practice-interview-tab" onClick={() => setBrowseMode("interview")} type="button"><span aria-hidden="true">✳</span> Interview sets <small>{interviewSets.length}</small></button>
             </div>
             {browseMode === "topics" ? <nav className="practice-topic-pills" aria-label="Filter questions by topic">
-              <button aria-pressed={selectedTopic === "all"} className="practice-topic-pill" onClick={() => setSelectedTopic("all")} type="button">All topics <span className="practice-topic-count">{bank.question_count}</span></button>
-              {topics.map((topic) => {
-                const interviewSetTopic = topic.name.match(/^Top 100\s*[-–]\s*(.+)$/i)?.[1];
-                return <button aria-pressed={selectedTopic === topic.slug} className={`practice-topic-pill${interviewSetTopic ? " is-interview-set" : ""}`} key={topic.slug} onClick={() => setSelectedTopic(topic.slug)} type="button">
-                  {interviewSetTopic ? <><span className="practice-topic-family">Interview set</span><span className="practice-topic-label">{interviewSetTopic}</span></> : topic.name}
-                  <span className="practice-topic-count">{topic.count}</span>
-                </button>;
-              })}
-            </nav> : <section className="company-set-browser" aria-label="Choose a company question set">
+              <button aria-pressed={selectedTopic === "all"} className="practice-topic-pill" onClick={() => setSelectedTopic("all")} type="button">All topics <span className="practice-topic-count">{regularTopicQuestionCount}</span></button>
+              {regularTopics.map((topic) => <button aria-pressed={selectedTopic === topic.slug} className="practice-topic-pill" key={topic.slug} onClick={() => setSelectedTopic(topic.slug)} type="button">
+                {topic.name}<span className="practice-topic-count">{topic.count}</span>
+              </button>)}
+            </nav> : browseMode === "companies" ? <section className="company-set-browser" aria-label="Choose a company question set">
               <div className="company-set-intro"><div><span className="company-set-kicker">Interview prep</span><h2>Practice by company</h2><p>Original questions shaped around commonly reported SQL interview patterns.</p></div><span className="company-set-total">{companies.reduce((sum, company) => sum + company.count, 0)} questions</span></div>
               <div className="company-set-cards">
                 <button aria-pressed={selectedCompany === "all"} className="company-set-card company-set-all" onClick={() => setSelectedCompany("all")} type="button"><span className="company-set-monogram company-icon-all" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m16 4 12 7-12 7-12-7 12-7Zm-12 12 12 7 12-7M4 22l12 7 12-7" /></svg></span><span className="company-set-copy"><strong>All Companies</strong><small>Explore the complete question set</small></span><span className="company-set-count">{companies.reduce((sum, company) => sum + company.count, 0)}</span><span className="company-set-arrow" aria-hidden="true">→</span></button>
                 {companies.map((company) => <button aria-pressed={selectedCompany === company.id} className={`company-set-card company-set-${company.id}`} key={company.id} onClick={() => setSelectedCompany(company.id)} type="button"><span className="company-set-monogram" aria-hidden="true">{company.id === "amazon" ? <svg viewBox="0 0 40 40" className="company-logo amazon-logo"><text x="8" y="29">a</text><path d="M11 33c7 5 17 5 23 0" /></svg> : company.id === "google" ? <svg viewBox="0 0 40 40" className="company-logo google-logo"><text x="8" y="31">G</text></svg> : company.id === "meta" ? <svg viewBox="0 0 40 40" className="company-logo meta-logo"><path d="M5 27c4-14 9-17 14-5l2 5c5 10 10 5 14-9M5 27c4 8 9 6 14-5l2-5c5-10 10-5 14 9" /></svg> : company.id === "microsoft" ? <svg viewBox="0 0 40 40" className="company-logo microsoft-logo"><path d="M6 6h12v12H6zM21 6h13v12H21zM6 21h12v13H6zM21 21h13v13H21z" /></svg> : company.id === "uber" ? <svg viewBox="0 0 40 40" className="company-logo uber-logo"><text x="3" y="27">Uber</text></svg> : company.name.slice(0, 1)}</span><span className="company-set-copy"><strong>{company.name}</strong><small>{({ amazon: "Commerce · Product", google: "Search · Analytics", meta: "Engagement · Retention", microsoft: "Product · Analytics", uber: "Events · Systems" } as Record<string, string>)[company.id] || company.focus}</small></span><span className="company-set-count">{company.count}</span><span className="company-set-arrow" aria-hidden="true">›</span></button>)}
               </div>
               <p className="company-set-disclaimer">Company labels describe interview-pattern inspiration. These are original Querio exercises, not official or verbatim company questions.</p>
+            </section> : <section className="interview-set-browser" aria-label="Choose an interview question set">
+              <div className="interview-set-intro">
+                <div className="interview-set-intro-copy"><span className="interview-set-kicker"><span aria-hidden="true">✳</span> Curated challenge track</span><h2>Practice the patterns interviewers return to.</h2><p>Focused sets for common SQL interview skills. Pick a track and work through its questions at your own pace.</p></div>
+                <div className="interview-set-total"><strong>{interviewQuestionCount}</strong><span>questions<br />across {interviewSets.length} sets</span></div>
+              </div>
+              <div className="interview-set-grid">
+                <button aria-pressed={selectedInterviewSet === "all"} className="interview-set-card interview-set-all" onClick={() => setSelectedInterviewSet("all")} type="button">
+                  <span className="interview-set-card-top"><span className="interview-set-number" aria-hidden="true">ALL</span><span className="interview-set-card-mark" aria-hidden="true">↗</span></span>
+                  <span className="interview-set-card-copy"><strong>Complete interview track</strong><small>All interview patterns in one practice queue</small></span>
+                  <span className="interview-set-card-bottom"><span>{interviewSets.length} skill areas</span><span className="interview-set-card-count">{interviewQuestionCount} questions</span></span>
+                </button>
+                {interviewSets.map((set, index) => <button aria-pressed={selectedInterviewSet === set.slug} className="interview-set-card" key={set.slug} onClick={() => setSelectedInterviewSet(set.slug)} type="button">
+                  <span className="interview-set-card-top"><span className="interview-set-number">{String(index + 1).padStart(2, "0")}</span><span className="interview-set-card-mark" aria-hidden="true">↗</span></span>
+                  <span className="interview-set-card-copy"><strong>{set.interviewSetName}</strong><small>Build fluency with {set.interviewSetName.toLocaleLowerCase()} problems</small></span>
+                  <span className="interview-set-card-bottom"><span>Interview patterns</span><span className="interview-set-card-count">{set.count} {set.count === 1 ? "question" : "questions"}</span></span>
+                </button>)}
+              </div>
             </section>}
             <section className="practice-question-browser" aria-labelledby="practice-questions-title">
               <div className="practice-list-toolbar">
@@ -241,7 +269,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
                 <FilterDropdown label="Status" value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All statuses" }, { value: "not-attempted", label: "Not attempted" }, { value: "attempted", label: "Attempted" }, { value: "solved", label: "Solved" }]} />
                 <FilterDropdown label="Sort by" value={sortBy} onChange={setSortBy} options={[{ value: "source", label: "Original order" }, { value: "title", label: "Title A–Z" }, { value: "easy", label: "Easiest first" }, { value: "hard", label: "Hardest first" }]} />
               </div>
-              <div className="practice-list-heading"><h2 id="practice-questions-title">{browseMode === "companies" && selectedCompany !== "all" ? `${companies.find((company) => company.id === selectedCompany)?.name} practice` : "Questions"}</h2><span>{questions.length} {questions.length === 1 ? "question" : "questions"} · difficulty is estimated from SQL features</span></div>
+              <div className="practice-list-heading"><h2 id="practice-questions-title">{browseMode === "companies" && selectedCompany !== "all" ? `${companies.find((company) => company.id === selectedCompany)?.name} practice` : browseMode === "interview" && selectedInterviewSet !== "all" ? `${interviewSets.find((set) => set.slug === selectedInterviewSet)?.interviewSetName} interview set` : browseMode === "interview" ? "Interview set questions" : "Questions"}</h2><span>{questions.length} {questions.length === 1 ? "question" : "questions"} · difficulty is estimated from SQL features</span></div>
               <div className="practice-list-columns" aria-hidden="true"><span /><span>Question</span><span>Difficulty</span><span>Status</span><span /></div>
               <div className="practice-list-rows">
                 {questions.length ? questions.map((question, index) => {
