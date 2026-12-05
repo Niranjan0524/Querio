@@ -20,19 +20,22 @@ const outputDirectory = path.join(
 const databasePath = path.join(sourceDirectory, "practice.sqlite");
 const questionsPath = path.join(sourceDirectory, "reference-questions.json");
 const companyQuestionsPath = path.join(repositoryRoot, "datasets", "company-question-bank.json");
+const curatedQuestionsPath = path.join(repositoryRoot, "datasets", "curated-sql-questions.json");
 const licensePath = path.join(sourceDirectory, "LICENSE");
 const sqlJsPackagePath = path.join(frontendDirectory, "node_modules", "sql.js", "package.json");
 const sqlJsLicensePath = path.join(frontendDirectory, "node_modules", "sql.js", "LICENSE");
-const [database, questionsFile, companyQuestionsFile, license, sqlJsPackageFile] = await Promise.all([
+const [database, questionsFile, companyQuestionsFile, curatedQuestionsFile, license, sqlJsPackageFile] = await Promise.all([
   readFile(databasePath),
   readFile(questionsPath, "utf8"),
   readFile(companyQuestionsPath, "utf8"),
+  readFile(curatedQuestionsPath, "utf8"),
   readFile(licensePath),
   readFile(sqlJsPackagePath, "utf8"),
 ]);
 
 const questionBank = JSON.parse(questionsFile);
 const companyQuestionBank = JSON.parse(companyQuestionsFile);
+const curatedQuestionBank = JSON.parse(curatedQuestionsFile);
 const sqlJsPackage = JSON.parse(sqlJsPackageFile);
 const require = createRequire(import.meta.url);
 const sqlWasmPath = require.resolve("sql.js/dist/sql-wasm.wasm");
@@ -97,6 +100,36 @@ function validateCompanyQuery(question) {
   }
 }
 
+function validateCuratedQuery(question) {
+  if (!question.id || !question.title || !question.topic || !question.prompt || !question.hint) {
+    throw new Error(`${question.id || "A curated question"} is missing required copy or identifiers.`);
+  }
+  if (!Array.isArray(question.tables) || question.tables.length === 0 || question.tables.some((table) => !availableCompanyTables.has(table))) {
+    throw new Error(`${question.id} declares a table that is missing from the practice database.`);
+  }
+  if (!/^\s*(SELECT|WITH)\b/i.test(question.solution_sql)) {
+    throw new Error(`${question.id} must use a read-only SELECT query.`);
+  }
+
+  const statements = companyQuestionDatabase.iterateStatements(question.solution_sql);
+  const first = statements.next();
+  if (first.done) throw new Error(`${question.id} contains no SQL statement.`);
+  const statement = first.value;
+  try {
+    if (statement.getColumnNames().length === 0) {
+      throw new Error(`${question.id} must return a result set.`);
+    }
+    while (statement.step()) { /* Execute to catch schema and runtime errors. */ }
+  } finally {
+    statement.free();
+  }
+  const second = statements.next();
+  if (!second.done) {
+    second.value.free();
+    throw new Error(`${question.id} must contain exactly one SQL statement.`);
+  }
+}
+
 try {
   for (const question of companyQuestionBank.questions) {
     if (uniqueCompanyQuestionIds.has(question.id)) {
@@ -113,6 +146,28 @@ try {
     if (companyCounts.get(company.id) !== company.question_count) {
       throw new Error(`${company.name} declares ${company.question_count} questions but has ${companyCounts.get(company.id)}.`);
     }
+  }
+  if (curatedQuestionBank.question_count !== curatedQuestionBank.questions?.length || curatedQuestionBank.question_count !== 60) {
+    throw new Error("The curated question count must match the bank and equal 60.");
+  }
+  const curatedIds = new Set([...questionBank.questions.map((question) => question.id), ...companyQuestionBank.questions.map((question) => question.id)]);
+  const curatedDifficultyCounts = new Map([["Medium", 0], ["Hard", 0]]);
+  const curatedTopics = new Map();
+  for (const question of curatedQuestionBank.questions) {
+    if (curatedIds.has(question.id)) throw new Error(`Duplicate question ID: ${question.id}`);
+    curatedIds.add(question.id);
+    if (!curatedDifficultyCounts.has(question.difficulty)) {
+      throw new Error(`${question.id} must be labeled Medium or Hard.`);
+    }
+    curatedDifficultyCounts.set(question.difficulty, curatedDifficultyCounts.get(question.difficulty) + 1);
+    curatedTopics.set(question.topic, (curatedTopics.get(question.topic) ?? 0) + 1);
+    validateCuratedQuery(question);
+  }
+  if (curatedDifficultyCounts.get("Medium") !== 30 || curatedDifficultyCounts.get("Hard") !== 30) {
+    throw new Error("The curated bank must contain exactly 30 Medium and 30 Hard questions.");
+  }
+  if ([...curatedTopics.values()].some((count) => count !== 4)) {
+    throw new Error("Each curated question topic must have exactly four questions.");
   }
 } finally {
   companyQuestionDatabase.close();
@@ -150,7 +205,12 @@ const manifest = {
   },
   questions: {
     url: "/datasets/sql-practice-lab/v1/reference-questions.json",
-    count: questionBank.question_count,
+    company_url: "/datasets/company-question-bank.json",
+    curated_url: "/datasets/curated-sql-questions.json",
+    count: questionBank.question_count + companyQuestionBank.questions.length + curatedQuestionBank.questions.length,
+    reference_count: questionBank.question_count,
+    company_count: companyQuestionBank.questions.length,
+    curated_count: curatedQuestionBank.questions.length,
     source_revision: source.revision,
   },
   runtime: {
@@ -173,6 +233,7 @@ await Promise.all([
   copyFile(databasePath, path.join(outputDirectory, "practice.sqlite")),
   copyFile(questionsPath, path.join(outputDirectory, "reference-questions.json")),
   copyFile(companyQuestionsPath, path.join(frontendDirectory, "public", "datasets", "company-question-bank.json")),
+  copyFile(curatedQuestionsPath, path.join(frontendDirectory, "public", "datasets", "curated-sql-questions.json")),
   copyFile(licensePath, path.join(outputDirectory, "LICENSE")),
   copyFile(wasmSourcePath, wasmOutputPath),
   copyFile(sqlJsLicensePath, wasmLicenseOutputPath),
@@ -181,5 +242,5 @@ await Promise.all([
 
 console.log(
   `Prepared dataset v${manifest.version}: ${manifest.database.table_count} tables, ` +
-    `${manifest.database.row_count} rows, ${manifest.questions.count} reference questions.`,
+    `${manifest.database.row_count} rows, ${manifest.questions.count} total practice questions.`,
 );

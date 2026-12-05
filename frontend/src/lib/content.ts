@@ -20,6 +20,11 @@ export interface DatasetManifest {
     url: string;
     count: number;
     source_revision: string;
+    company_url?: string;
+    curated_url?: string;
+    reference_count?: number;
+    company_count?: number;
+    curated_count?: number;
   };
   runtime: {
     engine: "sql.js";
@@ -82,6 +87,20 @@ interface CompanyQuestionBankFile {
   }>;
 }
 
+interface CuratedQuestionBankFile {
+  question_count: number;
+  questions: Array<{
+    id: string;
+    title: string;
+    topic: string;
+    difficulty: "Medium" | "Hard";
+    tables: string[];
+    prompt: string;
+    hint: string;
+    solution_sql: string;
+  }>;
+}
+
 const manifestUrl = "/datasets/sql-practice-lab/v1/manifest.json";
 
 export async function loadDatasetManifest(): Promise<DatasetManifest> {
@@ -95,9 +114,10 @@ export async function loadDatasetManifest(): Promise<DatasetManifest> {
 export async function loadReferenceQuestionBank(
   url = "/datasets/sql-practice-lab/v1/reference-questions.json",
 ): Promise<ReferenceQuestionBank> {
-  const [response, companyResponse] = await Promise.all([
+  const [response, companyResponse, curatedResponse] = await Promise.all([
     fetch(url),
     fetch("/datasets/company-question-bank.json"),
+    fetch("/datasets/curated-sql-questions.json"),
   ]);
   if (!response.ok) {
     throw new Error(`Unable to load reference questions (${response.status}).`);
@@ -105,9 +125,16 @@ export async function loadReferenceQuestionBank(
   if (!companyResponse.ok) {
     throw new Error(`Unable to load company question sets (${companyResponse.status}).`);
   }
+  if (!curatedResponse.ok) {
+    throw new Error(`Unable to load curated practice questions (${curatedResponse.status}).`);
+  }
 
   const bank = await response.json() as ReferenceQuestionBank;
   const companyBank = await companyResponse.json() as CompanyQuestionBankFile;
+  const curatedBank = await curatedResponse.json() as CuratedQuestionBankFile;
+  if (curatedBank.question_count !== curatedBank.questions.length) {
+    throw new Error("The curated question count does not match its contents.");
+  }
   const companyById = new Map(companyBank.companies.map((company) => [company.id, company]));
   const companyQuestions: ReferenceQuestion[] = companyBank.questions.map((question, index) => {
     const company = companyById.get(question.company_id);
@@ -131,10 +158,29 @@ export async function loadReferenceQuestionBank(
       },
     };
   });
+  const curatedQuestions: ReferenceQuestion[] = curatedBank.questions.map((question, index) => {
+    const tableList = question.tables.map((table) => `<code>${table}</code>`).join(", ");
+    return {
+      id: question.id,
+      source_index: bank.question_count + companyQuestions.length + index + 1,
+      topic: question.topic,
+      title: question.title,
+      difficulty: question.difficulty,
+      prompt_html: `${question.prompt} <strong>Tables:</strong> ${tableList}`,
+      hint: question.hint,
+      solution_sql: question.solution_sql,
+      evaluation: {
+        require_row_order: false,
+        tolerate_order_difference: true,
+        top_100: false,
+        newly_added: true,
+      },
+    };
+  });
 
   return {
     ...bank,
-    question_count: bank.question_count + companyQuestions.length,
-    questions: [...bank.questions, ...companyQuestions],
+    question_count: bank.question_count + companyQuestions.length + curatedQuestions.length,
+    questions: [...bank.questions, ...companyQuestions, ...curatedQuestions],
   };
 }
