@@ -1,20 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 
 export function ThemeToggle({ defaultTheme }: { defaultTheme?: Theme } = {}) {
   const [theme, setTheme] = useState<Theme>(defaultTheme ?? "dark");
 
-  useEffect(() => {
-    const savedTheme = window.localStorage.getItem("querio-theme");
+  useLayoutEffect(() => {
+    let savedTheme: string | null = null;
+    try {
+      savedTheme = window.localStorage.getItem("querio-theme");
+    } catch {
+      // Keep the theme already applied to the document when browser storage is unavailable.
+    }
     const preferredTheme = window.matchMedia("(prefers-color-scheme: light)").matches
       ? "light"
       : "dark";
+    const documentTheme = document.documentElement.dataset.theme;
     const initialTheme = savedTheme === "light" || savedTheme === "dark"
       ? savedTheme
-      : defaultTheme ?? preferredTheme;
+      : defaultTheme ?? (documentTheme === "light" || documentTheme === "dark" ? documentTheme : preferredTheme);
 
     setTheme(initialTheme);
     document.documentElement.dataset.theme = initialTheme;
