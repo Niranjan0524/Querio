@@ -6,7 +6,7 @@
     "question_wording": "Original Querio-authored prompts; public sources below were used only to identify recurring SQL interview themes.",
     "company_attribution": "Company labels are editorial categories based on public interview-question collections and reports. Querio does not claim these questions were asked by or endorsed by the named companies.",
     "database_adaptation": "All prompts and solutions use Querio's local practice.sqlite schema. A company's original interview schema may differ.",
-    "last_reviewed": "2026-12-01"
+    "last_reviewed": "2026-12-05"
   },
   "sources": [
     {
@@ -22,14 +22,185 @@
       "url": "https://datalemur.com/blog/facebook-sql-interview-questions",
       "type": "curated-interview-report",
       "use": "Cross-check Meta-related themes such as user activity, retention, and event analysis."
+    },
+    {
+      "id": "gfg-flipkart-data-engineer",
+      "name": "GeeksforGeeks: Flipkart Data Engineer interview experience",
+      "url": "https://www.geeksforgeeks.org/interview-experiences/flipkart-interview-experience-for-data-engineer-1/",
+      "type": "candidate-interview-experience",
+      "use": "Identify SQL and data-modelling themes; do not reproduce the report or prompts."
+    },
+    {
+      "id": "glassdoor-flipkart-data-analyst",
+      "name": "Glassdoor: Flipkart Data Analyst interview report",
+      "url": "https://www.glassdoor.co.in/Interview/Though-I-don-t-recollect-them-all-here-are-few-Tech-face-to-face-2nd-round-sql-various-types-of-joins-and-some-u-QTN_5003698.htm",
+      "type": "candidate-interview-experience",
+      "use": "Cross-check reported SQL topics; candidate reports are unverified and role-specific."
+    },
+    {
+      "id": "gfg-tcs-interview",
+      "name": "GeeksforGeeks: TCS Digital interview experience",
+      "url": "https://www.geeksforgeeks.org/interview-experiences/tcs-digital-interview-experience-on-campus-7/",
+      "type": "candidate-interview-experience",
+      "use": "Identify recurring SQL fundamentals and query patterns; do not reuse wording."
+    },
+    {
+      "id": "gfg-infosys-interview",
+      "name": "GeeksforGeeks: Infosys interview experience",
+      "url": "https://www.geeksforgeeks.org/interview-experiences/infosys-ltd-interview-experience/",
+      "type": "candidate-interview-experience",
+      "use": "Cross-check SQL fundamentals such as filtering, grouping, salary queries, and indexes."
+    },
+    {
+      "id": "glassdoor-zomato-product-analyst",
+      "name": "Glassdoor: Zomato Product Analyst interview report",
+      "url": "https://www.glassdoor.co.in/Interview/-A-brief-introduction-about-myself-Why-product-role-I-was-grilled-specifically-on-this-as-my-resume-had-high-inclinat-QTN_6577018.htm",
+      "type": "candidate-interview-experience",
+      "use": "Identify reported product analytics and SQL themes; candidate report is unverified and role-specific."
+    },
+    {
+      "id": "gfg-swiggy-sde",
+      "name": "GeeksforGeeks: Swiggy interview experience",
+      "url": "https://www.geeksforgeeks.org/interview-experiences/swiggy-interview-experience-for-sde-1-on-campus-2021/",
+      "type": "candidate-interview-experience",
+      "use": "Confirm SQL assessment presence; use as a broad signal, not an exact-query source."
+    },
+    {
+      "id": "glassdoor-swiggy-interviews",
+      "name": "Glassdoor: Swiggy interview reports",
+      "url": "https://www2.glassdoor.co.in/Interview/Swiggy-Interview-Questions-E952680.htm",
+      "type": "candidate-interview-experience",
+      "use": "Cross-check SQL rounds for analytics/data roles; reports are unverified and role-specific."
+    },
+    {
+      "id": "glassdoor-accenture-sql-analyst",
+      "name": "Glassdoor: SQL analyst interview reports",
+      "url": "https://www.glassdoor.co.in/Interview/sql-analyst-interview-questions-SRCH_KO0%2C11.htm",
+      "type": "candidate-interview-experience",
+      "use": "Identify SQL scripting and scenario themes, including Accenture; reports vary by role and date."
+    },
+    {
+      "id": "glassdoor-phonepe-data-analyst",
+      "name": "Glassdoor: PhonePe Data Analyst interview reports",
+      "url": "https://www.glassdoor.co.in/Interview/PhonePe-Data-Analyst-Interview-Questions-EI_IE2289138.0%2C7_KO8%2C20.htm",
+      "type": "candidate-interview-experience",
+      "use": "Confirm SQL appears in reported India analyst interviews; available reports give limited query detail."
     }
   ],
   "companies": [
-    { "id": "amazon", "name": "Amazon", "focus": "Commerce metrics, product performance, repeat purchasing", "source_ids": ["datalemur-sql-catalog"], "question_count": 3 },
-    { "id": "meta", "name": "Meta", "focus": "User activity, engagement, and retention", "source_ids": ["datalemur-sql-catalog", "datalemur-meta-report"], "question_count": 3 },
-    { "id": "google", "name": "Google", "focus": "Ranking, workforce analytics, and time-series metrics", "source_ids": ["datalemur-sql-catalog"], "question_count": 3 },
-    { "id": "microsoft", "name": "Microsoft", "focus": "Product funnels and organizational analytics", "source_ids": ["datalemur-sql-catalog"], "question_count": 3 },
-    { "id": "uber", "name": "Uber", "focus": "Event sequences, repeat behavior, and transaction timing", "source_ids": ["datalemur-sql-catalog"], "question_count": 3 }
+    {
+      "id": "amazon",
+      "name": "Amazon",
+      "focus": "Commerce metrics, product performance, repeat purchasing",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "question_count": 7
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "focus": "User activity, engagement, and retention",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "datalemur-meta-report"
+      ],
+      "question_count": 6
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "focus": "Ranking, workforce analytics, and time-series metrics",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "question_count": 6
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "focus": "Product funnels and organizational analytics",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "question_count": 5
+    },
+    {
+      "id": "uber",
+      "name": "Uber",
+      "focus": "Event sequences, repeat behavior, and transaction timing",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "question_count": 5
+    },
+    {
+      "id": "flipkart",
+      "name": "Flipkart",
+      "focus": "Marketplace baskets, orders, and product mix",
+      "source_ids": [
+        "gfg-flipkart-data-engineer",
+        "glassdoor-flipkart-data-analyst"
+      ],
+      "question_count": 4
+    },
+    {
+      "id": "tcs",
+      "name": "TCS",
+      "focus": "Core SQL, employee data, joins, and grouping",
+      "source_ids": [
+        "gfg-tcs-interview"
+      ],
+      "question_count": 4
+    },
+    {
+      "id": "infosys",
+      "name": "Infosys",
+      "focus": "Business reporting, compensation, and data checks",
+      "source_ids": [
+        "gfg-infosys-interview"
+      ],
+      "question_count": 3
+    },
+    {
+      "id": "zomato",
+      "name": "Zomato",
+      "focus": "Marketplace and customer-behavior analytics",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "glassdoor-zomato-product-analyst"
+      ],
+      "question_count": 3
+    },
+    {
+      "id": "swiggy",
+      "name": "Swiggy",
+      "focus": "Order cadence, repeat usage, and basket metrics",
+      "source_ids": [
+        "gfg-swiggy-sde",
+        "glassdoor-swiggy-interviews"
+      ],
+      "question_count": 3
+    },
+    {
+      "id": "accenture",
+      "name": "Accenture",
+      "focus": "Data transformation, reporting, and analytical SQL",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "glassdoor-accenture-sql-analyst"
+      ],
+      "question_count": 3
+    },
+    {
+      "id": "phonepe",
+      "name": "PhonePe",
+      "focus": "Payments, account activity, and transaction analytics",
+      "source_ids": [
+        "glassdoor-phonepe-data-analyst"
+      ],
+      "question_count": 2
+    }
   ],
   "questions": [
     {
@@ -38,11 +209,16 @@
       "title": "Top products by category",
       "topic": "Ranking and Top-N",
       "difficulty": "Medium",
-      "tables": ["products", "order_items"],
+      "tables": [
+        "products",
+        "order_items"
+      ],
       "prompt": "For each product category, rank products by total units sold. Return the category, product name, units sold, and position. Keep the top three products per category and break ties by product name.",
       "hint": "Aggregate quantities per product first, then use ROW_NUMBER or RANK partitioned by category.",
       "solution_sql": "WITH product_sales AS (\n  SELECT p.category, p.product_name, SUM(oi.quantity) AS units_sold\n  FROM products p\n  JOIN order_items oi ON oi.product_id = p.product_id\n  GROUP BY p.product_id, p.category, p.product_name\n), ranked AS (\n  SELECT category, product_name, units_sold,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY units_sold DESC, product_name) AS position\n  FROM product_sales\n)\nSELECT category, product_name, units_sold, position\nFROM ranked\nWHERE position <= 3\nORDER BY category, position;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original adaptation of product-ranking interview patterns."
     },
     {
@@ -51,11 +227,15 @@
       "title": "Repeat customers and lifetime spend",
       "topic": "Aggregates",
       "difficulty": "Easy",
-      "tables": ["orders"],
+      "tables": [
+        "orders"
+      ],
       "prompt": "Find customers who placed at least two orders. Return each customer ID, their number of orders, and total order amount, sorted by total amount from highest to lowest.",
       "hint": "Group by customer_id and use HAVING to keep customers with at least two orders.",
       "solution_sql": "SELECT customer_id, COUNT(*) AS order_count, ROUND(SUM(amount), 2) AS total_spend\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2\nORDER BY total_spend DESC, customer_id;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original repeat-purchase and customer-value exercise."
     },
     {
@@ -64,11 +244,16 @@
       "title": "Revenue share by product",
       "topic": "Window functions",
       "difficulty": "Medium",
-      "tables": ["products", "order_items"],
+      "tables": [
+        "products",
+        "order_items"
+      ],
       "prompt": "Calculate each product's revenue as quantity multiplied by current product price. Return product name, category, revenue, and percentage of revenue within its category, rounded to one decimal place. Sort by category and revenue descending.",
       "hint": "Aggregate revenue per product, then divide by the category total using SUM(revenue) OVER (PARTITION BY category).",
       "solution_sql": "WITH product_revenue AS (\n  SELECT p.product_id, p.product_name, p.category,\n         SUM(oi.quantity * p.price) AS revenue\n  FROM products p\n  JOIN order_items oi ON oi.product_id = p.product_id\n  GROUP BY p.product_id, p.product_name, p.category\n)\nSELECT product_name, category, ROUND(revenue, 2) AS revenue,\n       ROUND(100.0 * revenue / NULLIF(SUM(revenue) OVER (PARTITION BY category), 0), 1) AS category_revenue_pct\nFROM product_revenue\nORDER BY category, revenue DESC, product_name;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original product-mix analytics exercise."
     },
     {
@@ -77,11 +262,16 @@
       "title": "Daily active users",
       "topic": "Aggregates",
       "difficulty": "Easy",
-      "tables": ["logins"],
+      "tables": [
+        "logins"
+      ],
       "prompt": "For each calendar day in the login data, count distinct active users. Return the date and daily active user count in chronological order.",
       "hint": "Group logins by login_date and count distinct user_id values.",
       "solution_sql": "SELECT login_date, COUNT(DISTINCT user_id) AS daily_active_users\nFROM logins\nGROUP BY login_date\nORDER BY login_date;",
-      "source_ids": ["datalemur-sql-catalog", "datalemur-meta-report"],
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "datalemur-meta-report"
+      ],
       "editorial_note": "Original daily-engagement metric exercise."
     },
     {
@@ -90,11 +280,16 @@
       "title": "Users active on consecutive days",
       "topic": "Joins",
       "difficulty": "Medium",
-      "tables": ["logins"],
+      "tables": [
+        "logins"
+      ],
       "prompt": "Find user IDs that logged in on at least two consecutive calendar days. Return each user once, ordered by user ID.",
       "hint": "Compare each login with another login for the same user exactly one day later. Use DISTINCT because a user may have several consecutive-day pairs.",
       "solution_sql": "SELECT DISTINCT l1.user_id\nFROM logins l1\nJOIN logins l2\n  ON l2.user_id = l1.user_id\n AND julianday(l2.login_date) - julianday(l1.login_date) = 1\nORDER BY l1.user_id;",
-      "source_ids": ["datalemur-sql-catalog", "datalemur-meta-report"],
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "datalemur-meta-report"
+      ],
       "editorial_note": "Original retention-style consecutive-activity exercise."
     },
     {
@@ -103,11 +298,16 @@
       "title": "First-to-last login span",
       "topic": "Aggregates",
       "difficulty": "Medium",
-      "tables": ["logins"],
+      "tables": [
+        "logins"
+      ],
       "prompt": "For each user with at least two login records, calculate the number of days between their first and last login. Return user ID, first login date, last login date, and elapsed days, ordered by user ID.",
       "hint": "Group by user_id, use MIN and MAX for the dates, and subtract their julianday values.",
       "solution_sql": "SELECT user_id, MIN(login_date) AS first_login, MAX(login_date) AS last_login,\n       CAST(julianday(MAX(login_date)) - julianday(MIN(login_date)) AS INTEGER) AS elapsed_days\nFROM logins\nGROUP BY user_id\nHAVING COUNT(*) >= 2\nORDER BY user_id;",
-      "source_ids": ["datalemur-sql-catalog", "datalemur-meta-report"],
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "datalemur-meta-report"
+      ],
       "editorial_note": "Original user-activity span exercise."
     },
     {
@@ -116,11 +316,16 @@
       "title": "Top-paid employees per department",
       "topic": "Ranking and Top-N",
       "difficulty": "Medium",
-      "tables": ["employees", "departments"],
+      "tables": [
+        "employees",
+        "departments"
+      ],
       "prompt": "Return the three highest-paid employees in each department. Include department name, employee name, salary, and rank. Break salary ties alphabetically by employee name.",
       "hint": "Join employees to departments, then rank within each department using ROW_NUMBER.",
       "solution_sql": "WITH ranked AS (\n  SELECT d.department_name, e.name AS employee_name, e.salary,\n         ROW_NUMBER() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC, e.name) AS salary_rank\n  FROM employees e\n  JOIN departments d ON d.department_id = e.department_id\n)\nSELECT department_name, employee_name, salary, salary_rank\nFROM ranked\nWHERE salary_rank <= 3\nORDER BY department_name, salary_rank;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original partitioned-ranking exercise."
     },
     {
@@ -129,11 +334,15 @@
       "title": "Monthly order revenue growth",
       "topic": "Dates and time",
       "difficulty": "Hard",
-      "tables": ["orders"],
+      "tables": [
+        "orders"
+      ],
       "prompt": "Calculate total order revenue for each month and its percentage change from the previous month. Return month as YYYY-MM, monthly revenue, and month-over-month percentage change rounded to one decimal place. The earliest month should have NULL growth.",
       "hint": "Aggregate by month in a CTE, then use LAG to compare each month's revenue with the prior month.",
       "solution_sql": "WITH monthly AS (\n  SELECT substr(order_date, 1, 7) AS order_month, SUM(amount) AS revenue\n  FROM orders\n  GROUP BY substr(order_date, 1, 7)\n), compared AS (\n  SELECT order_month, revenue, LAG(revenue) OVER (ORDER BY order_month) AS previous_revenue\n  FROM monthly\n)\nSELECT order_month, ROUND(revenue, 2) AS monthly_revenue,\n       ROUND(100.0 * (revenue - previous_revenue) / NULLIF(previous_revenue, 0), 1) AS mom_growth_pct\nFROM compared\nORDER BY order_month;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original time-series growth exercise."
     },
     {
@@ -142,11 +351,16 @@
       "title": "Above-department salary average",
       "topic": "Subqueries and CTEs",
       "difficulty": "Medium",
-      "tables": ["employees", "departments"],
+      "tables": [
+        "employees",
+        "departments"
+      ],
       "prompt": "Find employees whose salary is above the average salary in their own department. Return employee name, department name, salary, and department average rounded to two decimals. Sort by department and salary descending.",
       "hint": "Compute average salary per department in a CTE, then join that result back to employees.",
       "solution_sql": "WITH department_pay AS (\n  SELECT department_id, AVG(salary) AS avg_salary\n  FROM employees\n  GROUP BY department_id\n)\nSELECT e.name AS employee_name, d.department_name, e.salary,\n       ROUND(dp.avg_salary, 2) AS department_avg_salary\nFROM employees e\nJOIN departments d ON d.department_id = e.department_id\nJOIN department_pay dp ON dp.department_id = e.department_id\nWHERE e.salary > dp.avg_salary\nORDER BY d.department_name, e.salary DESC, e.name;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original within-group comparison exercise."
     },
     {
@@ -155,11 +369,15 @@
       "title": "Product application approval rate",
       "topic": "Conditional aggregation",
       "difficulty": "Easy",
-      "tables": ["applications"],
+      "tables": [
+        "applications"
+      ],
       "prompt": "For each product, calculate total applications, approved applications, and approval rate as a percentage rounded to one decimal place. Sort from highest approval rate to lowest.",
       "hint": "Use SUM with CASE WHEN approved = 1 and divide by the application count.",
       "solution_sql": "SELECT product_id, COUNT(*) AS application_count,\n       SUM(CASE WHEN approved = 1 THEN 1 ELSE 0 END) AS approved_count,\n       ROUND(100.0 * SUM(CASE WHEN approved = 1 THEN 1 ELSE 0 END) / COUNT(*), 1) AS approval_rate_pct\nFROM applications\nGROUP BY product_id\nORDER BY approval_rate_pct DESC, product_id;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original product-funnel metric exercise."
     },
     {
@@ -168,11 +386,16 @@
       "title": "Department headcount and salary mix",
       "topic": "Aggregates",
       "difficulty": "Easy",
-      "tables": ["employees", "departments"],
+      "tables": [
+        "employees",
+        "departments"
+      ],
       "prompt": "Summarize each department with its employee count, average salary, and count of employees earning at least 100000. Include departments with no employees and sort by department name.",
       "hint": "LEFT JOIN departments to employees and use conditional aggregation for the salary threshold.",
       "solution_sql": "SELECT d.department_name, COUNT(e.emp_id) AS employee_count,\n       ROUND(AVG(e.salary), 2) AS average_salary,\n       SUM(CASE WHEN e.salary >= 100000 THEN 1 ELSE 0 END) AS high_earner_count\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nGROUP BY d.department_id, d.department_name\nORDER BY d.department_name;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original organizational reporting exercise."
     },
     {
@@ -181,11 +404,16 @@
       "title": "Latest salary change per employee",
       "topic": "Window functions",
       "difficulty": "Medium",
-      "tables": ["salary_history", "employees"],
+      "tables": [
+        "salary_history",
+        "employees"
+      ],
       "prompt": "For employees with salary history, return their most recent salary change date, old salary, new salary, and percentage increase. Include employee name and round the percentage to one decimal place.",
       "hint": "Rank salary_history rows by change_date descending per employee, then keep rank 1.",
       "solution_sql": "WITH latest_change AS (\n  SELECT emp_id, change_date, old_salary, new_salary,\n         ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY change_date DESC, hist_id DESC) AS rn\n  FROM salary_history\n)\nSELECT e.name AS employee_name, lc.change_date, lc.old_salary, lc.new_salary,\n       ROUND(100.0 * (lc.new_salary - lc.old_salary) / NULLIF(lc.old_salary, 0), 1) AS increase_pct\nFROM latest_change lc\nJOIN employees e ON e.emp_id = lc.emp_id\nWHERE lc.rn = 1\nORDER BY e.name;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original latest-record selection and percent-change exercise."
     },
     {
@@ -194,11 +422,16 @@
       "title": "Each customer's third transaction",
       "topic": "Window functions",
       "difficulty": "Medium",
-      "tables": ["transactions", "accounts"],
+      "tables": [
+        "transactions",
+        "accounts"
+      ],
       "prompt": "For each customer with at least three transactions, find their third transaction in chronological order. Return customer ID, transaction ID, date, and amount. Break same-day ties by transaction ID.",
       "hint": "Join transactions to accounts to get customer_id, then assign ROW_NUMBER within each customer.",
       "solution_sql": "WITH ranked AS (\n  SELECT a.customer_id, t.transaction_id, t.transaction_date, t.amount,\n         ROW_NUMBER() OVER (PARTITION BY a.customer_id ORDER BY t.transaction_date, t.transaction_id) AS txn_number\n  FROM transactions t\n  JOIN accounts a ON a.account_id = t.account_id\n)\nSELECT customer_id, transaction_id, transaction_date, amount\nFROM ranked\nWHERE txn_number = 3\nORDER BY customer_id;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original nth-event sequencing exercise."
     },
     {
@@ -207,11 +440,16 @@
       "title": "Customer spend by month",
       "topic": "Dates and time",
       "difficulty": "Easy",
-      "tables": ["transactions", "accounts"],
+      "tables": [
+        "transactions",
+        "accounts"
+      ],
       "prompt": "Calculate each customer's total transaction spend for each calendar month. Return customer ID, month as YYYY-MM, transaction count, and spend rounded to two decimals, ordered by month and customer.",
       "hint": "Join through accounts to associate transactions with customers, then group by customer and substr(transaction_date, 1, 7).",
       "solution_sql": "SELECT a.customer_id, substr(t.transaction_date, 1, 7) AS txn_month,\n       COUNT(*) AS transaction_count, ROUND(SUM(t.amount), 2) AS monthly_spend\nFROM transactions t\nJOIN accounts a ON a.account_id = t.account_id\nGROUP BY a.customer_id, substr(t.transaction_date, 1, 7)\nORDER BY txn_month, a.customer_id;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original transaction-volume and spend exercise."
     },
     {
@@ -220,12 +458,666 @@
       "title": "Days between customer transactions",
       "topic": "Window functions",
       "difficulty": "Medium",
-      "tables": ["transactions", "accounts"],
+      "tables": [
+        "transactions",
+        "accounts"
+      ],
       "prompt": "For each customer's transactions, calculate the number of days since their previous transaction. Return customer ID, current transaction date, previous transaction date, and days elapsed. Exclude each customer's first transaction.",
       "hint": "Use LAG over transactions partitioned by customer and ordered by date and transaction ID.",
       "solution_sql": "WITH sequenced AS (\n  SELECT a.customer_id, t.transaction_id, t.transaction_date,\n         LAG(t.transaction_date) OVER (PARTITION BY a.customer_id ORDER BY t.transaction_date, t.transaction_id) AS previous_date\n  FROM transactions t\n  JOIN accounts a ON a.account_id = t.account_id\n)\nSELECT customer_id, transaction_date, previous_date,\n       CAST(julianday(transaction_date) - julianday(previous_date) AS INTEGER) AS days_since_previous\nFROM sequenced\nWHERE previous_date IS NOT NULL\nORDER BY customer_id, transaction_date, transaction_id;",
-      "source_ids": ["datalemur-sql-catalog"],
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
       "editorial_note": "Original event-gap analysis exercise."
+    },
+    {
+      "id": "company-amazon-004",
+      "company_id": "amazon",
+      "title": "Customers with rising monthly spend",
+      "topic": "Time-series analysis",
+      "difficulty": "Medium",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For each customer and month, return months in which their total order amount was higher than in the previous month. Include both monthly totals.",
+      "hint": "Total orders by customer and month first; compare each total with LAG over that customer’s months.",
+      "solution_sql": "WITH monthly_spend AS (\n  SELECT customer_id, strftime('%Y-%m', order_date) AS order_month, SUM(amount) AS monthly_amount\n  FROM orders\n  GROUP BY customer_id, strftime('%Y-%m', order_date)\n), compared AS (\n  SELECT customer_id, order_month, monthly_amount,\n         LAG(monthly_amount) OVER (PARTITION BY customer_id ORDER BY order_month) AS previous_month_amount\n  FROM monthly_spend\n)\nSELECT customer_id, order_month, previous_month_amount, monthly_amount\nFROM compared\nWHERE monthly_amount > previous_month_amount\nORDER BY customer_id, order_month;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original month-over-month customer-spend exercise."
+    },
+    {
+      "id": "company-amazon-005",
+      "company_id": "amazon",
+      "title": "Highest-revenue product in each category",
+      "topic": "Ranking and aggregation",
+      "difficulty": "Medium",
+      "tables": [
+        "products",
+        "order_items"
+      ],
+      "prompt": "For each product category, find the product with the greatest estimated revenue. Estimate revenue as units sold multiplied by listed price. Break ties alphabetically.",
+      "hint": "Aggregate quantity times price per product, then rank totals within each category.",
+      "solution_sql": "WITH product_revenue AS (\n  SELECT p.product_id, p.product_name, p.category, SUM(oi.quantity * p.price) AS revenue\n  FROM products AS p JOIN order_items AS oi ON oi.product_id = p.product_id\n  GROUP BY p.product_id, p.product_name, p.category\n), ranked AS (\n  SELECT product_id, product_name, category, revenue,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, product_name) AS position\n  FROM product_revenue\n)\nSELECT category, product_name, revenue FROM ranked WHERE position = 1 ORDER BY category;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original product-revenue ranking exercise."
+    },
+    {
+      "id": "company-amazon-006",
+      "company_id": "amazon",
+      "title": "Clicked products without an application",
+      "topic": "Anti-joins",
+      "difficulty": "Medium",
+      "tables": [
+        "clicks",
+        "applications"
+      ],
+      "prompt": "Find user/product pairs present in clicks but with no matching application. Return each pair once.",
+      "hint": "Compare distinct clicked pairs with applications using NOT EXISTS.",
+      "solution_sql": "SELECT DISTINCT c.user_id, c.product_id\nFROM clicks AS c\nWHERE NOT EXISTS (\n  SELECT 1 FROM applications AS a\n  WHERE a.user_id = c.user_id AND a.product_id = c.product_id\n)\nORDER BY c.user_id, c.product_id;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original funnel-drop-off exercise using the available click and application tables."
+    },
+    {
+      "id": "company-amazon-007",
+      "company_id": "amazon",
+      "title": "Orders above each customer’s average",
+      "topic": "Window functions",
+      "difficulty": "Medium",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Return orders above the same customer’s average order amount. Include order ID, customer ID, date, amount, and customer average.",
+      "hint": "Use AVG as a window function partitioned by customer.",
+      "solution_sql": "WITH compared AS (\n  SELECT order_id, customer_id, order_date, amount,\n         AVG(amount) OVER (PARTITION BY customer_id) AS customer_average\n  FROM orders\n)\nSELECT order_id, customer_id, order_date, amount, customer_average\nFROM compared\nWHERE amount > customer_average\nORDER BY customer_id, order_date, order_id;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original per-customer benchmark exercise."
+    },
+    {
+      "id": "company-meta-004",
+      "company_id": "meta",
+      "title": "Weekly active users",
+      "topic": "Date grouping and aggregation",
+      "difficulty": "Easy",
+      "tables": [
+        "logins"
+      ],
+      "prompt": "For each calendar week in the login table, count distinct users who logged in.",
+      "hint": "Format login_date as a year-week key and count distinct user_id.",
+      "solution_sql": "SELECT strftime('%Y-%W', login_date) AS login_week, COUNT(DISTINCT user_id) AS active_users\nFROM logins\nGROUP BY strftime('%Y-%W', login_date)\nORDER BY login_week;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "datalemur-meta-report"
+      ],
+      "editorial_note": "Original active-user reporting exercise."
+    },
+    {
+      "id": "company-meta-005",
+      "company_id": "meta",
+      "title": "Users returning after a long break",
+      "topic": "Window functions",
+      "difficulty": "Medium",
+      "tables": [
+        "logins"
+      ],
+      "prompt": "Find login events at least 30 days after that user’s previous recorded login. Return user, prior date, and returning date.",
+      "hint": "Use LAG to bring the prior date onto each user’s login row; compare with julianday.",
+      "solution_sql": "WITH login_gaps AS (\n  SELECT user_id, login_date,\n         LAG(login_date) OVER (PARTITION BY user_id ORDER BY login_date, login_id) AS previous_login_date\n  FROM logins\n)\nSELECT user_id, previous_login_date, login_date AS returning_login_date\nFROM login_gaps\nWHERE previous_login_date IS NOT NULL\n  AND julianday(login_date) - julianday(previous_login_date) >= 30\nORDER BY user_id, returning_login_date;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "datalemur-meta-report"
+      ],
+      "editorial_note": "Original reactivation exercise based on login history."
+    },
+    {
+      "id": "company-meta-006",
+      "company_id": "meta",
+      "title": "Click-to-application rate by product",
+      "topic": "Conditional aggregation",
+      "difficulty": "Medium",
+      "tables": [
+        "clicks",
+        "applications"
+      ],
+      "prompt": "For each product with clicks, report distinct clickers, users with an application record, and application-to-click percentage rounded to one decimal.",
+      "hint": "Deduplicate user/product pairs in each source before joining.",
+      "solution_sql": "WITH clickers AS (SELECT DISTINCT user_id, product_id FROM clicks),\napplicants AS (SELECT DISTINCT user_id, product_id FROM applications)\nSELECT c.product_id,\n       COUNT(DISTINCT c.user_id) AS clickers,\n       COUNT(DISTINCT a.user_id) AS applicants,\n       ROUND(100.0 * COUNT(DISTINCT a.user_id) / NULLIF(COUNT(DISTINCT c.user_id), 0), 1) AS application_rate_pct\nFROM clickers AS c\nLEFT JOIN applicants AS a ON a.user_id = c.user_id AND a.product_id = c.product_id\nGROUP BY c.product_id\nORDER BY c.product_id;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "datalemur-meta-report"
+      ],
+      "editorial_note": "Original product-funnel exercise; an application record is the conversion event."
+    },
+    {
+      "id": "company-google-004",
+      "company_id": "google",
+      "title": "Salary quartile within each department",
+      "topic": "Window functions",
+      "difficulty": "Medium",
+      "tables": [
+        "employees",
+        "departments"
+      ],
+      "prompt": "Assign employees to four salary groups within their department, lowest salaries in group 1. Return department, employee, salary, and group.",
+      "hint": "Use NTILE(4) partitioned by department, ordered by salary and employee ID.",
+      "solution_sql": "SELECT d.department_name, e.name, e.salary,\n       NTILE(4) OVER (PARTITION BY e.department_id ORDER BY e.salary, e.emp_id) AS salary_quartile\nFROM employees AS e JOIN departments AS d ON d.department_id = e.department_id\nORDER BY d.department_name, salary_quartile, e.emp_id;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original within-group salary distribution exercise."
+    },
+    {
+      "id": "company-google-005",
+      "company_id": "google",
+      "title": "Thirty-day purchase rate by signup cohort",
+      "topic": "Cohort analysis",
+      "difficulty": "Hard",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "Group customers by signup month. Report cohort size and percentage who ordered during the 30 days beginning on signup date. Round percentage to one decimal.",
+      "hint": "Build one row per customer with a 30-day purchase flag, then aggregate by signup month.",
+      "solution_sql": "WITH customer_cohorts AS (\n  SELECT c.customer_id, strftime('%Y-%m', c.signup_date) AS signup_month,\n         MAX(CASE WHEN o.order_id IS NOT NULL THEN 1 ELSE 0 END) AS ordered_in_30_days\n  FROM customers AS c\n  LEFT JOIN orders AS o\n    ON o.customer_id = c.customer_id\n   AND o.order_date >= c.signup_date\n   AND o.order_date < date(c.signup_date, '+30 days')\n  GROUP BY c.customer_id, strftime('%Y-%m', c.signup_date)\n)\nSELECT signup_month, COUNT(*) AS customers,\n       ROUND(100.0 * SUM(ordered_in_30_days) / COUNT(*), 1) AS purchase_rate_pct\nFROM customer_cohorts\nGROUP BY signup_month\nORDER BY signup_month;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original signup-cohort exercise; the 30-day window includes signup day and excludes day 30."
+    },
+    {
+      "id": "company-google-006",
+      "company_id": "google",
+      "title": "Employees with back-to-back salary increases",
+      "topic": "Window functions",
+      "difficulty": "Medium",
+      "tables": [
+        "salary_history"
+      ],
+      "prompt": "Find salary-history records where an employee received increases in two consecutive recorded changes. Return employee, date, old salary, and new salary.",
+      "hint": "Compare each old salary with the previous record’s new salary; check that the current change is an increase.",
+      "solution_sql": "WITH changes AS (\n  SELECT emp_id, change_date, old_salary, new_salary,\n         LAG(new_salary) OVER (PARTITION BY emp_id ORDER BY change_date, hist_id) AS previous_new_salary\n  FROM salary_history\n)\nSELECT emp_id, change_date, old_salary, new_salary\nFROM changes\nWHERE old_salary = previous_new_salary AND new_salary > old_salary\nORDER BY emp_id, change_date;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original sequential-compensation exercise."
+    },
+    {
+      "id": "company-microsoft-004",
+      "company_id": "microsoft",
+      "title": "Monthly application approval rate",
+      "topic": "Date grouping and conditional aggregation",
+      "difficulty": "Medium",
+      "tables": [
+        "applications"
+      ],
+      "prompt": "For each product and application month, report total applications, approved applications, and approval percentage rounded to one decimal.",
+      "hint": "Group by product and month, then sum the approved flag and divide by total.",
+      "solution_sql": "SELECT product_id, strftime('%Y-%m', app_date) AS application_month,\n       COUNT(*) AS applications,\n       SUM(CASE WHEN approved = 1 THEN 1 ELSE 0 END) AS approved_applications,\n       ROUND(100.0 * SUM(CASE WHEN approved = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS approval_rate_pct\nFROM applications\nGROUP BY product_id, strftime('%Y-%m', app_date)\nORDER BY product_id, application_month;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original monthly version of a product-funnel metric."
+    },
+    {
+      "id": "company-microsoft-005",
+      "company_id": "microsoft",
+      "title": "Current employees missing from the archive",
+      "topic": "Anti-joins",
+      "difficulty": "Easy",
+      "tables": [
+        "employees",
+        "employees_archive"
+      ],
+      "prompt": "Find employees in the current roster whose ID does not appear in the archive. Return ID, name, department, and hire date.",
+      "hint": "Use NOT EXISTS against employees_archive, matching on emp_id.",
+      "solution_sql": "SELECT e.emp_id, e.name, e.department_id, e.hire_date\nFROM employees AS e\nWHERE NOT EXISTS (SELECT 1 FROM employees_archive AS a WHERE a.emp_id = e.emp_id)\nORDER BY e.emp_id;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original current-versus-archive reconciliation exercise."
+    },
+    {
+      "id": "company-uber-004",
+      "company_id": "uber",
+      "title": "Transactions larger than the prior transaction",
+      "topic": "Window functions",
+      "difficulty": "Medium",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "For each account, return transactions larger than that account’s previous recorded transaction. Show previous and current amount.",
+      "hint": "Use LAG(amount) partitioned by account and ordered by date and transaction ID.",
+      "solution_sql": "WITH ordered_transactions AS (\n  SELECT account_id, transaction_id, transaction_date, amount,\n         LAG(amount) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id) AS previous_amount\n  FROM transactions\n)\nSELECT account_id, transaction_id, transaction_date, previous_amount, amount\nFROM ordered_transactions\nWHERE amount > previous_amount\nORDER BY account_id, transaction_date, transaction_id;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original transaction-sequence exercise adapted to the available account data."
+    },
+    {
+      "id": "company-uber-005",
+      "company_id": "uber",
+      "title": "Top two merchant categories by account spend",
+      "topic": "Ranking and aggregation",
+      "difficulty": "Medium",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "For each account, rank merchant categories by total amount and return its two highest-spend categories. Break ties alphabetically.",
+      "hint": "Aggregate by account/category, then apply ROW_NUMBER within each account.",
+      "solution_sql": "WITH category_spend AS (\n  SELECT account_id, merchant_category, SUM(amount) AS total_spend\n  FROM transactions GROUP BY account_id, merchant_category\n), ranked AS (\n  SELECT account_id, merchant_category, total_spend,\n         ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY total_spend DESC, merchant_category) AS position\n  FROM category_spend\n)\nSELECT account_id, merchant_category, total_spend, position\nFROM ranked WHERE position <= 2\nORDER BY account_id, position;",
+      "source_ids": [
+        "datalemur-sql-catalog"
+      ],
+      "editorial_note": "Original within-account category ranking exercise."
+    },
+    {
+      "id": "company-flipkart-001",
+      "company_id": "flipkart",
+      "title": "Orders containing products from three categories",
+      "topic": "Joins and aggregation",
+      "difficulty": "Medium",
+      "tables": [
+        "orders",
+        "order_items",
+        "products"
+      ],
+      "prompt": "Find orders containing products from at least three distinct categories. Return order, customer, date, and category count.",
+      "hint": "Join order items to products, count distinct categories per order, and filter with HAVING.",
+      "solution_sql": "SELECT o.order_id, o.customer_id, o.order_date, COUNT(DISTINCT p.category) AS category_count\nFROM orders AS o\nJOIN order_items AS oi ON oi.order_id = o.order_id\nJOIN products AS p ON p.product_id = oi.product_id\nGROUP BY o.order_id, o.customer_id, o.order_date\nHAVING COUNT(DISTINCT p.category) >= 3\nORDER BY o.order_id;",
+      "source_ids": [
+        "gfg-flipkart-data-engineer",
+        "glassdoor-flipkart-data-analyst"
+      ],
+      "editorial_note": "Original marketplace basket-composition exercise."
+    },
+    {
+      "id": "company-flipkart-002",
+      "company_id": "flipkart",
+      "title": "Products frequently bought together",
+      "topic": "Self-joins and aggregation",
+      "difficulty": "Hard",
+      "tables": [
+        "order_items",
+        "products"
+      ],
+      "prompt": "Find product pairs appearing together in at least two orders. Return each pair once and the number of shared orders.",
+      "hint": "Self-join items on order_id and retain only pairs with the smaller product ID on the left.",
+      "solution_sql": "SELECT p1.product_name AS product_a, p2.product_name AS product_b,\n       COUNT(DISTINCT oi1.order_id) AS shared_orders\nFROM order_items AS oi1\nJOIN order_items AS oi2 ON oi2.order_id = oi1.order_id AND oi1.product_id < oi2.product_id\nJOIN products AS p1 ON p1.product_id = oi1.product_id\nJOIN products AS p2 ON p2.product_id = oi2.product_id\nGROUP BY oi1.product_id, oi2.product_id, p1.product_name, p2.product_name\nHAVING COUNT(DISTINCT oi1.order_id) >= 2\nORDER BY shared_orders DESC, product_a, product_b;",
+      "source_ids": [
+        "gfg-flipkart-data-engineer",
+        "glassdoor-flipkart-data-analyst"
+      ],
+      "editorial_note": "Original basket-affinity exercise; no source prompt or solution is reproduced."
+    },
+    {
+      "id": "company-flipkart-003",
+      "company_id": "flipkart",
+      "title": "Latest order and time since the previous order",
+      "topic": "Window functions",
+      "difficulty": "Medium",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For customers with at least two orders, return their latest order and days since the immediately previous order.",
+      "hint": "Use ROW_NUMBER to identify the latest row and LAG to bring in the previous date.",
+      "solution_sql": "WITH ordered AS (\n  SELECT customer_id, order_id, order_date,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) AS latest_position,\n         LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS prior_order_date\n  FROM orders\n)\nSELECT customer_id, order_id AS latest_order_id, order_date AS latest_order_date, prior_order_date,\n       CAST(julianday(order_date) - julianday(prior_order_date) AS INTEGER) AS days_since_prior_order\nFROM ordered\nWHERE latest_position = 1 AND prior_order_date IS NOT NULL\nORDER BY customer_id;",
+      "source_ids": [
+        "gfg-flipkart-data-engineer",
+        "glassdoor-flipkart-data-analyst"
+      ],
+      "editorial_note": "Original repeat-purchase timing exercise."
+    },
+    {
+      "id": "company-flipkart-004",
+      "company_id": "flipkart",
+      "title": "Customers whose latest order is larger",
+      "topic": "Window functions",
+      "difficulty": "Medium",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Find customers whose latest order amount exceeds their immediately previous order. Return both order IDs and amounts.",
+      "hint": "Order each customer chronologically, use LAG for prior values, then select the latest row.",
+      "solution_sql": "WITH ordered AS (\n  SELECT customer_id, order_id, order_date, amount,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) AS latest_position,\n         LAG(order_id) OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS prior_order_id,\n         LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS prior_amount\n  FROM orders\n)\nSELECT customer_id, prior_order_id, prior_amount, order_id AS latest_order_id, amount AS latest_amount\nFROM ordered\nWHERE latest_position = 1 AND amount > prior_amount\nORDER BY customer_id;",
+      "source_ids": [
+        "gfg-flipkart-data-engineer",
+        "glassdoor-flipkart-data-analyst"
+      ],
+      "editorial_note": "Original customer-spend comparison exercise."
+    },
+    {
+      "id": "company-tcs-001",
+      "company_id": "tcs",
+      "title": "Second-highest salary in each department",
+      "topic": "Ranking and subqueries",
+      "difficulty": "Medium",
+      "tables": [
+        "employees",
+        "departments"
+      ],
+      "prompt": "Return the second-highest distinct salary in every department. Include departments without a second salary as NULL.",
+      "hint": "Rank distinct salaries within departments using DENSE_RANK, then left-join rank 2 to departments.",
+      "solution_sql": "WITH salary_ranks AS (\n  SELECT department_id, salary,\n         DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank\n  FROM (SELECT DISTINCT department_id, salary FROM employees)\n)\nSELECT d.department_name, sr.salary AS second_highest_salary\nFROM departments AS d\nLEFT JOIN salary_ranks AS sr ON sr.department_id = d.department_id AND sr.salary_rank = 2\nORDER BY d.department_id;",
+      "source_ids": [
+        "gfg-tcs-interview"
+      ],
+      "editorial_note": "Original department-wise ranking exercise based on a commonly reported pattern."
+    },
+    {
+      "id": "company-tcs-002",
+      "company_id": "tcs",
+      "title": "Departments above the company salary average",
+      "topic": "Subqueries and aggregation",
+      "difficulty": "Medium",
+      "tables": [
+        "employees",
+        "departments"
+      ],
+      "prompt": "Find departments whose average employee salary is above the company-wide employee average.",
+      "hint": "Group employees by department and compare each average with a scalar average over all employees.",
+      "solution_sql": "SELECT d.department_name, AVG(e.salary) AS department_average_salary\nFROM employees AS e JOIN departments AS d ON d.department_id = e.department_id\nGROUP BY d.department_id, d.department_name\nHAVING AVG(e.salary) > (SELECT AVG(salary) FROM employees)\nORDER BY department_average_salary DESC;",
+      "source_ids": [
+        "gfg-tcs-interview"
+      ],
+      "editorial_note": "Original aggregation and HAVING exercise."
+    },
+    {
+      "id": "company-tcs-003",
+      "company_id": "tcs",
+      "title": "Employees and their managers",
+      "topic": "Self-joins",
+      "difficulty": "Easy",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "List every employee with their manager’s name. Keep employees without a manager and show NULL for manager name.",
+      "hint": "Join employees to itself on employee.manager_id = manager.emp_id using LEFT JOIN.",
+      "solution_sql": "SELECT e.emp_id, e.name AS employee_name, m.name AS manager_name\nFROM employees AS e\nLEFT JOIN employees AS m ON m.emp_id = e.manager_id\nORDER BY e.emp_id;",
+      "source_ids": [
+        "gfg-tcs-interview"
+      ],
+      "editorial_note": "Original employee-manager join exercise."
+    },
+    {
+      "id": "company-tcs-004",
+      "company_id": "tcs",
+      "title": "Departments without employees",
+      "topic": "Outer joins and NULL checks",
+      "difficulty": "Easy",
+      "tables": [
+        "departments",
+        "employees"
+      ],
+      "prompt": "Return departments that currently have no employees.",
+      "hint": "LEFT JOIN employees and keep rows where the employee key is NULL.",
+      "solution_sql": "SELECT d.department_id, d.department_name\nFROM departments AS d\nLEFT JOIN employees AS e ON e.department_id = d.department_id\nWHERE e.emp_id IS NULL\nORDER BY d.department_id;",
+      "source_ids": [
+        "gfg-tcs-interview"
+      ],
+      "editorial_note": "Original outer-join exercise for unstaffed departments."
+    },
+    {
+      "id": "company-infosys-001",
+      "company_id": "infosys",
+      "title": "Department headcount and gender mix",
+      "topic": "Conditional aggregation",
+      "difficulty": "Medium",
+      "tables": [
+        "employees",
+        "departments"
+      ],
+      "prompt": "For each department, report employee count and counts for each gender value present in the data. Include departments without employees.",
+      "hint": "LEFT JOIN departments to employees; use SUM(CASE...) and count the employee key.",
+      "solution_sql": "SELECT d.department_name, COUNT(e.emp_id) AS employee_count,\n       SUM(CASE WHEN e.gender = 'F' THEN 1 ELSE 0 END) AS female_count,\n       SUM(CASE WHEN e.gender = 'M' THEN 1 ELSE 0 END) AS male_count\nFROM departments AS d\nLEFT JOIN employees AS e ON e.department_id = d.department_id\nGROUP BY d.department_id, d.department_name\nORDER BY d.department_id;",
+      "source_ids": [
+        "gfg-infosys-interview"
+      ],
+      "editorial_note": "Original department reporting exercise based on recorded gender values."
+    },
+    {
+      "id": "company-infosys-002",
+      "company_id": "infosys",
+      "title": "Salary changes greater than ten percent",
+      "topic": "Expressions and filtering",
+      "difficulty": "Medium",
+      "tables": [
+        "salary_history"
+      ],
+      "prompt": "Find salary-history changes where new salary is more than 10% above old salary. Return employee, date, salaries, and percentage increase.",
+      "hint": "Calculate 100 times the difference divided by old_salary, protecting division with NULLIF.",
+      "solution_sql": "SELECT emp_id, change_date, old_salary, new_salary,\n       ROUND(100.0 * (new_salary - old_salary) / NULLIF(old_salary, 0), 1) AS increase_pct\nFROM salary_history\nWHERE new_salary > old_salary\n  AND 100.0 * (new_salary - old_salary) / NULLIF(old_salary, 0) > 10\nORDER BY increase_pct DESC, emp_id, change_date;",
+      "source_ids": [
+        "gfg-infosys-interview"
+      ],
+      "editorial_note": "Original compensation-change exercise using salary history."
+    },
+    {
+      "id": "company-infosys-003",
+      "company_id": "infosys",
+      "title": "Net recorded salary change by employee",
+      "topic": "CTEs and window functions",
+      "difficulty": "Hard",
+      "tables": [
+        "salary_history"
+      ],
+      "prompt": "For each employee with salary history, compare the earliest recorded old salary with the latest recorded new salary. Return net and percentage change.",
+      "hint": "Use ROW_NUMBER in ascending and descending change order to identify first and last records.",
+      "solution_sql": "WITH ranked AS (\n  SELECT emp_id, change_date, hist_id, old_salary, new_salary,\n         ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY change_date, hist_id) AS first_position,\n         ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY change_date DESC, hist_id DESC) AS last_position\n  FROM salary_history\n), endpoints AS (\n  SELECT f.emp_id, f.old_salary AS starting_salary, l.new_salary AS latest_salary\n  FROM ranked AS f JOIN ranked AS l ON l.emp_id = f.emp_id\n  WHERE f.first_position = 1 AND l.last_position = 1\n)\nSELECT emp_id, starting_salary, latest_salary, latest_salary - starting_salary AS net_change,\n       ROUND(100.0 * (latest_salary - starting_salary) / NULLIF(starting_salary, 0), 1) AS net_change_pct\nFROM endpoints\nORDER BY emp_id;",
+      "source_ids": [
+        "gfg-infosys-interview"
+      ],
+      "editorial_note": "Original salary-history endpoints exercise."
+    },
+    {
+      "id": "company-zomato-001",
+      "company_id": "zomato",
+      "title": "Average order value by customer city",
+      "topic": "Joins and aggregation",
+      "difficulty": "Easy",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "For each city with orders, return order count and average order amount rounded to two decimals.",
+      "hint": "Join customers to orders, group by city, and use COUNT and AVG.",
+      "solution_sql": "SELECT c.city, COUNT(o.order_id) AS order_count, ROUND(AVG(o.amount), 2) AS average_order_amount\nFROM customers AS c JOIN orders AS o ON o.customer_id = c.customer_id\nGROUP BY c.city\nORDER BY average_order_amount DESC, c.city;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "glassdoor-zomato-product-analyst"
+      ],
+      "editorial_note": "Original marketplace analytics exercise adapted to Querio’s order and customer tables."
+    },
+    {
+      "id": "company-zomato-002",
+      "company_id": "zomato",
+      "title": "Best-selling product in each category and month",
+      "topic": "Ranking and date grouping",
+      "difficulty": "Hard",
+      "tables": [
+        "orders",
+        "order_items",
+        "products"
+      ],
+      "prompt": "For each order month and product category, find the product with most units sold. Return month, category, product, and units; break ties alphabetically.",
+      "hint": "Aggregate units by month/category/product before ranking.",
+      "solution_sql": "WITH monthly_units AS (\n  SELECT strftime('%Y-%m', o.order_date) AS order_month, p.category, p.product_id, p.product_name,\n         SUM(oi.quantity) AS units_sold\n  FROM orders AS o\n  JOIN order_items AS oi ON oi.order_id = o.order_id\n  JOIN products AS p ON p.product_id = oi.product_id\n  GROUP BY strftime('%Y-%m', o.order_date), p.category, p.product_id, p.product_name\n), ranked AS (\n  SELECT order_month, category, product_name, units_sold,\n         ROW_NUMBER() OVER (PARTITION BY order_month, category ORDER BY units_sold DESC, product_name) AS position\n  FROM monthly_units\n)\nSELECT order_month, category, product_name, units_sold\nFROM ranked WHERE position = 1\nORDER BY order_month, category;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "glassdoor-zomato-product-analyst"
+      ],
+      "editorial_note": "Original marketplace ranking exercise using unit volume."
+    },
+    {
+      "id": "company-zomato-003",
+      "company_id": "zomato",
+      "title": "Customers using multiple merchant categories",
+      "topic": "Grouping and HAVING",
+      "difficulty": "Medium",
+      "tables": [
+        "accounts",
+        "transactions"
+      ],
+      "prompt": "For each customer, count distinct transaction merchant categories across accounts. Return customers who used at least three categories.",
+      "hint": "Join accounts to transactions, group by customer, and filter with HAVING COUNT(DISTINCT...).",
+      "solution_sql": "SELECT a.customer_id, COUNT(DISTINCT t.merchant_category) AS category_count\nFROM accounts AS a JOIN transactions AS t ON t.account_id = a.account_id\nGROUP BY a.customer_id\nHAVING COUNT(DISTINCT t.merchant_category) >= 3\nORDER BY category_count DESC, a.customer_id;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "glassdoor-zomato-product-analyst"
+      ],
+      "editorial_note": "Original multi-category behavior exercise adapted to available transaction data."
+    },
+    {
+      "id": "company-swiggy-001",
+      "company_id": "swiggy",
+      "title": "Monthly order activity by customer",
+      "topic": "Ranking and date grouping",
+      "difficulty": "Medium",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For every customer and order month, count orders and rank customers within that month by count. Break ties by customer ID.",
+      "hint": "Aggregate counts by month/customer, then apply ROW_NUMBER partitioned by month.",
+      "solution_sql": "WITH monthly_orders AS (\n  SELECT strftime('%Y-%m', order_date) AS order_month, customer_id, COUNT(*) AS order_count\n  FROM orders GROUP BY strftime('%Y-%m', order_date), customer_id\n)\nSELECT order_month, customer_id, order_count,\n       ROW_NUMBER() OVER (PARTITION BY order_month ORDER BY order_count DESC, customer_id) AS monthly_position\nFROM monthly_orders\nORDER BY order_month, monthly_position;",
+      "source_ids": [
+        "gfg-swiggy-sde",
+        "glassdoor-swiggy-interviews"
+      ],
+      "editorial_note": "Original repeat-order reporting exercise."
+    },
+    {
+      "id": "company-swiggy-002",
+      "company_id": "swiggy",
+      "title": "Days between a customer’s first two orders",
+      "topic": "Window functions",
+      "difficulty": "Medium",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For customers with at least two orders, return their first and second order dates and the days between them.",
+      "hint": "Number orders per customer in date order, then compare positions 1 and 2.",
+      "solution_sql": "WITH numbered AS (\n  SELECT customer_id, order_id, order_date,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS order_position\n  FROM orders\n), first_two AS (\n  SELECT customer_id,\n         MAX(CASE WHEN order_position = 1 THEN order_date END) AS first_order_date,\n         MAX(CASE WHEN order_position = 2 THEN order_date END) AS second_order_date\n  FROM numbered WHERE order_position <= 2 GROUP BY customer_id\n)\nSELECT customer_id, first_order_date, second_order_date,\n       CAST(julianday(second_order_date) - julianday(first_order_date) AS INTEGER) AS days_between\nFROM first_two\nWHERE second_order_date IS NOT NULL\nORDER BY customer_id;",
+      "source_ids": [
+        "gfg-swiggy-sde",
+        "glassdoor-swiggy-interviews"
+      ],
+      "editorial_note": "Original repeat-customer timing exercise."
+    },
+    {
+      "id": "company-swiggy-003",
+      "company_id": "swiggy",
+      "title": "Estimated basket value versus recorded order amount",
+      "topic": "CTEs and joins",
+      "difficulty": "Hard",
+      "tables": [
+        "orders",
+        "order_items",
+        "products"
+      ],
+      "prompt": "For each order, estimate item value using quantity times listed price. Compare with recorded order amount and return the difference.",
+      "hint": "Aggregate item values per order before joining, so multiple items do not duplicate the order amount.",
+      "solution_sql": "WITH basket_values AS (\n  SELECT oi.order_id, SUM(oi.quantity * p.price) AS estimated_item_value\n  FROM order_items AS oi JOIN products AS p ON p.product_id = oi.product_id\n  GROUP BY oi.order_id\n)\nSELECT o.order_id, o.amount AS recorded_order_amount, b.estimated_item_value,\n       ROUND(o.amount - b.estimated_item_value, 2) AS amount_difference\nFROM orders AS o JOIN basket_values AS b ON b.order_id = o.order_id\nORDER BY ABS(o.amount - b.estimated_item_value) DESC, o.order_id;",
+      "source_ids": [
+        "gfg-swiggy-sde",
+        "glassdoor-swiggy-interviews"
+      ],
+      "editorial_note": "Original order reconciliation exercise; listed prices are an estimate and do not assume discounts."
+    },
+    {
+      "id": "company-accenture-001",
+      "company_id": "accenture",
+      "title": "Transaction spend bands by account",
+      "topic": "CASE expressions and aggregation",
+      "difficulty": "Medium",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "Classify each transaction as small (<100), standard (100–500 inclusive), or large (>500). For each account, count each band and calculate total spend.",
+      "hint": "Use conditional SUM expressions inside GROUP BY account_id.",
+      "solution_sql": "SELECT account_id,\n       SUM(CASE WHEN amount < 100 THEN 1 ELSE 0 END) AS small_count,\n       SUM(CASE WHEN amount >= 100 AND amount <= 500 THEN 1 ELSE 0 END) AS standard_count,\n       SUM(CASE WHEN amount > 500 THEN 1 ELSE 0 END) AS large_count,\n       ROUND(SUM(amount), 2) AS total_spend\nFROM transactions GROUP BY account_id ORDER BY account_id;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "glassdoor-accenture-sql-analyst"
+      ],
+      "editorial_note": "Original reporting and conditional-aggregation exercise."
+    },
+    {
+      "id": "company-accenture-002",
+      "company_id": "accenture",
+      "title": "Three-transaction moving average",
+      "topic": "Window frames",
+      "difficulty": "Hard",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "For every account transaction, show its amount and the average across it and the two immediately preceding transactions. Keep early rows with smaller available frames.",
+      "hint": "Use AVG with ROWS BETWEEN 2 PRECEDING AND CURRENT ROW, partitioned by account.",
+      "solution_sql": "SELECT account_id, transaction_id, transaction_date, amount,\n       ROUND(AVG(amount) OVER (\n         PARTITION BY account_id ORDER BY transaction_date, transaction_id\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n       ), 2) AS trailing_three_transaction_average\nFROM transactions\nORDER BY account_id, transaction_date, transaction_id;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "glassdoor-accenture-sql-analyst"
+      ],
+      "editorial_note": "Original rolling-measure exercise using an explicit three-row frame."
+    },
+    {
+      "id": "company-accenture-003",
+      "company_id": "accenture",
+      "title": "Archived employees no longer on the roster",
+      "topic": "Anti-joins",
+      "difficulty": "Easy",
+      "tables": [
+        "employees_archive",
+        "employees"
+      ],
+      "prompt": "Find employee records in employees_archive that are absent from current employees. Return ID, name, department, and hire date.",
+      "hint": "Use NOT EXISTS to check that no current employee has the same employee ID.",
+      "solution_sql": "SELECT a.emp_id, a.name, a.department_id, a.hire_date\nFROM employees_archive AS a\nWHERE NOT EXISTS (SELECT 1 FROM employees AS e WHERE e.emp_id = a.emp_id)\nORDER BY a.emp_id;",
+      "source_ids": [
+        "datalemur-sql-catalog",
+        "glassdoor-accenture-sql-analyst"
+      ],
+      "editorial_note": "Original data-reconciliation exercise using current and archive tables."
+    },
+    {
+      "id": "company-phonepe-001",
+      "company_id": "phonepe",
+      "title": "Transaction activity for every account",
+      "topic": "Outer joins and aggregation",
+      "difficulty": "Easy",
+      "tables": [
+        "accounts",
+        "transactions"
+      ],
+      "prompt": "For every account, including those with no transactions, report customer, transaction count, and total amount. Show zero for accounts with no transactions.",
+      "hint": "LEFT JOIN transactions and use COUNT(transaction_id) and COALESCE(SUM(amount), 0).",
+      "solution_sql": "SELECT a.account_id, a.customer_id, COUNT(t.transaction_id) AS transaction_count,\n       ROUND(COALESCE(SUM(t.amount), 0), 2) AS total_transaction_amount\nFROM accounts AS a\nLEFT JOIN transactions AS t ON t.account_id = a.account_id\nGROUP BY a.account_id, a.customer_id\nORDER BY a.account_id;",
+      "source_ids": [
+        "glassdoor-phonepe-data-analyst"
+      ],
+      "editorial_note": "Original account-activity exercise; PhonePe is an inspiration label, not a claim about its interview schema."
+    },
+    {
+      "id": "company-phonepe-002",
+      "company_id": "phonepe",
+      "title": "Highest-spend account each month",
+      "topic": "CTEs and ranking",
+      "difficulty": "Medium",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "For each transaction month, find the account with the highest total spend. Break ties by account ID.",
+      "hint": "Aggregate by month/account then use ROW_NUMBER partitioned by month.",
+      "solution_sql": "WITH monthly_spend AS (\n  SELECT strftime('%Y-%m', transaction_date) AS transaction_month, account_id, SUM(amount) AS total_spend\n  FROM transactions GROUP BY strftime('%Y-%m', transaction_date), account_id\n), ranked AS (\n  SELECT transaction_month, account_id, total_spend,\n         ROW_NUMBER() OVER (PARTITION BY transaction_month ORDER BY total_spend DESC, account_id) AS position\n  FROM monthly_spend\n)\nSELECT transaction_month, account_id, total_spend\nFROM ranked WHERE position = 1 ORDER BY transaction_month;",
+      "source_ids": [
+        "glassdoor-phonepe-data-analyst"
+      ],
+      "editorial_note": "Original payment analytics exercise; company labeling signals interview-pattern inspiration only."
     }
   ]
 }

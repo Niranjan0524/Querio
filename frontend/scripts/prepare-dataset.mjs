@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import initSqlJs from "sql.js";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const sourceDirectory = path.join(repositoryRoot, "datasets", "sql-practice-lab");
@@ -32,6 +34,8 @@ const [database, questionsFile, companyQuestionsFile, license, sqlJsPackageFile]
 const questionBank = JSON.parse(questionsFile);
 const companyQuestionBank = JSON.parse(companyQuestionsFile);
 const sqlJsPackage = JSON.parse(sqlJsPackageFile);
+const require = createRequire(import.meta.url);
+const sqlWasmPath = require.resolve("sql.js/dist/sql-wasm.wasm");
 const wasmUrl = `/wasm/sql.js/${sqlJsPackage.version}/sql-wasm.wasm`;
 const wasmOutputPath = path.join(
   frontendDirectory,
@@ -51,6 +55,67 @@ if (!Array.isArray(companyQuestionBank.companies) || !Array.isArray(companyQuest
 }
 if (companyQuestionBank.questions.length !== companyQuestionBank.companies.reduce((sum, company) => sum + company.question_count, 0)) {
   throw new Error("Company question counts do not match the question bank contents.");
+}
+
+const companyIds = new Set(companyQuestionBank.companies.map((company) => company.id));
+const companyCounts = new Map(companyQuestionBank.companies.map((company) => [company.id, 0]));
+const companySourceIds = new Set(companyQuestionBank.sources.map((source) => source.id));
+const uniqueCompanyQuestionIds = new Set();
+const sql = await initSqlJs({ locateFile: () => sqlWasmPath });
+const companyQuestionDatabase = new sql.Database(new Uint8Array(database));
+const availableCompanyTables = new Set(
+  companyQuestionDatabase.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")[0]?.values.map(([name]) => String(name)) ?? [],
+);
+
+function validateCompanyQuery(question) {
+  if (!/^\s*(SELECT|WITH)\b/i.test(question.solution_sql)) {
+    throw new Error(`${question.id} must use a read-only SELECT query.`);
+  }
+  if (!Array.isArray(question.tables) || question.tables.some((table) => !availableCompanyTables.has(table))) {
+    throw new Error(`${question.id} declares a table that is missing from the practice database.`);
+  }
+  if (!Array.isArray(question.source_ids) || question.source_ids.some((sourceId) => !companySourceIds.has(sourceId))) {
+    throw new Error(`${question.id} references a source that is missing from company-question-bank.json.`);
+  }
+
+  const statements = companyQuestionDatabase.iterateStatements(question.solution_sql);
+  const first = statements.next();
+  if (first.done) throw new Error(`${question.id} contains no SQL statement.`);
+  const statement = first.value;
+  try {
+    if (statement.getColumnNames().length === 0) {
+      throw new Error(`${question.id} must return a result set.`);
+    }
+    while (statement.step()) { /* Execute to catch schema and runtime errors. */ }
+  } finally {
+    statement.free();
+  }
+  const second = statements.next();
+  if (!second.done) {
+    second.value.free();
+    throw new Error(`${question.id} must contain exactly one SQL statement.`);
+  }
+}
+
+try {
+  for (const question of companyQuestionBank.questions) {
+    if (uniqueCompanyQuestionIds.has(question.id)) {
+      throw new Error(`Duplicate company question ID: ${question.id}`);
+    }
+    uniqueCompanyQuestionIds.add(question.id);
+    if (!companyIds.has(question.company_id)) {
+      throw new Error(`${question.id} references unknown company ${question.company_id}.`);
+    }
+    companyCounts.set(question.company_id, companyCounts.get(question.company_id) + 1);
+    validateCompanyQuery(question);
+  }
+  for (const company of companyQuestionBank.companies) {
+    if (companyCounts.get(company.id) !== company.question_count) {
+      throw new Error(`${company.name} declares ${company.question_count} questions but has ${companyCounts.get(company.id)}.`);
+    }
+  }
+} finally {
+  companyQuestionDatabase.close();
 }
 
 const source = questionBank.source;
