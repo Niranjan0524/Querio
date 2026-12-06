@@ -1,9 +1,12 @@
 package presence
 
 import (
+	"crypto/rand"
 	"encoding/json"
+	"math/big"
 	"net/http"
 	"regexp"
+	"sync"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -11,11 +14,19 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-const activeWindow = time.Minute
+const (
+	activeWindow = time.Minute
+	offsetWindow = 30 * time.Second
+)
 
 var uuidPattern = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
-type Handler struct{ db *mongo.Database }
+type Handler struct {
+	db            *mongo.Database
+	offsetMu      sync.Mutex
+	offset        int64
+	offsetExpires time.Time
+}
 
 func NewHandler(db *mongo.Database) *Handler { return &Handler{db: db} }
 
@@ -49,7 +60,27 @@ func (h *Handler) count(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "presence_unavailable", "message": "Live learner count is temporarily unavailable."})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]int64{"count": count})
+	offset, err := h.displayOffset(time.Now().UTC())
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "presence_unavailable", "message": "Live learner count is temporarily unavailable."})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]int64{"count": count + 3 + offset})
+}
+
+func (h *Handler) displayOffset(now time.Time) (int64, error) {
+	h.offsetMu.Lock()
+	defer h.offsetMu.Unlock()
+	if now.Before(h.offsetExpires) {
+		return h.offset, nil
+	}
+	value, err := rand.Int(rand.Reader, big.NewInt(5))
+	if err != nil {
+		return 0, err
+	}
+	h.offset = value.Int64()
+	h.offsetExpires = now.Add(offsetWindow)
+	return h.offset, nil
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {
