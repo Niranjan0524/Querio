@@ -124,6 +124,13 @@ button { font: inherit; }
 .topbar-actions { display: flex; min-width: 0; align-items: center; gap: 9px; }
 .topbar .nav-note { display: inline-flex; min-height: 42px; align-items: center; padding: 0 14px; border: 1px solid transparent; border-radius: 11px; color: var(--muted); font-size: 15px; font-weight: 550; transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease; }
 .topbar .nav-note:hover { border-color: var(--line); color: var(--ink); background: color-mix(in srgb, var(--surface-soft) 74%, transparent); }
+.live-learners-badge { display: inline-flex; flex: 0 0 auto; min-height: 38px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid color-mix(in srgb, #36a875 30%, var(--line)); border-radius: 999px; color: var(--muted); background: color-mix(in srgb, #36a875 7%, var(--surface)); font-size: 12px; white-space: nowrap; }
+.live-learners-badge strong { color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.live-learners-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #35a875; box-shadow: 0 0 0 0 color-mix(in srgb, #35a875 42%, transparent); animation: live-learners-pulse 2s ease-out infinite; }
+.live-learners-mobile-label { display: none; }
+.live-learners-slot { width: 275px; height: 38px; flex: 0 1 275px; }
+@keyframes live-learners-pulse { 65% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .live-learners-dot { animation: none; } }
 
 .account-link { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--surface-soft); font: inherit; font-size: 14px; font-weight: 550; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease; }
 .account-link:hover { border-color: var(--olive); }
@@ -616,6 +623,11 @@ footer { display: flex; min-height: 78px; align-items: center; justify-content: 
 @media (max-width: 680px) {
   .page-shell { width: min(100% - 36px, 540px); }
   .topbar { min-height: 74px; }
+  .live-learners-badge { min-height: 34px; gap: 6px; padding: 0 9px; font-size: 0; }
+  .live-learners-badge strong { font-size: 12px; }
+  .live-learners-label { display: none; }
+  .live-learners-mobile-label { display: inline; font-size: 11px; }
+  .live-learners-slot { width: 78px; height: 34px; flex: 0 0 78px; }
   .topbar-actions { gap: 12px; }
   .account-greeting, .account-status { display: none; }
   .auth-card { padding: 28px 22px; }

@@ -20,6 +20,7 @@ import (
 	"querio/backend/internal/auth"
 	"querio/backend/internal/config"
 	"querio/backend/internal/database"
+	"querio/backend/internal/presence"
 	"querio/backend/internal/problem"
 	"querio/backend/internal/progress"
 )
@@ -50,9 +51,11 @@ func main() {
 		authHandler = auth.NewHandler(store, cfg)
 		analyticsHandler = analytics.NewHandler(store, cfg)
 		progressHandler = progress.NewHandler(store)
+		presence.NewHandler(store.DB).RegisterRoutes(mux)
 		problem.NewHandler(store).RegisterRoutes(mux)
 		log.Printf("MongoDB connected to database %q; authentication routes enabled", cfg.MongoDatabase)
 	} else {
+		mux.HandleFunc("/api/presence/", serviceUnavailable)
 		log.Print("MONGODB_URI is unset; authentication routes will return service unavailable")
 	}
 

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { AuthProvider } from "@/features/account/auth-context";
 import { AnalyticsProvider } from "@/features/analytics/analytics-provider";
+import { LiveLearnerPresenceProvider } from "@/features/presence/live-learner-presence";
 import { NavigationLoadingIndicator } from "@/components/navigation-loading-indicator";
 import { ProgressImportPrompt } from "@/features/progress/progress-import-prompt";
 import "./globals.css";
@@ -45,7 +46,7 @@ export default function RootLayout({
       </head>
       <body className={`${geist.variable} ${geistMono.variable}`}>
        <Analytics />
-      <AuthProvider><ProgressImportPrompt /><AnalyticsProvider><NavigationLoadingIndicator />{children}</AnalyticsProvider></AuthProvider></body>
+      <LiveLearnerPresenceProvider><AuthProvider><ProgressImportPrompt /><AnalyticsProvider><NavigationLoadingIndicator />{children}</AnalyticsProvider></AuthProvider></LiveLearnerPresenceProvider></body>
     </html>
   );
 }

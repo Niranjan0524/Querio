@@ -3,6 +3,7 @@ import { MobileNavigation } from "@/components/mobile-navigation";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
+import { LiveLearnerBadge } from "@/features/presence/live-learner-presence";
 
 export default function HomePage() {
   return (
@@ -12,6 +13,7 @@ export default function HomePage() {
           <span className="brand-mark" aria-hidden="true">q</span>
           <span>querio</span>
         </a>
+        <LiveLearnerBadge />
         <div className="topbar-actions">
           <a className="nav-note" href="/practice">Browse questions</a>
           <LearnNavLink />
