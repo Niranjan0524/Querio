@@ -97,32 +97,33 @@ export const DatabaseBrowser = memo(function DatabaseBrowser({
 
     <div className="atlas-layout">
       <div className="atlas-map" aria-label="Database schema map">
-        {visibleGroups.length ? visibleGroups.map((group) => <section className="atlas-group" key={group.id} aria-labelledby={`atlas-group-${group.id}`}>
-          <header className="atlas-group-heading"><h4 id={`atlas-group-${group.id}`}>{group.name}</h4><span>{group.tables.length} {group.tables.length === 1 ? "table" : "tables"}</span></header>
-          <div className="atlas-table-grid">
+        {visibleGroups.length ? visibleGroups.map((group) => <details className="atlas-group" key={group.id} open>
+          <summary className="atlas-group-heading"><span className="atlas-group-name"><i aria-hidden="true">⌄</i>{group.name}</span><span>{group.tables.length} {group.tables.length === 1 ? "table" : "tables"}</span></summary>
+          <div className="atlas-tree-table-list">
             {group.tables.map((table) => {
               const tableColumns = schemaDetails[table] ?? [];
               const tableRowCount = tableRowCounts[table];
-              const joins = joinsByTable[table] ?? [];
               const active = selectedTable === table;
               const related = relatedTables.has(table);
               return <article className={`atlas-table-card${active ? " is-selected" : ""}${related ? " is-related" : ""}`} key={table}>
-                <button className="atlas-table-main" type="button" aria-pressed={active} onClick={() => onSelectTable(table)}>
+                <button className="atlas-table-main" type="button" aria-expanded={active} aria-current={active ? "true" : undefined} onClick={() => onSelectTable(table)}>
+                  <span className="atlas-tree-branch" aria-hidden="true" />
                   <span className="atlas-table-glyph" aria-hidden="true"><i /><i /><i /></span>
                   <span className="atlas-table-title">{table}</span>
-                  <span className="atlas-table-arrow" aria-hidden="true">↗</span>
                   <span className="atlas-table-meta">{tableRowCount === undefined ? "…" : tableRowCount.toLocaleString()} rows <i aria-hidden="true">·</i> {tableColumns.length || "…"} columns</span>
-                  <span className="atlas-column-preview">{tableColumns.slice(0, 3).map((column) => <span key={column.name} className={column.primaryKey ? "is-key" : ""}>{column.name}</span>)}{tableColumns.length > 3 && <span className="atlas-more-columns">+{tableColumns.length - 3}</span>}</span>
+                  <span className="atlas-table-arrow" aria-hidden="true">⌄</span>
                 </button>
-                {joins.length > 0 && <div className="atlas-joins" aria-label={`Likely joins from ${table}`}>
-                  {joins.slice(0, 2).map((join) => <button type="button" key={`${join.column}-${join.table}`} title={`${join.column} matches primary key ${join.table}.${join.targetColumn}`} onClick={() => onSelectTable(join.table)}>
-                    <span>{join.column}</span><span aria-hidden="true">→</span><strong>{join.table}</strong>
-                  </button>)}
+                {active && <div className="atlas-tree-columns" aria-label={`${table} columns`}>
+                  {tableColumns.map((column) => <div className="atlas-tree-column" key={column.name}>
+                    <span className={column.primaryKey ? "is-key" : ""} aria-hidden="true">{column.primaryKey ? "⌑" : "·"}</span>
+                    <code>{column.name}</code>
+                    {column.primaryKey && <small>PK</small>}
+                  </div>)}
                 </div>}
               </article>;
             })}
           </div>
-        </section>) : <div className="atlas-empty"><span aria-hidden="true">⌕</span><strong>No matching tables</strong><p>Try a table name or a column such as <code>customer_id</code>.</p></div>}
+        </details>) : <div className="atlas-empty"><span aria-hidden="true">⌕</span><strong>No matching tables</strong><p>Try a table name or a column such as <code>customer_id</code>.</p></div>}
         <p className="atlas-join-note"><span aria-hidden="true">↳</span> Join paths are suggested from matching primary-key names; confirm them in the prompt.</p>
       </div>
 

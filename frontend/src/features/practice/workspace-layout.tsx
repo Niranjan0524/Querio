@@ -131,7 +131,7 @@ export function PracticeWorkspaceLayout({ panes, visiblePanes = ALL_PANES }: Wor
   };
 
   return <div className={`practice-pane-layout${panesByZone.bottom.length ? " has-bottom" : ""}${!topZones.length ? " bottom-only" : ""}`} style={layout.workspaceHeight ? { height: `${layout.workspaceHeight}px` } : undefined}>
-    <div className="practice-layout-toolbar"><span>Workspace layout</span><small>Drag dividers to resize · Drag the bottom edge to resize all panes · Choose a position to move a pane</small><button type="button" onClick={() => setLayout({ placements: DEFAULT_PLACEMENTS, weights: DEFAULT_WEIGHTS, bottomHeight: 34, stackWeights: DEFAULT_STACK_WEIGHTS, workspaceHeight: null })}>Reset layout</button></div>
+    <div className="practice-layout-toolbar" role="toolbar" aria-label="Workspace controls"><button type="button" title="Restore the default workspace layout" onClick={() => setLayout({ placements: DEFAULT_PLACEMENTS, weights: DEFAULT_WEIGHTS, bottomHeight: 34, stackWeights: DEFAULT_STACK_WEIGHTS, workspaceHeight: null })}><span aria-hidden="true">↺</span> Reset layout</button></div>
     <div className="practice-pane-main-row">
       {topZones.map((zone, index) => <div className="practice-zone-slot" key={zone} style={{ flex: `${layout.weights[zone]} 1 0%` }}>
         {index > 0 && <ResizeHandle orientation="horizontal" onResize={(delta) => setZoneWeights(index - 1, delta)} />}

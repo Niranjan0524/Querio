@@ -15,17 +15,6 @@ export type PracticeQueryOutput = QueryResultMessage
   | AnswerCheckErrorMessage;
 export interface ExpectedOutputState { status: "idle" | "loading" | "ready" | "error"; result?: QueryResultData; message?: string }
 
-export const HowItWorksBanner = memo(function HowItWorksBanner() {
-  return <aside className="how-it-works-banner" aria-label="How practice works">
-    <span className="how-it-works-icon" aria-hidden="true">✳</span>
-    <div>
-      <span className="detail-label">How it works</span>
-      <p>Write one SQL statement, run it to inspect your output, then check it against the expected result.</p>
-      <span className="ide-local-note"><i /> Runs privately in your browser</span>
-    </div>
-  </aside>;
-});
-
 function displayCell(value: string | number | null) {
   return value === null ? "NULL" : String(value);
 }
