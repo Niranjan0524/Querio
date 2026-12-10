@@ -4,6 +4,13 @@ import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 import { LiveLearnerBadge } from "@/features/presence/live-learner-presence";
+import { pageMetadata } from "@/lib/site-metadata";
+
+export const metadata = pageMetadata(
+  "/",
+  "Free SQL Practice, Lessons, and Interview Questions",
+  "Learn SQL with guided lessons, then practice interview questions in a free browser-based SQLite workspace. No account required to get started.",
+);
 
 export default function HomePage() {
   return (

@@ -10,6 +10,7 @@ import { LearnSqlResult } from "@/components/learn-sql-result";
 import { CopySqlButton } from "@/components/copy-sql-button";
 import { courseModules, getLesson, type LessonBlock } from "@/lib/learning-content";
 import { getPracticeTopicSlug, getPracticeTopicsForLesson } from "@/lib/learning-practice-links";
+import { pageMetadata } from "@/lib/site-metadata";
 
 export function generateStaticParams() {
   return courseModules.map((module) => ({ lessonId: module.lesson_id }));
@@ -20,7 +21,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ lessonId: string }> }): Promise<Metadata> {
   const { lessonId } = await params;
   const lesson = await getLesson(lessonId);
-  return lesson ? { title: `${lesson.title} — Learn SQL — Querio`, description: lesson.summary } : {};
+  return lesson ? pageMetadata(`/learn/${lessonId}`, `${lesson.title}: SQL Lesson`, lesson.summary) : {};
 }
 
 function inlineContent(content: string, returnTo: string) {

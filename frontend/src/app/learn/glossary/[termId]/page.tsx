@@ -3,6 +3,13 @@ import { LearnNavLink } from "@/components/learn-nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { getGlossaryTerm, glossaryTerms } from "@/lib/learning-content";
+import { pageMetadata } from "@/lib/site-metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ termId: string }> }) {
+  const { termId } = await params;
+  const term = getGlossaryTerm(termId);
+  return term ? pageMetadata(`/learn/glossary/${termId}`, `${term.term}: SQL Definition`, term.definition) : {};
+}
 
 export function generateStaticParams() {
   return glossaryTerms.map((term) => ({ termId: term.id }));

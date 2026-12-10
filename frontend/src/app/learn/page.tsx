@@ -3,11 +3,13 @@ import { LearnNavLink } from "@/components/learn-nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { courseModules } from "@/lib/learning-content";
+import { pageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = {
-  title: "Learn SQL — Querio",
-  description: "A guided SQL course from your first query to interview-ready patterns, using Querio's SQLite practice dataset.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/learn",
+  "Learn SQL: Free Guided Course from Basics to Advanced",
+  "Follow 15 free SQL lessons, from your first query through joins, aggregation, subqueries, and window functions, with runnable examples.",
+);
 
 function BookIcon() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 5.5c3.1-.8 5.8-.2 8 1.8v12c-2.2-2-4.9-2.6-8-1.8v-12Zm16 0c-3.1-.8-5.8-.2-8 1.8v12c2.2-2 4.9-2.6 8-1.8v-12Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>;

@@ -10,6 +10,7 @@ import "./globals.css";
 import "@/features/analytics/analytics.css";
 import "@/features/progress/progress-import-prompt.css";
 import { Analytics } from "@vercel/analytics/next"
+import { siteOrigin } from "@/lib/site-metadata";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -26,8 +27,21 @@ const initializeTheme = `try {
 }`;
 
 export const metadata: Metadata = {
-  title: "Querio — SQL Practice",
-  description: "Practice SQL for technical interviews and online assessments.",
+  metadataBase: new URL(siteOrigin),
+  title: { default: "Querio — Free SQL Practice and Lessons", template: "%s | Querio" },
+  description: "Learn SQL step by step and practice interview questions with a free, browser-based SQLite workspace.",
+  applicationName: "Querio",
+  openGraph: {
+    type: "website",
+    siteName: "Querio",
+    title: "Querio — Free SQL Practice and Lessons",
+    description: "Learn SQL step by step and practice interview questions with a free, browser-based SQLite workspace.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Querio — Free SQL Practice and Lessons",
+    description: "Learn SQL step by step and practice interview questions with a free, browser-based SQLite workspace.",
+  },
 };
 
 export default function RootLayout({
