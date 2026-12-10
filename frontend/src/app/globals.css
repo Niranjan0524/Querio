@@ -2111,13 +2111,12 @@ footer { font-size: 14px; }
 .practice-catalogue-intro > p:last-child { max-width: 290px; margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .practice-catalogue-sidebar .practice-list-toolbar { display: flex; gap: 8px; padding: 0; border: 0; }
 .practice-catalogue-sidebar .practice-list-search { min-width: 0; min-height: 42px; padding-inline: 11px; border-radius: 9px; background: var(--surface); }
-.practice-filter-drawer { position: relative; flex: 0 0 auto; }
-.practice-filter-drawer > summary { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: var(--surface); cursor: pointer; font-size: 20px; list-style: none; }
-.practice-filter-drawer > summary::-webkit-details-marker { display: none; }
-.practice-filter-drawer[open] > summary { border-color: var(--accent); color: var(--accent); }
-.practice-filter-drawer-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 12; display: grid; width: min(310px, calc(100vw - 40px)); gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+.practice-filter-toggle { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: var(--surface); cursor: pointer; font-size: 20px; transition: border-color 140ms ease, color 140ms ease, background 140ms ease; }
+.practice-filter-toggle:hover, .practice-filter-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.practice-filter-drawer-menu { position: static; display: grid; width: 100%; gap: 8px; padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--surface-soft) 48%, var(--surface)); box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 5%, transparent); animation: filter-menu-in 140ms ease-out; }
 .practice-filter-drawer-menu .practice-filter-dropdown { width: 100%; }
 .practice-filter-drawer-menu .practice-filter-trigger { width: 100%; justify-content: space-between; }
+.practice-filter-drawer-menu .practice-filter-menu { position: static; width: 100%; min-width: 0; margin-top: 6px; box-shadow: none; }
 .practice-catalogue-sidebar .practice-topic-guide-row { min-height: 26px; margin: 0; }
 .practice-catalogue-sidebar .practice-topic-guide-label { color: var(--ink); font-size: 12px; }
 .practice-catalogue-sidebar .practice-topic-about summary { min-height: 29px; font-size: 11px; }

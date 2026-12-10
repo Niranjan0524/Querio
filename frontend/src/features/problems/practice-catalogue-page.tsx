@@ -90,6 +90,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
   const [difficulty, setDifficulty] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("source");
+  const [showFilters, setShowFilters] = useState(false);
   const [showAllTopics, setShowAllTopics] = useState(false);
   const [progressData, setProgressData] = useState<QuestionProgress[]>([]);
   const [progressDataScope, setProgressDataScope] = useState<string | null>(null);
@@ -240,12 +241,13 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
               <div className="practice-catalogue-intro"><p className="eyebrow">Interview practice</p><h1 id="questions-title">Find your next problem.</h1><p>Choose a topic, browse questions, and filter by difficulty or progress status.</p></div>
               <div className="practice-list-toolbar">
                 <label className="practice-list-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search questions</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by problem, topic, or company…" /></label>
-                <details className="practice-filter-drawer"><summary aria-label="Open question filters" title="Filters">☷</summary><div className="practice-filter-drawer-menu">
+                <button aria-expanded={showFilters} aria-label={showFilters ? "Hide question filters" : "Show question filters"} className="practice-filter-toggle" onClick={() => setShowFilters((open) => !open)} title="Filters" type="button">☷</button>
+              </div>
+              {showFilters && <div className="practice-filter-drawer-menu" aria-label="Question filters">
                   <FilterDropdown label="Difficulty" value={difficulty} onChange={setDifficulty} options={[{ value: "all", label: "All levels" }, { value: "Easy", label: "Easy" }, { value: "Medium", label: "Medium" }, { value: "Hard", label: "Hard" }]} />
                   <FilterDropdown label="Status" value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All statuses" }, { value: "not-attempted", label: "Not attempted" }, { value: "attempted", label: "Attempted" }, { value: "solved", label: "Solved" }]} />
                   <FilterDropdown label="Sort" value={sortBy} onChange={setSortBy} options={[{ value: "source", label: "Original order" }, { value: "title", label: "Title A–Z" }, { value: "easy", label: "Easiest first" }, { value: "hard", label: "Hardest first" }]} />
-                </div></details>
-              </div>
+              </div>}
             <div className="practice-topic-guide-row">
               <span className="practice-topic-guide-label">Build your practice set</span>
               <details className="practice-topic-about" ref={topicAboutRef}>
