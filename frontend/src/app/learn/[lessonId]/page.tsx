@@ -10,7 +10,8 @@ import { LearnSqlResult } from "@/components/learn-sql-result";
 import { CopySqlButton } from "@/components/copy-sql-button";
 import { courseModules, getLesson, type LessonBlock } from "@/lib/learning-content";
 import { getPracticeTopicSlug, getPracticeTopicsForLesson } from "@/lib/learning-practice-links";
-import { pageMetadata } from "@/lib/site-metadata";
+import { pageMetadata, siteOrigin } from "@/lib/site-metadata";
+import { JsonLd } from "@/components/json-ld";
 
 export function generateStaticParams() {
   return courseModules.map((module) => ({ lessonId: module.lesson_id }));
@@ -106,6 +107,15 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
       <div className="learn-reader-layout">
         <LearnCourseIndex currentLessonId={lessonId} modules={courseModules} />
         <article className="learn-lesson">
+          <JsonLd data={{
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: lesson.title,
+            description: lesson.summary,
+            inLanguage: "en",
+            mainEntityOfPage: new URL(`/learn/${lessonId}`, siteOrigin).toString(),
+            publisher: { "@type": "Organization", name: "Querio" },
+          }} />
           <div className="learn-breadcrumb"><a href="/learn">Learn SQL</a><span aria-hidden="true">/</span><span>Lesson {String(currentIndex + 1).padStart(2, "0")}</span></div>
           <LearnSectionNavigation key={lessonId} mode="mobile" sections={lesson.sections.map(({ id, title }) => ({ id, title }))} />
           <header className="learn-lesson-header"><p className="eyebrow">LESSON {String(currentIndex + 1).padStart(2, "0")} <i /> {courseModules[currentIndex].estimated_minutes} MIN</p><h1>{lesson.title}</h1><p>{lesson.summary}</p></header>

@@ -11,7 +11,7 @@ import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-b
 import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { GUEST_PROGRESS_SCOPE, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
-import { loadReferenceQuestionBank, type ReferenceQuestionBank } from "@/lib/content";
+import { loadReferenceQuestionBank, type PracticeCatalogueSeed } from "@/lib/content";
 
 interface FilterDropdownOption {
   value: string;
@@ -78,12 +78,13 @@ function FilterDropdown({ label, value, options, onChange }: {
   </div>;
 }
 
-export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { id: string; title: string } }) {
+export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnToLesson?: { id: string; title: string }; initialBank?: PracticeCatalogueSeed }) {
   const { user, loading: authLoading } = useAuth();
   const { bookmarkedIds, toggle: toggleBookmark, error: bookmarkError } = useQuestionBookmarks();
   const userId = user?.id;
   const activeScopeKey = userId ? `account:${userId}` : "guest";
-  const [bank, setBank] = useState<ReferenceQuestionBank | null>(null);
+  const [bank, setBank] = useState<PracticeCatalogueSeed | null>(initialBank ?? null);
+  const [searchContent, setSearchContent] = useState<Map<string, string>>(() => new Map());
   const [error, setError] = useState<string | null>(null);
   const [selectedTopic, setSelectedTopic] = useState("all");
   const [browseMode, setBrowseMode] = useState<"topics" | "companies" | "interview">("topics");
@@ -153,7 +154,19 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
   useEffect(() => {
     let active = true;
     void loadReferenceQuestionBank().then((loadedBank) => {
-      if (active) setBank(loadedBank);
+      if (!active) return;
+      setSearchContent(new Map(loadedBank.questions.map((question) => [question.id, question.prompt_html.replace(/<[^>]*>/g, " ")])));
+      setBank({
+        question_count: loadedBank.question_count,
+        questions: loadedBank.questions.map((question) => ({
+          id: question.id,
+          source_index: question.source_index,
+          topic: question.topic,
+          title: question.title,
+          difficulty: estimateDifficulty(question),
+          ...(question.company ? { company: question.company } : {}),
+        })),
+      });
     }).catch((cause: unknown) => {
       if (active) setError(cause instanceof Error ? cause.message : "Unable to load topics.");
     });
@@ -211,7 +224,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
             && (selectedInterviewSet === "all" || topicSlug(question.topic) === selectedInterviewSet)
           : !/^Top 100\s*[-–]/i.test(question.topic)
             && (selectedTopic === "all" || topicSlug(question.topic) === selectedTopic);
-      const searchable = `${question.title} ${question.topic} ${question.company?.name ?? ""} ${question.prompt_html.replace(/<[^>]*>/g, " ")}`.toLocaleLowerCase();
+      const searchable = `${question.title} ${question.topic} ${question.company?.name ?? ""} ${searchContent.get(question.id) ?? ""}`.toLocaleLowerCase();
       const record = progressByQuestion.get(question.id);
       const matchesStatus = statusFilter === "all"
         || (statusFilter === "solved" && record?.solved)
@@ -226,7 +239,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
     else if (sortBy === "hard") filtered.sort((a, b) => ["Hard", "Medium", "Easy"].indexOf(estimateDifficulty(a)) - ["Hard", "Medium", "Easy"].indexOf(estimateDifficulty(b)) || a.source_index - b.source_index);
     else filtered.sort((a, b) => a.source_index - b.source_index);
     return filtered;
-  }, [bank, browseMode, selectedTopic, selectedCompany, search, difficulty, statusFilter, sortBy, progressByQuestion]);
+  }, [bank, browseMode, selectedTopic, selectedCompany, search, difficulty, statusFilter, sortBy, progressByQuestion, searchContent]);
 
   return (
     <main className="page-shell">
@@ -236,7 +249,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
       </nav>
       <section className="problem-section practice-catalogue-page topic-directory" aria-labelledby="questions-title">
         {returnToLesson && <a className="practice-course-return" href={`/learn/${encodeURIComponent(returnToLesson.id)}`}><span aria-hidden="true">←</span> Back to {returnToLesson.title}</a>}
-        {error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !bank ? (
+        {error && !bank ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !bank ? (
           <LoadingState description="Gathering topics, company sets, and question progress." title="Loading practice" variant="panel" />
         ) : (
           <div className="practice-catalogue-layout">

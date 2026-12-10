@@ -1,6 +1,7 @@
 import { PracticeCataloguePage } from "@/features/problems/practice-catalogue-page";
 import { getModule } from "@/lib/learning-content";
 import { pageMetadata } from "@/lib/site-metadata";
+import { getPracticeCatalogueSeed } from "@/lib/server-question-bank";
 
 export const metadata = pageMetadata(
   "/practice",
@@ -9,8 +10,8 @@ export const metadata = pageMetadata(
 );
 
 export default async function PracticePage({ searchParams }: { searchParams: Promise<{ fromLesson?: string }> }) {
-  const { fromLesson } = await searchParams;
+  const [{ fromLesson }, initialBank] = await Promise.all([searchParams, getPracticeCatalogueSeed()]);
   const module = fromLesson ? getModule(fromLesson) : undefined;
   const returnToLesson = module ? { id: module.lesson_id, title: module.title } : undefined;
-  return <PracticeCataloguePage returnToLesson={returnToLesson} />;
+  return <PracticeCataloguePage initialBank={initialBank} returnToLesson={returnToLesson} />;
 }

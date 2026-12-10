@@ -72,7 +72,21 @@ export interface ReferenceQuestionBank {
   questions: ReferenceQuestion[];
 }
 
-interface CompanyQuestionBankFile {
+export interface PracticeQuestionSummary {
+  id: string;
+  source_index: number;
+  topic: string;
+  title: string;
+  difficulty: "Easy" | "Medium" | "Hard";
+  company?: ReferenceQuestion["company"];
+}
+
+export interface PracticeCatalogueSeed {
+  question_count: number;
+  questions: PracticeQuestionSummary[];
+}
+
+export interface CompanyQuestionBankFile {
   companies: Array<{ id: string; name: string; focus: string; question_count: number }>;
   questions: Array<{
     id: string;
@@ -87,7 +101,7 @@ interface CompanyQuestionBankFile {
   }>;
 }
 
-interface CuratedQuestionBankFile {
+export interface CuratedQuestionBankFile {
   question_count: number;
   questions: Array<{
     id: string;
@@ -102,6 +116,8 @@ interface CuratedQuestionBankFile {
 }
 
 const manifestUrl = "/datasets/sql-practice-lab/v1/manifest.json";
+const defaultQuestionBankUrl = "/datasets/sql-practice-lab/v1/reference-questions.json";
+let questionBankPromise: Promise<ReferenceQuestionBank> | undefined;
 
 export async function loadDatasetManifest(): Promise<DatasetManifest> {
   const response = await fetch(manifestUrl);
@@ -111,9 +127,16 @@ export async function loadDatasetManifest(): Promise<DatasetManifest> {
   return response.json() as Promise<DatasetManifest>;
 }
 
-export async function loadReferenceQuestionBank(
-  url = "/datasets/sql-practice-lab/v1/reference-questions.json",
-): Promise<ReferenceQuestionBank> {
+export function loadReferenceQuestionBank(url = defaultQuestionBankUrl): Promise<ReferenceQuestionBank> {
+  if (url !== defaultQuestionBankUrl) return fetchReferenceQuestionBank(url);
+  questionBankPromise ??= fetchReferenceQuestionBank(url).catch((error: unknown) => {
+    questionBankPromise = undefined;
+    throw error;
+  });
+  return questionBankPromise;
+}
+
+async function fetchReferenceQuestionBank(url: string): Promise<ReferenceQuestionBank> {
   const [response, companyResponse, curatedResponse] = await Promise.all([
     fetch(url),
     fetch("/datasets/company-question-bank.json"),
@@ -132,6 +155,14 @@ export async function loadReferenceQuestionBank(
   const bank = await response.json() as ReferenceQuestionBank;
   const companyBank = await companyResponse.json() as CompanyQuestionBankFile;
   const curatedBank = await curatedResponse.json() as CuratedQuestionBankFile;
+  return mergeReferenceQuestionBank(bank, companyBank, curatedBank);
+}
+
+export function mergeReferenceQuestionBank(
+  bank: ReferenceQuestionBank,
+  companyBank: CompanyQuestionBankFile,
+  curatedBank: CuratedQuestionBankFile,
+): ReferenceQuestionBank {
   if (curatedBank.question_count !== curatedBank.questions.length) {
     throw new Error("The curated question count does not match its contents.");
   }

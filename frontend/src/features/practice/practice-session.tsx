@@ -5,41 +5,35 @@ import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
-import { LoadingState } from "@/components/loading-state";
 import { announceNavigationStart } from "@/components/navigation-loading-indicator";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
 
-interface PracticeSessionProps { questionId: string }
+interface PracticeSessionProps { questionId: string; initialQuestion: ReferenceQuestion; questionCount: number }
 
-export function PracticeSession({ questionId }: PracticeSessionProps) {
+export function PracticeSession({ questionId, initialQuestion, questionCount }: PracticeSessionProps) {
   const router = useRouter();
   const [questions, setQuestions] = useState<ReferenceQuestion[]>([]);
-  const [question, setQuestion] = useState<ReferenceQuestion | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [question, setQuestion] = useState<ReferenceQuestion | null>(initialQuestion);
   const [hintOpen, setHintOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
-    setQuestion(null);
+    setQuestion(initialQuestion);
     void loadReferenceQuestionBank().then((bank) => {
       if (!active) return;
       setQuestions(bank.questions);
-      setQuestion(bank.questions.find((item) => item.id === questionId) ?? null);
-      setLoading(false);
-    }).catch((cause: unknown) => {
+      setQuestion(bank.questions.find((item) => item.id === questionId) ?? initialQuestion);
+    }).catch(() => {
       if (!active) return;
-      setError(cause instanceof Error ? cause.message : "Unable to load this question.");
-      setLoading(false);
+      setQuestions([]);
     });
     return () => { active = false; };
-  }, [questionId]);
+  }, [questionId, initialQuestion]);
 
-  const index = questions.findIndex((item) => item.id === questionId);
+  const bankIndex = questions.findIndex((item) => item.id === questionId);
+  const index = bankIndex >= 0 ? bankIndex : initialQuestion.source_index - 1;
   function move(offset: number) {
     const next = questions[index + offset];
     if (next) {
@@ -57,16 +51,16 @@ export function PracticeSession({ questionId }: PracticeSessionProps) {
           <a className="ide-back-link" href="/dashboard">Progress</a>
           <LearnNavLink workspace />
           <AccountActions />
-          {question && <span className="ide-progress-label">Question {String(index + 1).padStart(3, "0")} of {questions.length}</span>}
+          {question && <span className="ide-progress-label">Question {String(index + 1).padStart(3, "0")} of {questionCount}</span>}
           <ThemeToggle />
         </div>
         <MobileNavigation />
       </nav>
-      {loading ? <div className="ide-load-state"><LoadingState description="Loading the prompt and setting up the editor." title="Opening your practice workspace" variant="page" /></div> : error ? <div className="ide-load-state" role="alert">{error}</div> : !question ? (
+      {!question ? (
         <div className="ide-load-state" role="alert"><h1>Question not found</h1><a href="/practice">Browse all questions</a></div>
       ) : (
         <>
-          <div className="ide-session-heading"><span className="question-topic-pill">{question.topic}</span><h1>{question.title}</h1><div className="ide-question-nav"><button onClick={() => move(-1)} disabled={index <= 0} type="button">← Previous</button><button onClick={() => move(1)} disabled={index < 0 || index >= questions.length - 1} type="button">Next →</button></div></div>
+          <div className="ide-session-heading"><span className="question-topic-pill">{question.topic}</span><h1>{question.title}</h1><div className="ide-question-nav"><button onClick={() => move(-1)} disabled={questions.length === 0 || index <= 0} type="button">← Previous</button><button onClick={() => move(1)} disabled={questions.length === 0 || index >= questionCount - 1} type="button">Next →</button></div></div>
           <SqlPlayground activeQuestion={question} />
         </>
       )}

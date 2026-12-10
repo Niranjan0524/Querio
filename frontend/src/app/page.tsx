@@ -5,6 +5,7 @@ import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 import { LiveLearnerBadge } from "@/features/presence/live-learner-presence";
 import { pageMetadata } from "@/lib/site-metadata";
+import { getServerQuestionBank } from "@/lib/server-question-bank";
 
 export const metadata = pageMetadata(
   "/",
@@ -12,7 +13,8 @@ export const metadata = pageMetadata(
   "Learn SQL with guided lessons, then practice interview questions in a free browser-based SQLite workspace. No account required to get started.",
 );
 
-export default function HomePage() {
+export default async function HomePage() {
+  const questionCount = (await getServerQuestionBank()).question_count;
   return (
     <main className="page-shell">
       <nav className="topbar" aria-label="Main navigation">
@@ -95,7 +97,7 @@ export default function HomePage() {
           <div className="dataset-stats">
             <div><strong>15</strong><span>tables</span></div>
             <div><strong>2</strong><span>data groups</span></div>
-            <div><strong>203</strong><span>practice questions</span></div>
+            <div><strong>{questionCount}</strong><span>practice questions</span></div>
           </div>
           <div className="domain-tags"><span>Banking &amp; finance</span><span>Employees &amp; orders</span></div>
         </div>

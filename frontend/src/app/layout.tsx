@@ -11,6 +11,7 @@ import "@/features/analytics/analytics.css";
 import "@/features/progress/progress-import-prompt.css";
 import { Analytics } from "@vercel/analytics/next"
 import { siteOrigin } from "@/lib/site-metadata";
+import { JsonLd } from "@/components/json-ld";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -59,6 +60,14 @@ export default function RootLayout({
         />
       </head>
       <body className={`${geist.variable} ${geistMono.variable}`}>
+       <JsonLd data={{
+         "@context": "https://schema.org",
+         "@type": "WebSite",
+         name: "Querio",
+         url: siteOrigin,
+         description: "Learn SQL step by step and practice interview questions with a free, browser-based SQLite workspace.",
+         inLanguage: "en",
+       }} />
        <Analytics />
       <LiveLearnerPresenceProvider><AuthProvider><ProgressImportPrompt /><AnalyticsProvider><NavigationLoadingIndicator />{children}</AnalyticsProvider></AuthProvider></LiveLearnerPresenceProvider></body>
     </html>

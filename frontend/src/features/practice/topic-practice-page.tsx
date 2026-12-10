@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
@@ -11,31 +10,17 @@ import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-b
 import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
-import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
+import type { ReferenceQuestion } from "@/lib/content";
 
-interface TopicPracticePageProps { topicSlug: string; initialQuestionId?: string; returnToLesson?: { id: string; title: string } }
+interface TopicPracticePageProps { topicSlug: string; initialQuestions: ReferenceQuestion[]; initialQuestionId?: string; returnToLesson?: { id: string; title: string } }
 
-export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId, returnToLesson }: TopicPracticePageProps) {
+export function TopicPracticePage({ topicSlug: topicKey, initialQuestions, initialQuestionId, returnToLesson }: TopicPracticePageProps) {
   const { bookmarkedIds, toggle: toggleBookmark } = useQuestionBookmarks();
-  const [allQuestions, setAllQuestions] = useState<ReferenceQuestion[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [allQuestions] = useState<ReferenceQuestion[]>(initialQuestions);
   const [selectedId, setSelectedId] = useState<string | null>(initialQuestionId ?? null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    void loadReferenceQuestionBank().then((bank) => {
-      if (!active) return;
-      setAllQuestions(bank.questions);
-      setLoading(false);
-    }).catch((cause: unknown) => {
-      if (!active) return;
-      setError(cause instanceof Error ? cause.message : "Unable to load questions.");
-      setLoading(false);
-    });
-    return () => { active = false; };
-  }, []);
+  useEffect(() => { setSelectedId(initialQuestionId ?? null); }, [initialQuestionId]);
 
   const questions = useMemo(
     () => allQuestions.filter((question) => topicSlug(question.topic) === topicKey),
@@ -67,7 +52,7 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId, retu
         </div>
         {activeQuestion && <nav className="topic-question-steps" aria-label="Choose a question">{questions.map((question, index) => <button key={question.id} type="button" aria-current={index === activeIndex ? "step" : undefined} aria-label={`Question ${index + 1}`} onClick={() => setSelectedId(question.id)}>{index + 1}</button>)}</nav>}
       </header>
-      {loading ? <LoadingState description="Preparing the editor and question navigation." title="Loading topic questions" variant="panel" /> : error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !questions.length ? (
+      {!questions.length ? (
         <div className="catalogue-message catalogue-error" role="alert">This topic could not be found. <a href="/practice">Browse all topics</a>.</div>
       ) : (
         <>
