@@ -16,6 +16,19 @@ interface FilterDropdownOption {
   label: string;
 }
 
+function getDailyStreak(progress: QuestionProgress[]) {
+  const activeDays = new Set(progress.filter((record) => record.attempted).map((record) => new Date(record.lastAttemptAt).toDateString()));
+  const day = new Date();
+  day.setHours(0, 0, 0, 0);
+  if (!activeDays.has(day.toDateString())) day.setDate(day.getDate() - 1);
+  let streak = 0;
+  while (activeDays.has(day.toDateString())) {
+    streak += 1;
+    day.setDate(day.getDate() - 1);
+  }
+  return streak;
+}
+
 function FilterDropdown({ label, value, options, onChange }: {
   label: string;
   value: string;
@@ -77,6 +90,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
   const [difficulty, setDifficulty] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("source");
+  const [showAllTopics, setShowAllTopics] = useState(false);
   const [progressData, setProgressData] = useState<QuestionProgress[]>([]);
   const [progressDataScope, setProgressDataScope] = useState<string | null>(null);
   const progress = progressDataScope === activeScopeKey ? progressData : [];
@@ -156,6 +170,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
     .sort((a, b) => a.interviewSetName.localeCompare(b.interviewSetName));
   const regularTopics = topics.filter((topic) => !/^Top 100\s*[-–]/i.test(topic.name));
   const regularTopicQuestionCount = regularTopics.reduce((total, topic) => total + topic.count, 0);
+  const regularQuestions = useMemo(() => bank?.questions.filter((question) => !/^Top 100\s*[-–]/i.test(question.topic)) ?? [], [bank]);
   const interviewQuestionCount = interviewSets.reduce((total, set) => total + set.count, 0);
   const companies = bank ? [...new Map(bank.questions
     .filter((question) => question.company)
@@ -169,6 +184,17 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
     () => new Map(progress.map((record) => [record.questionId, record])),
     [progress],
   );
+  const solvedDifficultyCounts = useMemo(() => {
+    const counts = { Easy: 0, Medium: 0, Hard: 0 };
+    if (!bank) return counts;
+    for (const record of progress) {
+      if (!record.solved) continue;
+      const question = regularQuestions.find((item) => item.id === record.questionId);
+      if (question) counts[estimateDifficulty(question)] += 1;
+    }
+    return counts;
+  }, [bank, progress, regularQuestions]);
+  const dailyStreak = useMemo(() => getDailyStreak(progress), [progress]);
 
   const questions = useMemo(() => {
     if (!bank) return [];
@@ -205,15 +231,21 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
         <div className="topbar-actions"><a className="nav-note" href="/">Sample workspace</a><a className="nav-note" href="/dashboard">Progress</a><LearnNavLink /><AccountActions /><ThemeToggle /></div><MobileNavigation />
       </nav>
       <section className="problem-section practice-catalogue-page topic-directory" aria-labelledby="questions-title">
-        <div className="practice-heading">
-          <div><p className="eyebrow">Interview practice</p><h1 id="questions-title">Find your next problem.</h1></div>
-          <p>Choose a topic, browse questions, and filter by difficulty or progress status.</p>
-        </div>
         {returnToLesson && <a className="practice-course-return" href={`/learn/${encodeURIComponent(returnToLesson.id)}`}><span aria-hidden="true">←</span> Back to {returnToLesson.title}</a>}
         {error ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !bank ? (
           <LoadingState description="Gathering topics, company sets, and question progress." title="Loading practice" variant="panel" />
         ) : (
-          <>
+          <div className="practice-catalogue-layout">
+            <aside className="practice-catalogue-sidebar">
+              <div className="practice-catalogue-intro"><p className="eyebrow">Interview practice</p><h1 id="questions-title">Find your next problem.</h1><p>Choose a topic, browse questions, and filter by difficulty or progress status.</p></div>
+              <div className="practice-list-toolbar">
+                <label className="practice-list-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search questions</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by problem, topic, or company…" /></label>
+                <details className="practice-filter-drawer"><summary aria-label="Open question filters" title="Filters">☷</summary><div className="practice-filter-drawer-menu">
+                  <FilterDropdown label="Difficulty" value={difficulty} onChange={setDifficulty} options={[{ value: "all", label: "All levels" }, { value: "Easy", label: "Easy" }, { value: "Medium", label: "Medium" }, { value: "Hard", label: "Hard" }]} />
+                  <FilterDropdown label="Status" value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All statuses" }, { value: "not-attempted", label: "Not attempted" }, { value: "attempted", label: "Attempted" }, { value: "solved", label: "Solved" }]} />
+                  <FilterDropdown label="Sort" value={sortBy} onChange={setSortBy} options={[{ value: "source", label: "Original order" }, { value: "title", label: "Title A–Z" }, { value: "easy", label: "Easiest first" }, { value: "hard", label: "Hardest first" }]} />
+                </div></details>
+              </div>
             <div className="practice-topic-guide-row">
               <span className="practice-topic-guide-label">Build your practice set</span>
               <details className="practice-topic-about" ref={topicAboutRef}>
@@ -232,11 +264,16 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
               <button aria-pressed={browseMode === "companies"} onClick={() => setBrowseMode("companies")} type="button"><span aria-hidden="true">▦</span> Company sets <small>{companies.length}</small></button>
               <button aria-pressed={browseMode === "interview"} className="practice-interview-tab" onClick={() => setBrowseMode("interview")} type="button"><span aria-hidden="true">✳</span> Interview sets <small>{interviewSets.length}</small></button>
             </div>
+              <section className="practice-progress-card" aria-label="Your practice progress"><div className="practice-progress-overview"><div><strong>{Object.values(solvedDifficultyCounts).reduce((sum, count) => sum + count, 0)} <i>/</i> {regularTopicQuestionCount} <span>Solved</span></strong><p>{solvedDifficultyCounts.Easy} Easy · {solvedDifficultyCounts.Medium} Medium · {solvedDifficultyCounts.Hard} Hard</p></div><span className="practice-progress-ring">{Math.round(Object.values(solvedDifficultyCounts).reduce((sum, count) => sum + count, 0) / Math.max(regularTopicQuestionCount, 1) * 100)}%</span></div><div className="practice-progress-links"><span>♨ <strong>Daily streak:</strong> {dailyStreak} {dailyStreak === 1 ? "day" : "days"}</span><button type="button" onClick={() => { setBrowseMode("interview"); setSelectedInterviewSet("all"); }}>✳ Explore interview tracks</button></div></section>
+            </aside>
+            <section className="practice-catalogue-results" aria-label="Browse questions">
+              <header className="practice-results-heading"><h2 id="practice-questions-title">{browseMode === "companies" ? "Company questions" : browseMode === "interview" ? "Interview questions" : selectedTopic === "all" ? "All Questions" : regularTopics.find((topic) => topic.slug === selectedTopic)?.name ?? "Questions"}</h2><span><strong>{questions.length}</strong> <span>problems · difficulty estimated from SQL features</span></span></header>
             {browseMode === "topics" ? <nav className="practice-topic-pills" aria-label="Filter questions by topic">
               <button aria-pressed={selectedTopic === "all"} className="practice-topic-pill" onClick={() => setSelectedTopic("all")} type="button">All topics <span className="practice-topic-count">{regularTopicQuestionCount}</span></button>
-              {regularTopics.map((topic) => <button aria-pressed={selectedTopic === topic.slug} className="practice-topic-pill" key={topic.slug} onClick={() => setSelectedTopic(topic.slug)} type="button">
+              {regularTopics.slice(0, showAllTopics ? regularTopics.length : 11).map((topic) => <button aria-pressed={selectedTopic === topic.slug} className="practice-topic-pill" key={topic.slug} onClick={() => setSelectedTopic(topic.slug)} type="button">
                 {topic.name}<span className="practice-topic-count">{topic.count}</span>
               </button>)}
+              {regularTopics.length > 11 && <button className="practice-topic-pill practice-topic-more" aria-expanded={showAllTopics} onClick={() => setShowAllTopics((current) => !current)} type="button">{showAllTopics ? "Fewer topics" : `+${regularTopics.length - 11} more topics`}</button>}
             </nav> : browseMode === "companies" ? <section className="company-set-browser" aria-label="Choose a company question set">
               <div className="company-set-intro"><div><span className="company-set-kicker">Interview prep</span><h2>Practice by company</h2><p>Original questions shaped around commonly reported SQL interview patterns.</p></div><span className="company-set-total">{companies.reduce((sum, company) => sum + company.count, 0)} questions</span></div>
               <div className="company-set-cards">
@@ -263,14 +300,7 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
               </div>
             </section>}
             <section className="practice-question-browser" aria-labelledby="practice-questions-title">
-              <div className="practice-list-toolbar">
-                <label className="practice-list-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search questions</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search questions" /></label>
-                <FilterDropdown label="Difficulty" value={difficulty} onChange={setDifficulty} options={[{ value: "all", label: "All levels" }, { value: "Easy", label: "Easy" }, { value: "Medium", label: "Medium" }, { value: "Hard", label: "Hard" }]} />
-                <FilterDropdown label="Status" value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All statuses" }, { value: "not-attempted", label: "Not attempted" }, { value: "attempted", label: "Attempted" }, { value: "solved", label: "Solved" }]} />
-                <FilterDropdown label="Sort by" value={sortBy} onChange={setSortBy} options={[{ value: "source", label: "Original order" }, { value: "title", label: "Title A–Z" }, { value: "easy", label: "Easiest first" }, { value: "hard", label: "Hardest first" }]} />
-              </div>
-              <div className="practice-list-heading"><h2 id="practice-questions-title">{browseMode === "companies" && selectedCompany !== "all" ? `${companies.find((company) => company.id === selectedCompany)?.name} practice` : browseMode === "interview" && selectedInterviewSet !== "all" ? `${interviewSets.find((set) => set.slug === selectedInterviewSet)?.interviewSetName} interview set` : browseMode === "interview" ? "Interview set questions" : "Questions"}</h2><span>{questions.length} {questions.length === 1 ? "question" : "questions"} · difficulty is estimated from SQL features</span></div>
-              <div className="practice-list-columns" aria-hidden="true"><span /><span>Question</span><span>Difficulty</span><span>Status</span><span /></div>
+              <div className="practice-list-columns" aria-hidden="true"><span /><span>Question</span><span>Topic</span><span>Difficulty</span><span>Status</span><span>Solve</span></div>
               <div className="practice-list-rows">
                 {questions.length ? questions.map((question, index) => {
                   const record = progressByQuestion.get(question.id);
@@ -278,7 +308,8 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
                   const statusClass = record?.solved ? "is-solved" : record?.attempted ? "is-attempted" : "is-not-attempted";
                   return <a className="practice-list-row" href={`/practice/topic/${encodeURIComponent(topicSlug(question.topic))}?question=${encodeURIComponent(question.id)}`} key={question.id}>
                     <span className="practice-list-index">{String(question.source_index || index + 1).padStart(3, "0")}</span>
-                    <span className="practice-list-title">{question.title}<span className="practice-list-tags"><small className="practice-list-tag">{question.topic}</small>{question.company && <small className="practice-list-company-tag">{question.company.name}</small>}</span></span>
+                    <span className="practice-list-title">{question.title}<span className="practice-list-mobile-topic">{question.topic}</span></span>
+                    <span className="practice-list-topic"><small className="practice-list-tag">{question.topic}</small>{question.company && <small className="practice-list-company-tag">{question.company.name}</small>}</span>
                     <span className={`difficulty-badge difficulty-${estimateDifficulty(question).toLocaleLowerCase()}`}>{estimateDifficulty(question)}</span>
                     <span className={`question-progress-status ${statusClass}`}>{status}</span>
                     <span className="practice-list-arrow" aria-hidden="true">↗</span>
@@ -286,7 +317,8 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
                 }) : <p className="no-questions">No questions match these filters. Try changing your search or difficulty.</p>}
               </div>
             </section>
-          </>
+            </section>
+          </div>
         )}
       </section>
       <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Choose a topic. Write a query. Build confidence.</span><a href="/" className="back-top">Home ↑</a></footer>
