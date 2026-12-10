@@ -21,6 +21,6 @@ export function AccountActions() {
     finally { setBusy(false); }
   }
   if (loading) return <span className="account-status" role="status"><i aria-hidden="true" />Checking account…</span>;
-  if (!user) return <a className="account-link" href="/login">Sign in</a>;
-  return <div className="account-actions">{user.role === "admin" && <a className="account-link admin-analytics-link" href="/admin/analytics">Analytics</a>}<span className="account-greeting" title={user.email}>Hi, {user.display_name}</span><button className="account-link account-signout" disabled={busy} onClick={() => void handleLogout()} type="button">{busy ? "Signing out…" : "Sign out"}</button>{error && <span className="account-action-error" role="alert">{error}</span>}</div>;
+  if (!user) return <a className="account-link account-signin-link" href="/login"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Sign in</span></a>;
+  return <div className="account-actions"><span aria-hidden="true" className="account-avatar">{user.display_name.trim().slice(0, 1).toUpperCase()}</span>{user.role === "admin" && <a className="account-link admin-analytics-link" href="/admin/analytics">Analytics</a>}<span className="account-greeting" title={user.email}>Hi, {user.display_name}</span><button className="account-link account-signout" disabled={busy} onClick={() => void handleLogout()} type="button">{busy ? "Signing out…" : "Sign out"}</button>{error && <span className="account-action-error" role="alert">{error}</span>}</div>;
 }

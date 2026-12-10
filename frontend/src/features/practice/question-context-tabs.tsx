@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { LoadingState } from "@/components/loading-state";
 import type { DatasetTableGroup, ReferenceQuestion } from "@/lib/content";
 import type { DatabaseSchema } from "./sql-worker-protocol";
@@ -8,10 +8,10 @@ import type { ExpectedOutputState } from "./workspace-panels";
 import { QuestionPanel } from "./workspace-panels";
 
 type ContextTab = "description" | "schema" | "solution";
-const TABS: Array<{ id: ContextTab; label: string; icon: string }> = [
-  { id: "description", label: "Problem", icon: "▤" },
-  { id: "schema", label: "Schema", icon: "▦" },
-  { id: "solution", label: "Solution", icon: "✳" },
+const TABS: Array<{ id: ContextTab; label: string; icon: ReactNode }> = [
+  { id: "description", label: "Problem", icon: <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> },
+  { id: "schema", label: "Schema", icon: <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m6-11v11"/></svg> },
+  { id: "solution", label: "Solution", icon: <svg viewBox="0 0 24 24" fill="none"><path d="M9 18h6m-5 3h4m-2-20a7 7 0 0 0-4 12.75c.7.48 1 1.15 1 2.25h6c0-1.1.3-1.77 1-2.25A7 7 0 0 0 12 1Z"/><path d="M12 5v5m-2.5-2.5h5"/></svg> },
 ];
 
 function safeId(value: string) {

@@ -61,6 +61,14 @@ export function ProgressDashboard() {
     return () => { active = false; window.removeEventListener(QUESTION_PROGRESS_UPDATED, refreshProgress); };
   }, [authLoading, activeScopeKey, userId]);
 
+  useEffect(() => {
+    if (loading || window.location.hash !== "#bookmarks") return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById("bookmarks")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loading]);
+
   const solvedIds = useMemo(() => new Set(progress.filter((record) => record.solved).map((record) => record.questionId)), [progress]);
   const attemptedCount = progress.length;
   const solvedCount = solvedIds.size;

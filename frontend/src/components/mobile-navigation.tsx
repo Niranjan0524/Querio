@@ -10,9 +10,9 @@ export function MobileNavigation() {
       </summary>
       <nav aria-label="Mobile navigation" className="mobile-navigation-panel">
         <p className="mobile-navigation-label">EXPLORE QUERIO</p>
-        <a href="/learn"><span className="mobile-navigation-glyph">01</span><span><strong>Learn SQL</strong><small>Follow the complete learning path</small></span><b aria-hidden="true">↗</b></a>
-        <a href="/practice"><span className="mobile-navigation-glyph">02</span><span><strong>Practice questions</strong><small>Build confidence with real challenges</small></span><b aria-hidden="true">↗</b></a>
-        <a href="/dashboard"><span className="mobile-navigation-glyph">03</span><span><strong>Your progress</strong><small>Review activity saved on this device</small></span><b aria-hidden="true">↗</b></a>
+        <a href="/learn"><span className="mobile-navigation-glyph"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H12v17H5.5A2.5 2.5 0 0 0 3 22zM21 5.5A2.5 2.5 0 0 0 18.5 3H12v17h6.5a2.5 2.5 0 0 1 2.5 2z"/></svg></span><span><strong>Learn SQL</strong><small>Follow the complete learning path</small></span><b aria-hidden="true">↗</b></a>
+        <a href="/practice"><span className="mobile-navigation-glyph"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-12-4 16"/></svg></span><span><strong>Practice questions</strong><small>Build confidence with real challenges</small></span><b aria-hidden="true">↗</b></a>
+        <a href="/dashboard"><span className="mobile-navigation-glyph"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20v-6M10 20V9M16 20V4M22 20H2"/></svg></span><span><strong>Your progress</strong><small>Review activity saved on this device</small></span><b aria-hidden="true">↗</b></a>
         <div className="mobile-navigation-footer"><AccountActions /><ThemeToggle /></div>
       </nav>
     </details>

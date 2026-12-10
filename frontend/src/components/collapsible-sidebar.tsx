@@ -1,13 +1,20 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 export type AppSection = "home" | "practice" | "learn" | "progress";
+type SidebarLinkId = AppSection | "bookmarks" | "topics";
 
-const LINKS: Array<{ id: AppSection | "bookmarks"; label: string; href: string; icon: ReactNode }> = [
+const LINKS: Array<{ id: SidebarLinkId; label: string; href: string; icon: ReactNode }> = [
   { id: "home", label: "Home", href: "/", icon: <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /> },
   { id: "practice", label: "Practice", href: "/practice", icon: <><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16" /></> },
   { id: "learn", label: "Learn", href: "/learn", icon: <><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H12v17H5.5A2.5 2.5 0 0 0 3 22z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H12v17h6.5a2.5 2.5 0 0 1 2.5 2z"/></> },
   { id: "progress", label: "Progress", href: "/dashboard", icon: <><path d="M4 20v-6M10 20V9M16 20V4M22 20H2" /></> },
   { id: "bookmarks", label: "Bookmarks", href: "/dashboard#bookmarks", icon: <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z" /> },
+];
+const PRACTICE_LINKS: Array<{ id: SidebarLinkId; label: string; href: string; icon: ReactNode }> = [
+  LINKS[1],
+  { id: "topics", label: "Topics", href: "/practice", icon: <><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></> },
+  LINKS[3],
+  LINKS[4],
 ];
 
 export function CollapsibleSidebar({ active, open, onToggle }: { active: AppSection; open: boolean; onToggle: () => void }) {
@@ -21,6 +28,7 @@ export function CollapsibleSidebar({ active, open, onToggle }: { active: AppSect
   }, []);
 
   const activeId = active === "progress" && hash === "#bookmarks" ? "bookmarks" : active;
+  const links = active === "practice" ? PRACTICE_LINKS : LINKS;
 
   return <aside className="app-sidebar" aria-label="Main navigation" aria-hidden={!open}>
     <div className="app-sidebar-brand-row">
@@ -28,7 +36,7 @@ export function CollapsibleSidebar({ active, open, onToggle }: { active: AppSect
       <button className="sidebar-close-button" type="button" onClick={onToggle} aria-label="Close sidebar" title="Close sidebar" tabIndex={open ? 0 : -1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
     </div>
     <nav className="app-sidebar-links">
-      {LINKS.map((link) => {
+      {links.map((link) => {
         const isActive = activeId === link.id;
         return <a key={link.id} href={link.href} className={isActive ? "is-active" : undefined} aria-current={isActive ? active === link.id ? "page" : "location" : undefined} tabIndex={open ? 0 : -1}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{link.icon}</svg><span>{link.label}</span>
