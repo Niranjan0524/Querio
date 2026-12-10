@@ -9,9 +9,9 @@ type PanePlacements = Record<PracticePaneId, Dock>;
 type ZoneWeights = Record<TopDock, number>;
 type StackWeights = Record<PracticePaneId, number>;
 
-const STORAGE_KEY = "querio:practice-layout:v1";
-const DEFAULT_PLACEMENTS: PanePlacements = { problem: "left", editor: "center", tables: "right", details: "right" };
-const DEFAULT_WEIGHTS: ZoneWeights = { left: 28, center: 46, right: 26 };
+const STORAGE_KEY = "querio:practice-layout:v2";
+const DEFAULT_PLACEMENTS: PanePlacements = { problem: "left", editor: "right", tables: "right", details: "right" };
+const DEFAULT_WEIGHTS: ZoneWeights = { left: 34, center: 0, right: 66 };
 const DEFAULT_STACK_WEIGHTS: StackWeights = { problem: 50, editor: 50, tables: 50, details: 50 };
 const PANE_LABELS: Record<PracticePaneId, string> = { problem: "Problem", editor: "SQL editor", tables: "Tables", details: "Table details" };
 const ZONES: Dock[] = ["left", "center", "right", "bottom"];

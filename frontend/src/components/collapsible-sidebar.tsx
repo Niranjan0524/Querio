@@ -1,0 +1,31 @@
+import type { ReactNode } from "react";
+
+export type AppSection = "home" | "practice" | "learn" | "progress";
+
+const LINKS: Array<{ id: AppSection | "bookmarks"; label: string; href: string; icon: ReactNode }> = [
+  { id: "home", label: "Home", href: "/", icon: <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /> },
+  { id: "practice", label: "Practice", href: "/practice", icon: <><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16" /></> },
+  { id: "learn", label: "Learn", href: "/learn", icon: <><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H12v17H5.5A2.5 2.5 0 0 0 3 22z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H12v17h6.5a2.5 2.5 0 0 1 2.5 2z"/></> },
+  { id: "progress", label: "Progress", href: "/dashboard", icon: <><path d="M4 20v-6M10 20V9M16 20V4M22 20H2" /></> },
+  { id: "bookmarks", label: "Bookmarks", href: "/dashboard#bookmarks", icon: <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z" /> },
+];
+
+export function CollapsibleSidebar({ active, open, onToggle }: { active: AppSection; open: boolean; onToggle: () => void }) {
+  return <aside className="app-sidebar" aria-label="Main navigation" aria-hidden={!open}>
+    <div className="app-sidebar-brand-row">
+      <a className="brand" href="/" aria-label="Querio home" tabIndex={open ? 0 : -1}><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
+      <button className="sidebar-close-button" type="button" onClick={onToggle} aria-label="Close sidebar" title="Close sidebar" tabIndex={open ? 0 : -1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+    </div>
+    <nav className="app-sidebar-links">
+      {LINKS.map((link) => <a key={link.id} href={link.href} className={active === link.id ? "is-active" : undefined} aria-current={active === link.id ? "page" : undefined} tabIndex={open ? 0 : -1}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">{link.icon}</svg><span>{link.label}</span>
+      </a>)}
+      <a href="/dashboard#streak" tabIndex={open ? 0 : -1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5-4-7 0 3-2 4-2 4 0-5-3-8-5-10 0 5-3 7-3 12a7 7 0 0 0 7 8z"/><path d="M12 22a3 3 0 0 0 3-3c0-1.4-1-2.5-2-3.5 0 1.5-1 2-1 2s-1-2-2-2.5c0 1.5-1 2.5-1 4a3 3 0 0 0 3 3z"/></svg><span>Streak</span></a>
+    </nav>
+    <div className="app-sidebar-footer"><span>Practice SQL a little every day.</span></div>
+  </aside>;
+}
+
+export function SidebarOpenButton({ onClick }: { onClick: () => void }) {
+  return <button className="sidebar-open-button" type="button" onClick={onClick} aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>;
+}

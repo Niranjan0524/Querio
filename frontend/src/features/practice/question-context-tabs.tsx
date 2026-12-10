@@ -9,7 +9,7 @@ import { QuestionPanel } from "./workspace-panels";
 
 type ContextTab = "description" | "schema" | "solution";
 const TABS: Array<{ id: ContextTab; label: string; icon: string }> = [
-  { id: "description", label: "Description", icon: "▤" },
+  { id: "description", label: "Problem", icon: "▤" },
   { id: "schema", label: "Schema", icon: "▦" },
   { id: "solution", label: "Solution", icon: "✳" },
 ];
