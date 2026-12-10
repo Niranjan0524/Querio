@@ -33,10 +33,11 @@ interface DatabasePanelProps {
   schemaDetails: DatabaseSchema;
   tableRowCounts: Record<string, number>;
   onUseTable?: (tableName: string) => void;
+  onTrySampleQuery?: (tableName: string) => void;
   showBrowser?: boolean;
 }
 
-export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manifest, groups, databaseOpen, selectedTable, preview, loading, error, onToggle, onSelectTable, schemaDetails, tableRowCounts, onUseTable, showBrowser = true }: DatabasePanelProps) {
+export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manifest, groups, databaseOpen, selectedTable, preview, loading, error, onToggle, onSelectTable, schemaDetails, tableRowCounts, onUseTable, onTrySampleQuery, showBrowser = true }: DatabasePanelProps) {
   const relatedTableCount = groups.reduce((sum, group) => sum + group.tables.length, 0);
   return <>
     {activeQuestion && <button className="ide-database-toggle" aria-expanded={databaseOpen} onClick={onToggle} type="button">
@@ -44,7 +45,7 @@ export const DatabasePanel = memo(function DatabasePanel({ activeQuestion, manif
       <span>{databaseOpen ? "Hide tables ↑" : "Show tables ↓"}</span>
     </button>}
     {showBrowser && manifest && (!activeQuestion || databaseOpen) && <div className={activeQuestion ? "ide-database-panel" : ""}>
-      <DatabaseBrowser groups={groups} selectedTable={selectedTable} preview={preview} loading={loading} error={error} onSelectTable={onSelectTable} schemaDetails={schemaDetails} tableRowCounts={tableRowCounts} onUseTable={onUseTable} />
+      <DatabaseBrowser groups={groups} selectedTable={selectedTable} preview={preview} loading={loading} error={error} onSelectTable={onSelectTable} schemaDetails={schemaDetails} tableRowCounts={tableRowCounts} onUseTable={onUseTable} onTrySampleQuery={onTrySampleQuery} />
     </div>}
     {showBrowser && !manifest && <div className={`database-loading-panel${activeQuestion ? " ide-database-panel" : ""}`} role="status"><span className="atlas-loading"><i /> Building your schema map…</span></div>}
   </>;

@@ -887,6 +887,126 @@ footer { display: flex; min-height: 78px; align-items: center; justify-content: 
   .atlas-table-card, .atlas-table-arrow, .atlas-joins button, .atlas-join-paths button { transition-duration: .01ms; }
 }
 
+/* Landing database explorer: compact table tree beside a split schema preview. */
+.practice-section .database-atlas { min-height: 625px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 12px 34px color-mix(in srgb, var(--ink) 5%, transparent); }
+.practice-section .atlas-layout { min-height: 625px; grid-template-columns: minmax(290px, .3fr) minmax(0, .7fr); }
+.practice-section .atlas-map { display: flex; max-height: 625px; flex-direction: column; overflow: auto; padding: 19px 17px 13px; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 78%, var(--page)); }
+.practice-section .atlas-map-header { position: sticky; top: -19px; z-index: 2; margin: -19px -17px 11px; padding: 19px 17px 14px; background: color-mix(in srgb, var(--surface) 97%, var(--page)); }
+.practice-section .atlas-heading-copy .eyebrow, .practice-section .atlas-map-header .eyebrow { margin: 0 0 6px; color: var(--muted); font-size: 12px; font-weight: 550; letter-spacing: .01em; text-transform: none; }
+.practice-section .atlas-map-header h3 { margin: 0 0 17px; color: var(--ink); font-size: clamp(23px, 2vw, 29px); font-weight: 720; letter-spacing: -1.1px; line-height: 1.15; }
+.practice-section .atlas-search { width: 100%; min-height: 44px; gap: 9px; padding-inline: 12px; border-radius: 999px; background: var(--page); box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 4%, transparent); }
+.practice-section .atlas-search > svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: var(--secondary); stroke-linecap: round; stroke-width: 1.8; }
+.practice-section .atlas-search input { font-size: 13px; }
+.practice-section .atlas-group + .atlas-group { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+.practice-section .atlas-group-heading { min-height: 38px; color: var(--ink); }
+.practice-section .atlas-group-name { gap: 10px; font-size: 14px; font-weight: 680; letter-spacing: -.15px; text-transform: none; }
+.practice-section .atlas-group-name > i { width: 12px; color: var(--accent); font-size: 16px; }
+.practice-section .atlas-group-mark { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 11px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.practice-section .atlas-group-mark svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.7; }
+.practice-section .atlas-group-heading > span:last-child { color: var(--muted); font: 12px/1.4 var(--font-geist-sans), sans-serif; }
+.practice-section .atlas-tree-table-list { gap: 2px; margin: 5px 0 0 20px; }
+.practice-section .atlas-table-card { border-radius: 11px; }
+.practice-section .atlas-table-card.is-selected { border-color: transparent; background: color-mix(in srgb, var(--accent) 11%, var(--surface)); box-shadow: inset 3px 0 var(--accent); }
+.practice-section .atlas-table-main { grid-template-columns: 30px minmax(0, 1fr) 16px; grid-template-areas: "glyph title arrow" "glyph meta arrow"; gap: 2px 10px; min-height: 52px; padding: 7px 10px; }
+.practice-section .atlas-tree-branch { display: none; }
+.practice-section .atlas-table-glyph { width: 29px; height: 29px; border: 0; border-radius: 9px; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.practice-section .atlas-table-glyph svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.7; }
+.practice-section .atlas-table-title { font: 680 14px/1.3 var(--font-geist-sans), sans-serif; letter-spacing: -.2px; }
+.practice-section .atlas-table-meta { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.practice-section .atlas-table-arrow { font-size: 19px; }
+.practice-section .atlas-table-card.is-selected .atlas-table-arrow { transform: rotate(-90deg); }
+.practice-section .atlas-tree-columns { margin-left: 49px; }
+.practice-section .atlas-tree-columns { display: none; }
+.practice-section .atlas-map-footer { display: grid; gap: 8px; margin-top: auto; padding-top: 13px; }
+.practice-section .atlas-map-footer .atlas-dataset-stats { min-height: 30px; justify-self: start; gap: 7px; padding: 0; border: 0; background: transparent; font-size: 11px; }
+.practice-section .atlas-map-footer .atlas-dataset-stats strong { font-size: 12px; }
+.practice-section .atlas-join-note { gap: 6px; font-size: 10px; }
+.practice-section .atlas-inspector { min-height: 625px; gap: 0; padding: 22px 22px 18px; background: var(--surface); }
+.practice-section .atlas-inspector-heading { min-height: 93px; gap: 16px; padding-bottom: 15px; }
+.practice-section .atlas-inspector-title { gap: 13px; }
+.practice-section .atlas-inspector-title .atlas-table-glyph { width: 46px; height: 46px; border-radius: 13px; }
+.practice-section .atlas-inspector-title .atlas-table-glyph svg { width: 25px; height: 25px; }
+.practice-section .atlas-inspector-title .detail-label { margin: 0; color: var(--muted); font-size: 12px; font-weight: 550; letter-spacing: 0; text-transform: uppercase; }
+.practice-section .atlas-inspector-title h4 { margin: 1px 0 2px; color: var(--ink); font: 720 27px/1.2 var(--font-geist-sans), sans-serif; letter-spacing: -.8px; }
+.practice-section .atlas-table-description { margin: 0; color: var(--secondary); font-size: 13px; line-height: 1.4; }
+.practice-section .atlas-inspector-count { display: flex; gap: 7px; align-items: center; padding: 8px 11px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 70%, var(--page)); }
+.practice-section .atlas-count-chip { display: inline-flex; gap: 6px; align-items: center; color: var(--ink); font-size: 12px; white-space: nowrap; }
+.practice-section .atlas-count-chip + .atlas-count-chip { padding-left: 9px; border-left: 1px solid var(--line); }
+.practice-section .atlas-count-chip svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-linecap: round; stroke-width: 1.8; }
+.practice-section .atlas-count-chip strong { font-size: 13px; font-weight: 700; }
+.practice-section .atlas-tabs { display: flex; min-height: 48px; gap: 8px; align-items: stretch; border-bottom: 1px solid var(--line); }
+.practice-section .atlas-tabs button { position: relative; display: inline-flex; min-width: 126px; gap: 9px; align-items: center; justify-content: center; padding: 0 15px; border: 0; color: var(--secondary); background: transparent; cursor: pointer; font: 600 13px/1.3 var(--font-geist-sans), sans-serif; }
+.practice-section .atlas-tabs button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.practice-section .atlas-tabs button[aria-pressed="true"] { color: var(--accent); }
+.practice-section .atlas-tabs button[aria-pressed="true"]::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; border-radius: 4px 4px 0 0; background: var(--accent); content: ""; }
+.practice-section .atlas-schema-split { display: grid; min-height: 0; flex: 1 1 auto; grid-template-columns: minmax(260px, .9fr) minmax(0, 1.2fr); gap: 20px; padding-top: 17px; }
+.practice-section .atlas-inspector-section { min-width: 0; }
+.practice-section .atlas-section-heading { min-height: 27px; align-items: center; margin: 0 0 7px; }
+.practice-section .atlas-section-heading h5 { font-size: 15px; font-weight: 720; letter-spacing: -.25px; }
+.practice-section .atlas-section-heading > span { font: 11px/1.4 var(--font-geist-sans), sans-serif; }
+.practice-section .atlas-column-list { gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.practice-section .atlas-column-table { align-content: start; }
+.practice-section .atlas-column-table-head, .practice-section .atlas-column-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) minmax(58px, .54fr) 36px; gap: 7px; align-items: center; }
+.practice-section .atlas-column-table-head { min-height: 36px; padding: 0 10px; color: var(--secondary); background: color-mix(in srgb, var(--accent) 5%, var(--surface-soft)); font-size: 11px; font-weight: 650; }
+.practice-section .atlas-column-table-head > span:first-child { grid-column: 2; }
+.practice-section .atlas-column-table-head > span:nth-child(2) { grid-column: 3; }
+.practice-section .atlas-column-table-head > span:nth-child(3) { grid-column: 4; }
+.practice-section .atlas-column-row { min-height: 43px; margin: 0; padding: 5px 10px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--surface); }
+.practice-section .atlas-column-type-icon { width: 18px; font-size: 12px; }
+.practice-section .atlas-column-type-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+.practice-section .atlas-column-type-icon.is-key { color: var(--accent); }
+.practice-section .atlas-column-name { font: 13px/1.4 var(--font-geist-mono), ui-monospace, monospace; }
+.practice-section .atlas-column-type { justify-self: start; margin: 0; padding: 4px 7px; border-radius: 7px; color: var(--secondary); background: var(--surface-soft); font: 600 10px/1.2 var(--font-geist-sans), sans-serif; }
+.practice-section .atlas-pk-badge { border: 0; border-radius: 6px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font: 700 10px/1.4 var(--font-geist-sans), sans-serif; text-align: center; }
+.practice-section .atlas-constraint-empty { color: var(--muted); font-size: 12px; text-align: center; }
+.practice-section .atlas-sample-section { min-width: 0; padding: 0; border: 0; }
+.practice-section .atlas-sample-wrap { max-height: 347px; overflow: auto; border-radius: 11px; }
+.practice-section .atlas-sample-wrap .result-table { min-width: 100%; font-size: 13px; }
+.practice-section .atlas-sample-wrap .result-table th, .practice-section .atlas-sample-wrap .result-table td { max-width: 220px; padding: 9px 11px; font: 12px/1.45 var(--font-geist-sans), sans-serif; }
+.practice-section .atlas-sample-wrap .result-table th { color: color-mix(in srgb, var(--accent) 70%, var(--ink)); background: color-mix(in srgb, var(--accent) 6%, var(--surface-soft)); font-size: 11px; font-weight: 700; }
+.practice-section .atlas-sample-wrap .result-table td { color: var(--ink); }
+.practice-section .atlas-action-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: auto; padding-top: 15px; }
+.practice-section .atlas-action-row .atlas-use-table, .practice-section .atlas-try-query { display: inline-flex; min-height: 42px; gap: 9px; align-items: center; justify-content: center; padding: 0 15px; border: 1px solid var(--accent); border-radius: 10px; color: var(--accent-ink); background: var(--accent); cursor: pointer; font: 650 13px/1.2 var(--font-geist-sans), sans-serif; transition: transform 150ms ease, filter 150ms ease; }
+.practice-section .atlas-try-query { color: var(--ink); background: transparent; }
+.practice-section .atlas-action-row button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.practice-section .atlas-action-row button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; }
+.practice-section .atlas-query-view { display: grid; flex: 1 1 auto; align-content: start; gap: 16px; padding-top: 16px; }
+.practice-section .atlas-query-view .atlas-join-section { padding: 0; border: 0; }
+.practice-section .atlas-query-view .atlas-join-paths { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.practice-section .atlas-sample-query { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--surface-soft) 45%, var(--surface)); }
+.practice-section .atlas-sample-query pre { margin: 5px 0 0; padding: 13px; overflow: auto; border-radius: 8px; background: var(--page); font: 13px/1.7 var(--font-geist-mono), ui-monospace, monospace; }
+.practice-section .atlas-inspector-empty { min-height: 580px; }
+.practice-section .atlas-inspector-empty-icon svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+@media (max-width: 1100px) {
+  .practice-section .atlas-layout { grid-template-columns: minmax(250px, .36fr) minmax(0, .64fr); }
+  .practice-section .atlas-schema-split { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .practice-section .atlas-inspector { min-height: 660px; }
+}
+@media (max-width: 820px) {
+  .practice-section .database-atlas, .practice-section .atlas-layout { min-height: 0; }
+  .practice-section .atlas-layout { grid-template-columns: minmax(0, 1fr); }
+  .practice-section .atlas-map { max-height: 430px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .practice-section .atlas-inspector { min-height: 0; }
+  .practice-section .atlas-inspector-empty { min-height: 280px; }
+  .practice-section .atlas-schema-split { grid-template-columns: minmax(0, 1fr); }
+  .practice-section .atlas-sample-wrap { max-height: 330px; }
+}
+@media (max-width: 560px) {
+  .practice-section .atlas-map { padding: 15px 12px; }
+  .practice-section .atlas-map-header { top: -15px; margin: -15px -12px 10px; padding: 15px 12px 12px; }
+  .practice-section .atlas-inspector { padding: 16px 12px; }
+  .practice-section .atlas-inspector-heading { align-items: flex-start; flex-direction: column; }
+  .practice-section .atlas-inspector-count { align-self: stretch; justify-content: center; }
+  .practice-section .atlas-tabs { gap: 0; }
+  .practice-section .atlas-tabs button { min-width: 0; flex: 1; gap: 5px; padding-inline: 5px; font-size: 11px; }
+  .practice-section .atlas-tabs button svg { width: 16px; height: 16px; }
+  .practice-section .atlas-column-table-head, .practice-section .atlas-column-row { grid-template-columns: 16px minmax(0,1fr) minmax(50px,.6fr) 29px; gap: 5px; padding-inline: 7px; }
+  .practice-section .atlas-column-name { font-size: 11px; }
+  .practice-section .atlas-column-type { font-size: 9px; }
+  .practice-section .atlas-sample-wrap .result-table th, .practice-section .atlas-sample-wrap .result-table td { padding: 8px; }
+  .practice-section .atlas-action-row { align-items: stretch; flex-direction: column; }
+}
+
 /* Comfortable reading scale across the practice UI */
 body { font-size: 15px; }
 .eyebrow { font-size: 12px; letter-spacing: 1.15px; }

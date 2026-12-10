@@ -376,6 +376,13 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
     const identifier = `"${tableName.replace(/"/g, '""')}"`;
     setInsertRequest({ id: ++tableInsertIdRef.current, text: identifier });
   }, []);
+  const trySampleQuery = useCallback((tableName: string) => {
+    const safeTableName = tableName.replace(/"/g, '""');
+    setQuery(`SELECT *\nFROM "${safeTableName}"\nLIMIT 10;`);
+    setOutput(null);
+    document.getElementById("practice")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.querySelector<HTMLElement>(".playground-card .cm-content")?.focus({ preventScroll: true });
+  }, []);
   const runQuery = useCallback(() => sendQuery(false), [sendQuery]);
   const checkAnswer = useCallback(() => sendQuery(true), [sendQuery]);
   const retryWorker = useCallback(() => {
@@ -402,7 +409,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         tables: null,
         details: null,
       }} /> : <>
-        <DatabasePanel activeQuestion={null} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} schemaDetails={schemaDetails} tableRowCounts={tableRowCounts} onUseTable={insertTableName} />
+        <DatabasePanel activeQuestion={null} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} schemaDetails={schemaDetails} tableRowCounts={tableRowCounts} onUseTable={insertTableName} onTrySampleQuery={trySampleQuery} />
         <PlaygroundCard activeQuestion={null} engineState={engineState} tableCount={tableCount} schema={schema} insertRequest={insertRequest} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
       </>}
     </div>
