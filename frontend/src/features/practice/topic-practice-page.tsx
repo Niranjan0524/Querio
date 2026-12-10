@@ -7,6 +7,8 @@ import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { CollapsibleSidebar, SidebarOpenButton } from "@/components/collapsible-sidebar";
 import { AccountActions } from "@/features/account/account-actions";
+import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-button";
+import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
 import { SqlPlayground } from "@/features/practice/sql-playground";
 import { topicSlug } from "@/features/problems/question-metadata";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
@@ -14,6 +16,7 @@ import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content
 interface TopicPracticePageProps { topicSlug: string; initialQuestionId?: string; returnToLesson?: { id: string; title: string } }
 
 export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId, returnToLesson }: TopicPracticePageProps) {
+  const { bookmarkedIds, toggle: toggleBookmark } = useQuestionBookmarks();
   const [allQuestions, setAllQuestions] = useState<ReferenceQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +61,7 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestionId, retu
             <button type="button" aria-label="Previous question" disabled={activeIndex <= 0} onClick={() => setSelectedId(questions[activeIndex - 1]?.id ?? null)}><span aria-hidden="true">←</span><span>Previous</span></button>
             <span className="topic-question-position" aria-live="polite" aria-atomic="true"><small>QUESTION</small><strong>{String(activeIndex + 1).padStart(2, "0")}<i>/</i>{String(questions.length).padStart(2, "0")}</strong></span>
             <button type="button" aria-label="Next question" disabled={activeIndex < 0 || activeIndex >= questions.length - 1} onClick={() => setSelectedId(questions[activeIndex + 1]?.id ?? null)}><span>Next</span><span aria-hidden="true">→</span></button>
-          </nav></div>}
+          </nav>{activeQuestion && <QuestionBookmarkButton title={activeQuestion.title} bookmarked={bookmarkedIds.has(activeQuestion.id)} onToggle={() => { void toggleBookmark(activeQuestion); }} />}</div>}
         </div>
         {activeQuestion && <nav className="topic-question-steps" aria-label="Choose a question">{questions.map((question, index) => <button key={question.id} type="button" aria-current={index === activeIndex ? "step" : undefined} aria-label={`Question ${index + 1}`} onClick={() => setSelectedId(question.id)}>{index + 1}</button>)}</nav>}
       </header>

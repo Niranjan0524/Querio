@@ -60,6 +60,7 @@ func (s *Store) EnsureIndexes(ctx context.Context) error {
 		{"question_attempts", mongo.IndexModel{Keys: bson.D{{Key: "user_id", Value: 1}, {Key: "question_id", Value: 1}}}},
 		{"question_progress_imports", mongo.IndexModel{Keys: bson.D{{Key: "user_id", Value: 1}, {Key: "import_id", Value: 1}}, Options: options.Index().SetUnique(true)}},
 		{"question_progress_import_decisions", mongo.IndexModel{Keys: bson.D{{Key: "user_id", Value: 1}}, Options: options.Index().SetUnique(true)}},
+		{"question_bookmarks", mongo.IndexModel{Keys: bson.D{{Key: "user_id", Value: 1}, {Key: "question_id", Value: 1}}, Options: options.Index().SetUnique(true)}},
 	}
 	for _, item := range indexes {
 		if _, err := s.DB.Collection(item.collection).Indexes().CreateOne(ctx, item.model); err != nil {

@@ -8,6 +8,8 @@ import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { AccountActions } from "@/features/account/account-actions";
 import { useAuth } from "@/features/account/auth-context";
+import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-button";
+import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { GUEST_PROGRESS_SCOPE, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
@@ -18,6 +20,7 @@ function shortDate(value: string) {
 
 export function ProgressDashboard() {
   const { user, loading: authLoading } = useAuth();
+  const { bookmarks, toggle: toggleBookmark, error: bookmarkError } = useQuestionBookmarks();
   const userId = user?.id;
   const activeScopeKey = userId ? `account:${userId}` : "guest";
   const [progressData, setProgressData] = useState<QuestionProgress[]>([]);
@@ -168,6 +171,15 @@ export function ProgressDashboard() {
               ))}
             </div> : <div className="progress-empty"><span className="progress-empty-art" aria-hidden="true"><ProgressIcon name="folder" /></span><h3>Your practice history starts here.</h3><p>{user ? "Run or check a query on a question to add progress to your account." : "Run or check a query on a question to save progress in this browser."}</p><a href="/practice">Browse Questions <span aria-hidden="true">→</span></a></div>}
           </section>
+
+          <section className="progress-panel progress-bookmarks" id="bookmarks" aria-labelledby="saved-questions-heading">
+            <div className="progress-panel-heading"><h2 id="saved-questions-heading"><ProgressIcon name="bookmark" /> Saved Questions</h2><span>{bookmarks.length} saved for later</span></div>
+            {bookmarkError && <p className="bookmark-error" role="status">{bookmarkError}</p>}
+            {bookmarks.length ? <div className="saved-question-list">{bookmarks.map((bookmark) => <div className="saved-question-row" key={bookmark.questionId}>
+              <a href={`/practice/topic/${encodeURIComponent(topicSlug(bookmark.topic))}?question=${encodeURIComponent(bookmark.questionId)}`}><span>{bookmark.title}</span><small>{bookmark.topic}</small></a>
+              <QuestionBookmarkButton title={bookmark.title} bookmarked onToggle={() => { void toggleBookmark({ id: bookmark.questionId, title: bookmark.title, topic: bookmark.topic }); }} />
+            </div>)}</div> : <div className="saved-question-empty"><ProgressIcon name="bookmark" /><p>Save problems you want to return to. They’ll be here when you need them.</p><a href="/practice">Browse questions <span aria-hidden="true">→</span></a></div>}
+          </section>
         </>
       )}
       <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Local to this browser. Never synced automatically.</span><a href="/" className="back-top">Home ↑</a></footer>
@@ -191,6 +203,7 @@ function ProgressIcon({ name }: { name: string }) {
     branch: <><path d="M6 3v12a3 3 0 0 0 3 3h9"/><circle cx="6" cy="3" r="2"/><circle cx="6" cy="21" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 15a3 3 0 0 1 3 3"/></>,
     filter: <><path d="M3 5h18l-7 8v5l-4 2v-7z"/></>,
     folder: <><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></>,
+    bookmark: <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>,
   };
   return <svg className="progress-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" aria-hidden="true">{paths[name] ?? paths.database}</svg>;
 }

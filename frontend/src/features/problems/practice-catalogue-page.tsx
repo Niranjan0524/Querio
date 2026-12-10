@@ -7,6 +7,8 @@ import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { AccountActions } from "@/features/account/account-actions";
 import { useAuth } from "@/features/account/auth-context";
+import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-button";
+import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { GUEST_PROGRESS_SCOPE, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
 import { loadReferenceQuestionBank, type ReferenceQuestionBank } from "@/lib/content";
@@ -78,6 +80,7 @@ function FilterDropdown({ label, value, options, onChange }: {
 
 export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { id: string; title: string } }) {
   const { user, loading: authLoading } = useAuth();
+  const { bookmarkedIds, toggle: toggleBookmark, error: bookmarkError } = useQuestionBookmarks();
   const userId = user?.id;
   const activeScopeKey = userId ? `account:${userId}` : "guest";
   const [bank, setBank] = useState<ReferenceQuestionBank | null>(null);
@@ -302,20 +305,21 @@ export function PracticeCataloguePage({ returnToLesson }: { returnToLesson?: { i
               </div>
             </section>}
             <section className="practice-question-browser" aria-labelledby="practice-questions-title">
-              <div className="practice-list-columns" aria-hidden="true"><span /><span>Question</span><span>Topic</span><span>Difficulty</span><span>Status</span><span>Solve</span></div>
+              {bookmarkError && <p className="bookmark-error" role="status">{bookmarkError}</p>}
+              <div className="practice-list-columns" aria-hidden="true"><span /><span>Question</span><span>Topic</span><span>Difficulty</span><span>Status</span><span>Save</span></div>
               <div className="practice-list-rows">
                 {questions.length ? questions.map((question, index) => {
                   const record = progressByQuestion.get(question.id);
                   const status = record?.solved ? "Solved" : record?.attempted ? "Attempted" : "Not attempted";
                   const statusClass = record?.solved ? "is-solved" : record?.attempted ? "is-attempted" : "is-not-attempted";
-                  return <a className="practice-list-row" href={`/practice/topic/${encodeURIComponent(topicSlug(question.topic))}?question=${encodeURIComponent(question.id)}`} key={question.id}>
+                  return <div className="practice-list-row" key={question.id}>
                     <span className="practice-list-index">{String(question.source_index || index + 1).padStart(3, "0")}</span>
-                    <span className="practice-list-title">{question.title}<span className="practice-list-mobile-topic">{question.topic}</span></span>
+                    <a className="practice-list-title" href={`/practice/topic/${encodeURIComponent(topicSlug(question.topic))}?question=${encodeURIComponent(question.id)}`}><span>{question.title}</span><span className="practice-list-mobile-topic">{question.topic}</span></a>
                     <span className="practice-list-topic"><small className="practice-list-tag">{question.topic}</small>{question.company && <small className="practice-list-company-tag">{question.company.name}</small>}</span>
                     <span className={`difficulty-badge difficulty-${estimateDifficulty(question).toLocaleLowerCase()}`}>{estimateDifficulty(question)}</span>
                     <span className={`question-progress-status ${statusClass}`}>{status}</span>
-                    <span className="practice-list-arrow" aria-hidden="true">↗</span>
-                  </a>;
+                    <QuestionBookmarkButton title={question.title} bookmarked={bookmarkedIds.has(question.id)} onToggle={() => { void toggleBookmark(question); }} />
+                  </div>;
                 }) : <p className="no-questions">No questions match these filters. Try changing your search or difficulty.</p>}
               </div>
             </section>

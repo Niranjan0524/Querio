@@ -18,6 +18,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"querio/backend/internal/analytics"
 	"querio/backend/internal/auth"
+	"querio/backend/internal/bookmark"
 	"querio/backend/internal/config"
 	"querio/backend/internal/database"
 	"querio/backend/internal/presence"
@@ -35,6 +36,7 @@ func main() {
 	var authHandler *auth.Handler
 	var analyticsHandler *analytics.Handler
 	var progressHandler *progress.Handler
+	var bookmarkHandler *bookmark.Handler
 	var store *database.Store
 	if cfg.MongoURI != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -51,6 +53,7 @@ func main() {
 		authHandler = auth.NewHandler(store, cfg)
 		analyticsHandler = analytics.NewHandler(store, cfg)
 		progressHandler = progress.NewHandler(store)
+		bookmarkHandler = bookmark.NewHandler(store)
 		presence.NewHandler(store.DB).RegisterRoutes(mux)
 		problem.NewHandler(store).RegisterRoutes(mux)
 		log.Printf("MongoDB connected to database %q; authentication routes enabled", cfg.MongoDatabase)
@@ -76,6 +79,7 @@ func main() {
 	if authHandler != nil {
 		authHandler.RegisterRoutes(mux)
 		progressHandler.RegisterRoutes(mux, authHandler)
+		bookmarkHandler.RegisterRoutes(mux, authHandler)
 		mux.Handle("GET /api/v1/admin/analytics", authHandler.RequireRole("admin", analyticsHandler))
 	} else {
 		mux.HandleFunc("/api/v1/auth/", serviceUnavailable)
@@ -85,6 +89,7 @@ func main() {
 		mux.HandleFunc("/api/v1/problems/", serviceUnavailable)
 		mux.HandleFunc("/api/v1/progress", serviceUnavailable)
 		mux.HandleFunc("/api/v1/progress/", serviceUnavailable)
+		mux.HandleFunc("/api/v1/bookmarks", serviceUnavailable)
 	}
 
 	apiHandler := http.Handler(mux)

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { loadPendingQuestionAttempts, QUESTION_ATTEMPT_RECORDED, removeSyncedQuestionAttempts, replaceQuestionProgress, type QuestionProgress, type ProgressScope } from "@/features/progress/progress-store";
+import { loadPendingQuestionAttempts, loadPendingQuestionBookmarks, QUESTION_ATTEMPT_RECORDED, QUESTION_BOOKMARK_SYNC_REQUESTED, removeSyncedQuestionAttempts, removeSyncedQuestionBookmarkChanges, replaceQuestionProgress, replaceQuestionBookmarks, type QuestionBookmark, type QuestionProgress, type ProgressScope } from "@/features/progress/progress-store";
 
 export interface AccountUser { id: string; email: string; display_name: string; role: string; created_at: string }
 interface AuthContextValue { user: AccountUser | null; loading: boolean; refresh: () => Promise<AccountUser | null>; logout: () => Promise<void> }
@@ -48,6 +48,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Keep the account-scoped local cache and queued attempts available while offline.
     }
   }, []);
+  const syncBookmarks = useCallback(async (userId: string) => {
+    const scope: ProgressScope = { type: "account", userId };
+    try {
+      const pending = await loadPendingQuestionBookmarks(scope);
+      for (const bookmark of pending) {
+        const { scopeKey: _scopeKey, createdAt: _createdAt, changeId: _changeId, ...change } = bookmark;
+        await accountRequest<void>("/api/v1/bookmarks", change, userId);
+        await removeSyncedQuestionBookmarkChanges(scope, [bookmark]);
+      }
+      const response = await accountRequest<{ bookmarks: QuestionBookmark[] }>("/api/v1/bookmarks", undefined, userId);
+      await replaceQuestionBookmarks(response.bookmarks, scope);
+    } catch {
+      // Keep account-scoped bookmarks and pending changes available while offline.
+    }
+  }, []);
   useEffect(() => { void refresh(); }, [refresh]);
   const userId = user?.id;
   useEffect(() => {
@@ -62,24 +77,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       do {
         rerun = false;
         await syncProgress(userId);
+        await syncBookmarks(userId);
       } while (active && rerun);
       syncing = false;
     };
     const refreshAndSync = async () => {
       const current = await refresh();
-      if (current) await syncProgress(current.id);
+      if (current) { await syncProgress(current.id); await syncBookmarks(current.id); }
     };
     void sync();
     window.addEventListener("online", sync);
     window.addEventListener("focus", refreshAndSync);
     window.addEventListener(QUESTION_ATTEMPT_RECORDED, sync);
+    window.addEventListener(QUESTION_BOOKMARK_SYNC_REQUESTED, sync);
     return () => {
       active = false;
       window.removeEventListener("online", sync);
       window.removeEventListener("focus", refreshAndSync);
       window.removeEventListener(QUESTION_ATTEMPT_RECORDED, sync);
+      window.removeEventListener(QUESTION_BOOKMARK_SYNC_REQUESTED, sync);
     };
-  }, [loading, userId, syncProgress, refresh]);
+  }, [loading, userId, syncProgress, syncBookmarks, refresh]);
   const logout = useCallback(async () => { await accountRequest<{ status: string }>("/api/v1/auth/logout", {}); setUser(null); }, []);
   const value = useMemo(() => ({ user, loading, refresh, logout }), [user, loading, refresh, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
