@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { loadPendingQuestionAttempts, loadPendingQuestionBookmarks, QUESTION_ATTEMPT_RECORDED, QUESTION_BOOKMARK_SYNC_REQUESTED, removeSyncedQuestionAttempts, removeSyncedQuestionBookmarkChanges, replaceQuestionProgress, replaceQuestionBookmarks, type QuestionBookmark, type QuestionProgress, type ProgressScope } from "@/features/progress/progress-store";
+import { loadPendingQuestionAttempts, loadPendingQuestionBookmarks, QUESTION_ATTEMPT_RECORDED, QUESTION_BOOKMARK_SYNC_REQUESTED, removeSyncedQuestionAttempts, removeSyncedQuestionBookmarkChanges, replaceQuestionProgress, replaceActivityDays, replaceQuestionBookmarks, type ActivityDay, type QuestionBookmark, type QuestionProgress, type ProgressScope } from "@/features/progress/progress-store";
 
 export interface AccountUser { id: string; email: string; display_name: string; role: string; created_at: string }
 interface AuthContextValue { user: AccountUser | null; loading: boolean; refresh: () => Promise<AccountUser | null>; logout: () => Promise<void> }
@@ -42,8 +42,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }, userId);
         await removeSyncedQuestionAttempts(batch.map((attempt) => attempt.attemptId));
       }
-      const response = await accountRequest<{ progress: QuestionProgress[] }>("/api/v1/progress", undefined, userId);
+      const response = await accountRequest<{ progress: QuestionProgress[]; activityDays?: ActivityDay[] }>("/api/v1/progress", undefined, userId);
       await replaceQuestionProgress(response.progress, scope);
+      await replaceActivityDays(response.activityDays ?? [], scope);
     } catch {
       // Keep the account-scoped local cache and queued attempts available while offline.
     }

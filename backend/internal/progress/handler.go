@@ -31,22 +31,30 @@ type QuestionProgress struct {
 }
 
 type attemptRequest struct {
-	AttemptID   string `json:"attemptId"`
-	QuestionID  string `json:"questionId"`
-	Title       string `json:"title"`
-	Topic       string `json:"topic"`
-	Solved      bool   `json:"solved"`
-	AttemptedAt string `json:"attemptedAt"`
+	AttemptID    string `json:"attemptId"`
+	QuestionID   string `json:"questionId"`
+	Title        string `json:"title"`
+	Topic        string `json:"topic"`
+	Solved       bool   `json:"solved"`
+	AttemptedAt  string `json:"attemptedAt"`
+	ActivityDate string `json:"activityDate"`
+}
+
+type ActivityDay struct {
+	DateKey      string `json:"dateKey"`
+	AttemptCount int    `json:"attemptCount"`
+	SolvedCount  int    `json:"solvedCount"`
 }
 
 type attemptDocument struct {
-	UserID      primitive.ObjectID `bson:"user_id"`
-	AttemptID   string             `bson:"attempt_id"`
-	QuestionID  string             `bson:"question_id"`
-	Title       string             `bson:"title"`
-	Topic       string             `bson:"topic"`
-	Solved      bool               `bson:"solved"`
-	AttemptedAt string             `bson:"attempted_at"`
+	UserID       primitive.ObjectID `bson:"user_id"`
+	AttemptID    string             `bson:"attempt_id"`
+	QuestionID   string             `bson:"question_id"`
+	Title        string             `bson:"title"`
+	Topic        string             `bson:"topic"`
+	Solved       bool               `bson:"solved"`
+	AttemptedAt  string             `bson:"attempted_at"`
+	ActivityDate string             `bson:"activity_date,omitempty"`
 }
 
 type importRequest struct {
@@ -89,7 +97,8 @@ func (h *Handler) getProgress(w http.ResponseWriter, r *http.Request) {
 	}
 	filter := bson.M{"user_id": userID}
 	progressByQuestion := map[string]QuestionProgress{}
-	if err := h.readAttempts(r, filter, progressByQuestion); err != nil {
+	activityByDate := map[string]ActivityDay{}
+	if err := h.readAttempts(r, filter, progressByQuestion, activityByDate); err != nil {
 		writeError(w, http.StatusInternalServerError, "internal_error", "Unable to load account progress.")
 		return
 	}
@@ -105,9 +114,28 @@ func (h *Handler) getProgress(w http.ResponseWriter, r *http.Request) {
 	progress := make([]QuestionProgress, 0, len(progressByQuestion))
 	for _, record := range progressByQuestion {
 		progress = append(progress, record)
+		for _, timestamp := range []string{record.FirstAttemptAt, record.LastAttemptAt} {
+			if dateKey := timestampDateKey(timestamp); dateKey != "" {
+				if _, exists := activityByDate[dateKey]; !exists {
+					activityByDate[dateKey] = ActivityDay{DateKey: dateKey, AttemptCount: 1}
+				}
+			}
+		}
+		if record.SolvedAt != nil {
+			if dateKey := timestampDateKey(*record.SolvedAt); dateKey != "" {
+				if _, exists := activityByDate[dateKey]; !exists {
+					activityByDate[dateKey] = ActivityDay{DateKey: dateKey, AttemptCount: 1, SolvedCount: 1}
+				}
+			}
+		}
 	}
 	sort.Slice(progress, func(i, j int) bool { return progress[i].QuestionID < progress[j].QuestionID })
-	writeJSON(w, http.StatusOK, map[string]any{"progress": progress, "importDecision": decision})
+	activityDays := make([]ActivityDay, 0, len(activityByDate))
+	for _, day := range activityByDate {
+		activityDays = append(activityDays, day)
+	}
+	sort.Slice(activityDays, func(i, j int) bool { return activityDays[i].DateKey < activityDays[j].DateKey })
+	writeJSON(w, http.StatusOK, map[string]any{"progress": progress, "activityDays": activityDays, "importDecision": decision})
 }
 
 func (h *Handler) readImportDecision(r *http.Request, userID primitive.ObjectID, result map[string]QuestionProgress) (string, error) {
@@ -132,7 +160,7 @@ func (h *Handler) readImportDecision(r *http.Request, userID primitive.ObjectID,
 	return "", nil
 }
 
-func (h *Handler) readAttempts(r *http.Request, filter bson.M, result map[string]QuestionProgress) error {
+func (h *Handler) readAttempts(r *http.Request, filter bson.M, result map[string]QuestionProgress, activityByDate map[string]ActivityDay) error {
 	cursor, err := h.db.Collection("question_attempts").Find(r.Context(), filter)
 	if err != nil {
 		return err
@@ -156,6 +184,19 @@ func (h *Handler) readAttempts(r *http.Request, filter bson.M, result map[string
 			record.SolvedAt = earliestPointer(record.SolvedAt, attempt.AttemptedAt)
 		}
 		result[attempt.QuestionID] = record
+		dateKey := attempt.ActivityDate
+		if !validDateKey(dateKey) {
+			dateKey = timestampDateKey(attempt.AttemptedAt)
+		}
+		if dateKey != "" {
+			day := activityByDate[dateKey]
+			day.DateKey = dateKey
+			day.AttemptCount++
+			if attempt.Solved {
+				day.SolvedCount++
+			}
+			activityByDate[dateKey] = day
+		}
 	}
 	return cursor.Err()
 }
@@ -217,7 +258,11 @@ func (h *Handler) recordAttempts(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "invalid_attempt", err.Error())
 			return
 		}
-		doc := attemptDocument{UserID: userID, AttemptID: attempt.AttemptID, QuestionID: attempt.QuestionID, Title: attempt.Title, Topic: attempt.Topic, Solved: attempt.Solved, AttemptedAt: attempt.AttemptedAt}
+		if attempt.ActivityDate != "" && !validDateKey(attempt.ActivityDate) {
+			writeError(w, http.StatusBadRequest, "invalid_attempt", "An activity date is invalid.")
+			return
+		}
+		doc := attemptDocument{UserID: userID, AttemptID: attempt.AttemptID, QuestionID: attempt.QuestionID, Title: attempt.Title, Topic: attempt.Topic, Solved: attempt.Solved, AttemptedAt: attempt.AttemptedAt, ActivityDate: attempt.ActivityDate}
 		if _, err := collection.InsertOne(r.Context(), doc); err != nil && !mongo.IsDuplicateKeyError(err) {
 			writeError(w, http.StatusInternalServerError, "internal_error", "Unable to save account progress.")
 			return
@@ -285,7 +330,23 @@ func validateAttempt(value attemptRequest) error {
 	if _, err := time.Parse(time.RFC3339Nano, value.AttemptedAt); err != nil {
 		return errors.New("An attempt timestamp is invalid.")
 	}
+	if value.ActivityDate != "" && !validDateKey(value.ActivityDate) {
+		return errors.New("An activity date is invalid.")
+	}
 	return nil
+}
+
+func validDateKey(value string) bool {
+	parsed, err := time.Parse("2006-01-02", value)
+	return err == nil && parsed.Format("2006-01-02") == value
+}
+
+func timestampDateKey(value string) string {
+	parsed, err := time.Parse(time.RFC3339Nano, value)
+	if err != nil {
+		return ""
+	}
+	return parsed.UTC().Format("2006-01-02")
 }
 
 func validateProgress(value QuestionProgress) error {

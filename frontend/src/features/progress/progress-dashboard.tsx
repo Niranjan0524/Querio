@@ -11,7 +11,8 @@ import { useAuth } from "@/features/account/auth-context";
 import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-button";
 import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
-import { GUEST_PROGRESS_SCOPE, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
+import { GUEST_PROGRESS_SCOPE, loadActivityDays, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ActivityDay, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
+import { StreakPanel } from "@/features/progress/streak-panel";
 import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
 
 function shortDate(value: string) {
@@ -26,6 +27,9 @@ export function ProgressDashboard() {
   const [progressData, setProgressData] = useState<QuestionProgress[]>([]);
   const [progressDataScope, setProgressDataScope] = useState<string | null>(null);
   const progress = progressDataScope === activeScopeKey ? progressData : [];
+  const [activityData, setActivityData] = useState<ActivityDay[]>([]);
+  const [activityScope, setActivityScope] = useState<string | null>(null);
+  const activityDays = activityScope === activeScopeKey ? activityData : [];
   const [questions, setQuestions] = useState<ReferenceQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,16 +42,18 @@ export function ProgressDashboard() {
     setLoading(true);
     setError(null);
     const refreshProgress = () => {
-      void loadQuestionProgress(scope).then((records) => {
-        if (active) { setProgressData(records); setProgressDataScope(activeScopeKey); }
+      void Promise.all([loadQuestionProgress(scope), loadActivityDays(scope)]).then(([records, days]) => {
+        if (active) { setProgressData(records); setProgressDataScope(activeScopeKey); setActivityData(days); setActivityScope(activeScopeKey); }
       }).catch(() => {
-        if (active) { setProgressData([]); setProgressDataScope(activeScopeKey); }
+        if (active) { setProgressData([]); setProgressDataScope(activeScopeKey); setActivityData([]); setActivityScope(activeScopeKey); }
       });
     };
-    void Promise.all([loadQuestionProgress(scope), loadReferenceQuestionBank()]).then(([records, bank]) => {
+    void Promise.all([loadQuestionProgress(scope), loadActivityDays(scope), loadReferenceQuestionBank()]).then(([records, days, bank]) => {
       if (!active) return;
       setProgressData(records);
       setProgressDataScope(activeScopeKey);
+      setActivityData(days);
+      setActivityScope(activeScopeKey);
       setQuestions(bank.questions);
       setLoading(false);
     }).catch((cause: unknown) => {
@@ -55,6 +61,8 @@ export function ProgressDashboard() {
       setError(cause instanceof Error ? cause.message : "Unable to load progress from this browser.");
       setProgressData([]);
       setProgressDataScope(activeScopeKey);
+      setActivityData([]);
+      setActivityScope(activeScopeKey);
       setLoading(false);
     });
     window.addEventListener(QUESTION_PROGRESS_UPDATED, refreshProgress);
@@ -62,9 +70,10 @@ export function ProgressDashboard() {
   }, [authLoading, activeScopeKey, userId]);
 
   useEffect(() => {
-    if (loading || window.location.hash !== "#bookmarks") return;
+    if (loading || !["#bookmarks", "#streak"].includes(window.location.hash)) return;
+    const target = window.location.hash.slice(1);
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById("bookmarks")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [loading]);
@@ -132,6 +141,8 @@ export function ProgressDashboard() {
             <article className="progress-stat-card stat-submissions"><span className="progress-stat-icon"><ProgressIcon name="send" /></span><div><span>Total submissions</span><strong>{attempts}</strong></div></article>
             <article className="progress-stat-card stat-completion"><span className="progress-stat-icon"><ProgressIcon name="target" /></span><div><span>Completion</span><strong>{questions.length ? Math.round((solvedCount / questions.length) * 100) : 0}<small>%</small></strong><div className="progress-stat-bar" role="progressbar" aria-label="Overall completion" aria-valuenow={questions.length ? Math.round((solvedCount / questions.length) * 100) : 0} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${questions.length ? (solvedCount / questions.length) * 100 : 0}%` }} /></div></div></article>
           </section>
+
+          <StreakPanel activityDays={activityDays} />
 
           <section className="progress-breakdowns" aria-label="Progress breakdowns">
             <article className="progress-panel">

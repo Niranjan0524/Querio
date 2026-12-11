@@ -1,12 +1,13 @@
 import type { ReferenceQuestion } from "@/lib/content";
 
 const DATABASE_NAME = "querio-browser-progress";
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 const LEGACY_PROGRESS_STORE = "question-progress";
 const PROGRESS_STORE = "scoped-question-progress";
 const ATTEMPT_STORE = "question-attempt-outbox";
 const BOOKMARK_STORE = "question-bookmarks";
 const BOOKMARK_OUTBOX_STORE = "question-bookmark-outbox";
+const ACTIVITY_STORE = "daily-activity";
 export const QUESTION_PROGRESS_UPDATED = "querio-question-progress-updated";
 export const QUESTION_ATTEMPT_RECORDED = "querio-question-attempt-recorded";
 export const QUESTION_BOOKMARK_UPDATED = "querio-question-bookmark-updated";
@@ -34,6 +35,13 @@ export interface PendingQuestionAttempt {
   topic: string;
   solved: boolean;
   attemptedAt: string;
+  activityDate: string;
+}
+
+export interface ActivityDay {
+  dateKey: string;
+  attemptCount: number;
+  solvedCount: number;
 }
 
 export interface QuestionBookmark { questionId: string; title: string; topic: string; createdAt: string }
@@ -70,6 +78,26 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!database.objectStoreNames.contains(BOOKMARK_OUTBOX_STORE)) {
         const changes = database.createObjectStore(BOOKMARK_OUTBOX_STORE, { keyPath: ["scopeKey", "questionId"] });
         changes.createIndex("scopeKey", "scopeKey");
+      }
+      if (!database.objectStoreNames.contains(ACTIVITY_STORE)) {
+        const activity = database.createObjectStore(ACTIVITY_STORE, { keyPath: ["scopeKey", "dateKey"] });
+        activity.createIndex("scopeKey", "scopeKey");
+        if (database.objectStoreNames.contains(ATTEMPT_STORE)) {
+          const cursorRequest = transaction?.objectStore(ATTEMPT_STORE).openCursor();
+          if (cursorRequest) cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor) return;
+            const attempt = cursor.value as PendingQuestionAttempt;
+            const dateKey = attempt.activityDate || localDateKey(new Date(attempt.attemptedAt));
+            const key = [attempt.scopeKey, dateKey];
+            const dailyRequest = activity.get(key) as IDBRequest<(ActivityDay & { scopeKey: string }) | undefined>;
+            dailyRequest.onsuccess = () => {
+              const previous = dailyRequest.result;
+              activity.put({ scopeKey: attempt.scopeKey, dateKey, attemptCount: (previous?.attemptCount ?? 0) + 1, solvedCount: (previous?.solvedCount ?? 0) + Number(attempt.solved) });
+              cursor.continue();
+            };
+          };
+        }
       }
       if (database.objectStoreNames.contains(LEGACY_PROGRESS_STORE) && transaction) {
         const legacy = transaction.objectStore(LEGACY_PROGRESS_STORE);
@@ -114,6 +142,39 @@ export async function loadQuestionProgress(scope: ProgressScope = GUEST_PROGRESS
   } finally {
     database.close();
   }
+}
+
+export async function loadActivityDays(scope: ProgressScope = GUEST_PROGRESS_SCOPE): Promise<ActivityDay[]> {
+  const database = await openDatabase();
+  try {
+    const records = await transactionResult(database, [ACTIVITY_STORE], "readonly", (transaction) =>
+      transaction.objectStore(ACTIVITY_STORE).index("scopeKey").getAll(progressScopeKey(scope)) as IDBRequest<Array<ActivityDay & { scopeKey: string }>>,
+    );
+    return records.map(({ scopeKey: _scopeKey, ...record }) => record).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  } finally { database.close(); }
+}
+
+export async function replaceActivityDays(records: ActivityDay[], scope: ProgressScope): Promise<void> {
+  const database = await openDatabase();
+  const scopeKey = progressScopeKey(scope);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction([ACTIVITY_STORE], "readwrite");
+      const store = transaction.objectStore(ACTIVITY_STORE);
+      const cursorRequest = store.index("scopeKey").openCursor(IDBKeyRange.only(scopeKey));
+      cursorRequest.onsuccess = () => {
+        const cursor = cursorRequest.result;
+        if (cursor) { cursor.delete(); cursor.continue(); return; }
+        records.forEach((record) => store.put({ ...record, scopeKey }));
+      };
+      transaction.oncomplete = () => {
+        window.dispatchEvent(new Event(QUESTION_PROGRESS_UPDATED));
+        resolve();
+      };
+      transaction.onerror = () => reject(transaction.error ?? new Error("Unable to refresh streak activity."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Unable to refresh streak activity."));
+    });
+  } finally { database.close(); }
 }
 
 export async function loadPendingQuestionAttempts(scope: ProgressScope): Promise<PendingQuestionAttempt[]> {
@@ -277,6 +338,7 @@ export async function recordQuestionAttempt(
   const database = await openDatabase();
   const scopeKey = progressScopeKey(scope);
   const now = new Date().toISOString();
+  const activityDate = localDateKey(new Date(now));
   const attempt: PendingQuestionAttempt = {
     attemptId: crypto.randomUUID(),
     scopeKey,
@@ -285,10 +347,11 @@ export async function recordQuestionAttempt(
     topic: question.topic,
     solved,
     attemptedAt: now,
+    activityDate,
   };
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction([PROGRESS_STORE, ATTEMPT_STORE], "readwrite");
+      const transaction = database.transaction([PROGRESS_STORE, ATTEMPT_STORE, ACTIVITY_STORE], "readwrite");
       const store = transaction.objectStore(PROGRESS_STORE);
       const request = store.get([scopeKey, question.id]) as IDBRequest<(QuestionProgress & { scopeKey: string }) | undefined>;
       request.onsuccess = () => {
@@ -309,6 +372,13 @@ export async function recordQuestionAttempt(
         transaction.objectStore(ATTEMPT_STORE).put(attempt);
       };
       request.onerror = () => transaction.abort();
+      const activityStore = transaction.objectStore(ACTIVITY_STORE);
+      const dailyRequest = activityStore.get([scopeKey, activityDate]) as IDBRequest<(ActivityDay & { scopeKey: string }) | undefined>;
+      dailyRequest.onsuccess = () => {
+        const daily = dailyRequest.result;
+        activityStore.put({ scopeKey, dateKey: activityDate, attemptCount: (daily?.attemptCount ?? 0) + 1, solvedCount: (daily?.solvedCount ?? 0) + Number(solved) });
+      };
+      dailyRequest.onerror = () => transaction.abort();
       transaction.oncomplete = () => {
         window.dispatchEvent(new Event(QUESTION_PROGRESS_UPDATED));
         window.dispatchEvent(new Event(QUESTION_ATTEMPT_RECORDED));
@@ -320,4 +390,11 @@ export async function recordQuestionAttempt(
   } finally {
     database.close();
   }
+}
+
+function localDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }

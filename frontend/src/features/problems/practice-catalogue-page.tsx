@@ -10,25 +10,13 @@ import { useAuth } from "@/features/account/auth-context";
 import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-button";
 import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
-import { GUEST_PROGRESS_SCOPE, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
+import { GUEST_PROGRESS_SCOPE, loadActivityDays, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ActivityDay, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
+import { getStreakSummary } from "@/features/progress/streak-math";
 import { loadReferenceQuestionBank, type PracticeCatalogueSeed } from "@/lib/content";
 
 interface FilterDropdownOption {
   value: string;
   label: string;
-}
-
-function getDailyStreak(progress: QuestionProgress[]) {
-  const activeDays = new Set(progress.filter((record) => record.attempted).map((record) => new Date(record.lastAttemptAt).toDateString()));
-  const day = new Date();
-  day.setHours(0, 0, 0, 0);
-  if (!activeDays.has(day.toDateString())) day.setDate(day.getDate() - 1);
-  let streak = 0;
-  while (activeDays.has(day.toDateString())) {
-    streak += 1;
-    day.setDate(day.getDate() - 1);
-  }
-  return streak;
 }
 
 function FilterDropdown({ label, value, options, onChange }: {
@@ -99,6 +87,9 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
   const [progressData, setProgressData] = useState<QuestionProgress[]>([]);
   const [progressDataScope, setProgressDataScope] = useState<string | null>(null);
   const progress = progressDataScope === activeScopeKey ? progressData : [];
+  const [activityData, setActivityData] = useState<ActivityDay[]>([]);
+  const [activityScope, setActivityScope] = useState<string | null>(null);
+  const activityDays = activityScope === activeScopeKey ? activityData : [];
   const topicAboutRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -127,10 +118,10 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
     let active = true;
     const activeScope: ProgressScope = userId ? { type: "account", userId } : GUEST_PROGRESS_SCOPE;
     const refreshProgress = () => {
-      void loadQuestionProgress(activeScope).then((records) => {
-        if (active) { setProgressData(records); setProgressDataScope(activeScopeKey); }
+      void Promise.all([loadQuestionProgress(activeScope), loadActivityDays(activeScope)]).then(([records, days]) => {
+        if (active) { setProgressData(records); setProgressDataScope(activeScopeKey); setActivityData(days); setActivityScope(activeScopeKey); }
       }).catch(() => {
-        if (active) { setProgressData([]); setProgressDataScope(activeScopeKey); }
+        if (active) { setProgressData([]); setProgressDataScope(activeScopeKey); setActivityData([]); setActivityScope(activeScopeKey); }
       });
     };
     const onVisible = () => {
@@ -211,7 +202,7 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
     }
     return counts;
   }, [bank, progress, regularQuestions]);
-  const dailyStreak = useMemo(() => getDailyStreak(progress), [progress]);
+  const dailyStreak = useMemo(() => getStreakSummary(activityDays).current, [activityDays]);
 
   const questions = useMemo(() => {
     if (!bank) return [];

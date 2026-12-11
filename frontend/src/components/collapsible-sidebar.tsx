@@ -27,7 +27,7 @@ export function CollapsibleSidebar({ active, open, onToggle }: { active: AppSect
     return () => window.removeEventListener("hashchange", syncHash);
   }, []);
 
-  const activeId = active === "progress" && hash === "#bookmarks" ? "bookmarks" : active;
+  const activeId = active === "progress" && hash === "#bookmarks" ? "bookmarks" : active === "progress" && hash === "#streak" ? "streak" : active;
   const links = active === "practice" ? PRACTICE_LINKS : LINKS;
 
   return <aside className="app-sidebar" aria-label="Main navigation" aria-hidden={!open}>
@@ -42,7 +42,7 @@ export function CollapsibleSidebar({ active, open, onToggle }: { active: AppSect
         <svg viewBox="0 0 24 24" aria-hidden="true">{link.icon}</svg><span>{link.label}</span>
       </a>;
       })}
-      <a href="/dashboard#streak" tabIndex={open ? 0 : -1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5-4-7 0 3-2 4-2 4 0-5-3-8-5-10 0 5-3 7-3 12a7 7 0 0 0 7 8z"/><path d="M12 22a3 3 0 0 0 3-3c0-1.4-1-2.5-2-3.5 0 1.5-1 2-1 2s-1-2-2-2.5c0 1.5-1 2.5-1 4a3 3 0 0 0 3 3z"/></svg><span>Streak</span></a>
+      <a href="/dashboard#streak" className={activeId === "streak" ? "is-active" : undefined} aria-current={activeId === "streak" ? "location" : undefined} tabIndex={open ? 0 : -1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5-4-7 0 3-2 4-2 4 0-5-3-8-5-10 0 5-3 7-3 12a7 7 0 0 0 7 8z"/><path d="M12 22a3 3 0 0 0 3-3c0-1.4-1-2.5-2-3.5 0 1.5-1 2-1 2s-1-2-2-2.5c0 1.5-1 2.5-1 4a3 3 0 0 0 3 3z"/></svg><span>Streak</span></a>
     </nav>
     <div className="app-sidebar-footer"><span>Practice SQL a little every day.</span></div>
   </aside>;
