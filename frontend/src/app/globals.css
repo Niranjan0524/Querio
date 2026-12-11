@@ -2367,7 +2367,8 @@ footer { font-size: 14px; }
   .learn-reader-layout { grid-template-columns: 190px minmax(0, 1fr); }
   .learn-section-index { display: none; }
   .learn-lesson-section { scroll-margin-top: 168px; }
-  .learn-mobile-section-index { position: sticky; top: 102px; z-index: 12; display: flex; align-items: center; gap: 8px; overflow-x: auto; margin: 0 0 24px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 8px 22px color-mix(in srgb, var(--page) 35%, transparent); backdrop-filter: blur(12px); scrollbar-width: thin; }
+  .learn-mobile-section-index { position: sticky; top: 102px; z-index: 12; display: flex; align-items: center; gap: 8px; overflow-x: auto; margin: 0 0 24px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 8px 22px color-mix(in srgb, var(--page) 35%, transparent); backdrop-filter: blur(12px); scrollbar-width: none; }
+  .learn-mobile-section-index::-webkit-scrollbar, .learn-index-list::-webkit-scrollbar { display: none; }
   .learn-mobile-section-index > span { flex: 0 0 auto; padding-right: 6px; color: var(--muted); font: 600 9px var(--font-geist-mono), monospace; letter-spacing: .08em; }
   .learn-mobile-section-index .learn-section-link { flex: 0 0 auto; margin-left: 0; padding: 6px 9px; border: 1px solid transparent; border-radius: 7px; font-size: 11px; white-space: nowrap; }
   .learn-mobile-section-index .learn-section-link:hover { border-color: var(--line); color: var(--ink); background: color-mix(in srgb, var(--surface-soft) 65%, transparent); }
@@ -2395,7 +2396,7 @@ footer { font-size: 14px; }
   .learn-footer { padding-inline: 5px; font-size: 10px; }
   .learn-reader-layout { display: block; padding: 22px 4px 55px; }
   .learn-reader-index { position: static; display: block; max-height: none; overflow: visible; margin: 0 -4px 22px; padding: 0 4px 8px; }
-  .learn-index-list { display: flex; gap: 8px; overflow-x: auto; overflow-y: visible; padding-bottom: 8px; scrollbar-width: thin; }
+  .learn-index-list { display: flex; gap: 8px; overflow-x: auto; overflow-y: visible; padding-bottom: 8px; scrollbar-width: none; }
   .learn-index-item { flex: 0 0 auto; }
   .learn-index-entry { align-items: center; }
   .learn-reader-index .learn-back-link, .learn-reader-index .learn-index-label { display: none; }

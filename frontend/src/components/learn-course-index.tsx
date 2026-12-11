@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PointerEvent, FocusEvent } from "react";
 import type { CourseModule } from "@/lib/learning-content";
 
@@ -13,6 +13,23 @@ interface PreviewState {
 export function LearnCourseIndex({ modules, currentLessonId }: { modules: CourseModule[]; currentLessonId: string }) {
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const revealCurrentLesson = () => {
+      const list = listRef.current;
+      if (!list || window.innerWidth > 720) return;
+      const current = list.querySelector<HTMLElement>('[aria-current="page"]')?.closest<HTMLElement>(".learn-index-item");
+      if (!current) return;
+      const listBounds = list.getBoundingClientRect();
+      const itemBounds = current.getBoundingClientRect();
+      const left = list.scrollLeft + itemBounds.left - listBounds.left - (list.clientWidth - itemBounds.width) / 2;
+      list.scrollTo({ left: Math.max(0, left), behavior: "auto" });
+    };
+    revealCurrentLesson();
+    window.addEventListener("resize", revealCurrentLesson);
+    return () => window.removeEventListener("resize", revealCurrentLesson);
+  }, [currentLessonId]);
 
   const showPreview = (lessonId: string, element: HTMLElement) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -41,7 +58,7 @@ export function LearnCourseIndex({ modules, currentLessonId }: { modules: Course
     <aside className="learn-reader-index" aria-label="Course lessons">
       <a className="learn-back-link" href="/learn">← All lessons</a>
       <p className="learn-index-label">SQL LEARNING PATH</p>
-      <ol className="learn-index-list">
+      <ol className="learn-index-list" ref={listRef}>
         {modules.map((module) => {
           const isOpen = preview?.lessonId === module.lesson_id;
           const previewId = `lesson-concepts-${module.lesson_id}`;
