@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
@@ -8,37 +7,23 @@ import { MobileNavigation } from "@/components/mobile-navigation";
 import { announceNavigationStart } from "@/components/navigation-loading-indicator";
 import { AccountActions } from "@/features/account/account-actions";
 import { SqlPlayground } from "@/features/practice/sql-playground";
-import { loadReferenceQuestionBank, type ReferenceQuestion } from "@/lib/content";
+import type { ReferenceQuestion } from "@/lib/content";
 
-interface PracticeSessionProps { questionId: string; initialQuestion: ReferenceQuestion; questionCount: number }
+interface PracticeSessionProps {
+  initialQuestion: ReferenceQuestion;
+  questionCount: number;
+  questionIndex: number;
+  previousQuestionId?: string;
+  nextQuestionId?: string;
+}
 
-export function PracticeSession({ questionId, initialQuestion, questionCount }: PracticeSessionProps) {
+export function PracticeSession({ initialQuestion, questionCount, questionIndex, previousQuestionId, nextQuestionId }: PracticeSessionProps) {
   const router = useRouter();
-  const [questions, setQuestions] = useState<ReferenceQuestion[]>([]);
-  const [question, setQuestion] = useState<ReferenceQuestion | null>(initialQuestion);
-  const [hintOpen, setHintOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setQuestion(initialQuestion);
-    void loadReferenceQuestionBank().then((bank) => {
-      if (!active) return;
-      setQuestions(bank.questions);
-      setQuestion(bank.questions.find((item) => item.id === questionId) ?? initialQuestion);
-    }).catch(() => {
-      if (!active) return;
-      setQuestions([]);
-    });
-    return () => { active = false; };
-  }, [questionId, initialQuestion]);
-
-  const bankIndex = questions.findIndex((item) => item.id === questionId);
-  const index = bankIndex >= 0 ? bankIndex : initialQuestion.source_index - 1;
-  function move(offset: number) {
-    const next = questions[index + offset];
-    if (next) {
+  const question = initialQuestion;
+  function move(nextId?: string) {
+    if (nextId) {
       announceNavigationStart();
-      router.push(`/practice/${encodeURIComponent(next.id)}`);
+      router.push(`/practice/${encodeURIComponent(nextId)}`);
     }
   }
 
@@ -51,19 +36,13 @@ export function PracticeSession({ questionId, initialQuestion, questionCount }: 
           <a className="ide-back-link" href="/dashboard">Progress</a>
           <LearnNavLink workspace />
           <AccountActions />
-          {question && <span className="ide-progress-label">Question {String(index + 1).padStart(3, "0")} of {questionCount}</span>}
+          <span className="ide-progress-label">Question {String(questionIndex + 1).padStart(3, "0")} of {questionCount}</span>
           <ThemeToggle />
         </div>
         <MobileNavigation />
       </nav>
-      {!question ? (
-        <div className="ide-load-state" role="alert"><h1>Question not found</h1><a href="/practice">Browse all questions</a></div>
-      ) : (
-        <>
-          <div className="ide-session-heading"><span className="question-topic-pill">{question.topic}</span><h1>{question.title}</h1><div className="ide-question-nav"><button onClick={() => move(-1)} disabled={questions.length === 0 || index <= 0} type="button">← Previous</button><button onClick={() => move(1)} disabled={questions.length === 0 || index >= questionCount - 1} type="button">Next →</button></div></div>
-          <SqlPlayground activeQuestion={question} />
-        </>
-      )}
+      <div className="ide-session-heading"><span className="question-topic-pill">{question.topic}</span><h1>{question.title}</h1><div className="ide-question-nav"><button onClick={() => move(previousQuestionId)} disabled={!previousQuestionId} type="button">← Previous</button><button onClick={() => move(nextQuestionId)} disabled={!nextQuestionId} type="button">Next →</button></div></div>
+      <SqlPlayground activeQuestion={question} />
     </main>
   );
 }

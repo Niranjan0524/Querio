@@ -110,6 +110,7 @@ export interface PracticeQuestionSummary {
   source_index: number;
   topic: string;
   title: string;
+  description: string;
   difficulty: "Easy" | "Medium" | "Hard";
   company?: ReferenceQuestion["company"];
 }

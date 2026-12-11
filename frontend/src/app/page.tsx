@@ -84,7 +84,7 @@ export default async function HomePage() {
           <div><p className="eyebrow">Try it out</p><h2 id="practice-title">Run a sample query.</h2></div>
           <p>Explore the browser based SQLite workspace, then choose a topic when you are ready for a challenge.</p>
         </div>
-        <SqlPlayground activeQuestion={null} />
+        <SqlPlayground activeQuestion={null} deferUntilVisible />
       </section>
 
       <section className="dataset-strip" id="dataset" aria-label="Practice dataset overview">

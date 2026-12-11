@@ -25,6 +25,7 @@ LIMIT 10;`;
 
 interface SqlPlaygroundProps {
   activeQuestion: ReferenceQuestion | null;
+  deferUntilVisible?: boolean;
 }
 
 const EMPTY_TABLE_GROUPS: DatasetManifest["database"]["table_groups"] = [];
@@ -44,9 +45,11 @@ function relatedTableNames(question: ReferenceQuestion | null, groups: DatasetMa
   return [...tables];
 }
 
-export function SqlPlayground({ activeQuestion: inputQuestion }: SqlPlaygroundProps) {
+export function SqlPlayground({ activeQuestion: inputQuestion, deferUntilVisible = false }: SqlPlaygroundProps) {
   const activeQuestion = inputQuestion ? normalizeReferenceQuestion(inputQuestion) : null;
   const { user } = useAuth();
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const [workspaceVisible, setWorkspaceVisible] = useState(!deferUntilVisible);
   const progressScopeRef = useRef<ProgressScope>({ type: "guest" });
   progressScopeRef.current = user ? { type: "account", userId: user.id } : { type: "guest" };
   const workerRef = useRef<Worker | null>(null);
@@ -87,6 +90,23 @@ export function SqlPlayground({ activeQuestion: inputQuestion }: SqlPlaygroundPr
   const [running, setRunning] = useState(false);
   const [checking, setChecking] = useState(false);
   const [expectedOutput, setExpectedOutput] = useState<{ status: "idle" | "loading" | "ready" | "error"; result?: QueryResultData; message?: string }>({ status: activeQuestion ? "loading" : "idle" });
+
+  useEffect(() => {
+    if (!deferUntilVisible || workspaceVisible) return;
+    const element = workspaceRef.current;
+    if (!element || typeof IntersectionObserver === "undefined") {
+      setWorkspaceVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setWorkspaceVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "240px 0px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [deferUntilVisible, workspaceVisible]);
 
   useEffect(() => {
     const question = activeQuestion;
@@ -144,6 +164,7 @@ export function SqlPlayground({ activeQuestion: inputQuestion }: SqlPlaygroundPr
   }, [activeQuestion?.id]);
 
   useEffect(() => {
+    if (deferUntilVisible && !workspaceVisible) return;
     let disposed = false;
     const worker = new Worker(new URL("../../workers/sql.worker.ts", import.meta.url), { type: "module" });
     workerRef.current = worker;
@@ -368,7 +389,7 @@ export function SqlPlayground({ activeQuestion: inputQuestion }: SqlPlaygroundPr
       if (requestExpectedRef.current === requestExpectedOutput) requestExpectedRef.current = () => {};
       if (workerRef.current === worker) workerRef.current = null;
     };
-  }, [generation]);
+  }, [generation, deferUntilVisible, workspaceVisible]);
 
   const sendQuery = useCallback((check: boolean) => {
     const worker = workerRef.current;
@@ -462,8 +483,18 @@ export function SqlPlayground({ activeQuestion: inputQuestion }: SqlPlaygroundPr
   }, [activeQuestion, manifest]);
   const displayGroups = activeQuestion ? visibleTableGroups : manifest?.database.table_groups ?? EMPTY_TABLE_GROUPS;
 
+  if (deferUntilVisible && !workspaceVisible) return (
+    <div className="practice-workspace sample-workspace sample-workspace-deferred" ref={workspaceRef}>
+      <section className="sample-workspace-deferred-card" aria-label="Sample SQL workspace">
+        <span className="detail-label">Browser SQL workspace</span>
+        <p>Load the sample database when you’re ready to try a query.</p>
+        <button className="secondary-link" onClick={() => setWorkspaceVisible(true)} type="button">Load SQL workspace</button>
+      </section>
+    </div>
+  );
+
   return (
-    <div className={`practice-workspace ${activeQuestion ? "ide-workspace" : "sample-workspace"}`}>
+    <div className={`practice-workspace ${activeQuestion ? "ide-workspace" : "sample-workspace"}`} ref={workspaceRef}>
       {activeQuestion ? <PracticeWorkspaceLayout visiblePanes={["problem", "editor"]} panes={{
         problem: <QuestionContextTabs key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} groups={displayGroups} schema={schemaDetails} tablePreviews={inputTablePreviews} previewsLoading={inputPreviewsLoading} />,
         editor: <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} schema={schema} insertRequest={insertRequest} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />,

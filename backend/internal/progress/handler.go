@@ -41,9 +41,9 @@ type attemptRequest struct {
 }
 
 type ActivityDay struct {
-	DateKey      string `json:"dateKey"`
-	AttemptCount int    `json:"attemptCount"`
-	SolvedCount  int    `json:"solvedCount"`
+	DateKey      string `json:"dateKey" bson:"date_key"`
+	AttemptCount int    `json:"attemptCount" bson:"attempt_count"`
+	SolvedCount  int    `json:"solvedCount" bson:"solved_count"`
 }
 
 type attemptDocument struct {
@@ -161,44 +161,81 @@ func (h *Handler) readImportDecision(r *http.Request, userID primitive.ObjectID,
 }
 
 func (h *Handler) readAttempts(r *http.Request, filter bson.M, result map[string]QuestionProgress, activityByDate map[string]ActivityDay) error {
-	cursor, err := h.db.Collection("question_attempts").Find(r.Context(), filter)
+	dayKey := bson.M{"$dateToString": bson.M{"format": "%Y-%m-%d", "date": bson.M{"$toDate": "$attempted_at"}, "timezone": "UTC"}}
+	activityKey := bson.M{"$cond": bson.A{
+		bson.M{"$in": bson.A{bson.M{"$ifNull": bson.A{"$activity_date", ""}}, bson.A{""}}},
+		dayKey,
+		"$activity_date",
+	}}
+	formatTimestamp := func(field string) bson.M {
+		return bson.M{"$dateToString": bson.M{"format": "%Y-%m-%dT%H:%M:%S.%LZ", "date": "$" + field, "timezone": "UTC"}}
+	}
+	progressPipeline := mongo.Pipeline{
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id":                "$question_id",
+			"title":              bson.M{"$last": "$title"},
+			"topic":              bson.M{"$last": "$topic"},
+			"attempt_count":      bson.M{"$sum": 1},
+			"first_attempt_date": bson.M{"$min": bson.M{"$toDate": "$attempted_at"}},
+			"last_attempt_date":  bson.M{"$max": bson.M{"$toDate": "$attempted_at"}},
+			"solved":             bson.M{"$max": bson.M{"$cond": bson.A{"$solved", 1, 0}}},
+			"solved_at_date": bson.M{"$min": bson.M{"$cond": bson.A{
+				"$solved",
+				bson.M{"$toDate": "$attempted_at"},
+				bson.M{"$dateFromString": bson.M{"dateString": "9999-12-31T23:59:59Z"}},
+			}}},
+		}}},
+		bson.D{{Key: "$project", Value: bson.M{
+			"_id":              0,
+			"question_id":      "$_id",
+			"title":            1,
+			"topic":            1,
+			"attempted":        bson.M{"$literal": true},
+			"attempt_count":    1,
+			"first_attempt_at": formatTimestamp("first_attempt_date"),
+			"last_attempt_at":  formatTimestamp("last_attempt_date"),
+			"solved":           bson.M{"$gt": bson.A{"$solved", 0}},
+			"solved_at": bson.M{"$cond": bson.A{
+				bson.M{"$gt": bson.A{"$solved", 0}},
+				formatTimestamp("solved_at_date"),
+				nil,
+			}},
+		}}},
+	}
+	activityPipeline := mongo.Pipeline{
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id":           activityKey,
+			"attempt_count": bson.M{"$sum": 1},
+			"solved_count":  bson.M{"$sum": bson.M{"$cond": bson.A{"$solved", 1, 0}}},
+		}}},
+		bson.D{{Key: "$project", Value: bson.M{"_id": 0, "date_key": "$_id", "attempt_count": 1, "solved_count": 1}}},
+	}
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: filter}},
+		bson.D{{Key: "$facet", Value: bson.D{{Key: "progress", Value: progressPipeline}, {Key: "activity", Value: activityPipeline}}}},
+	}
+	cursor, err := h.db.Collection("question_attempts").Aggregate(r.Context(), pipeline)
 	if err != nil {
 		return err
 	}
 	defer cursor.Close(r.Context())
-	for cursor.Next(r.Context()) {
-		var attempt attemptDocument
-		if err := cursor.Decode(&attempt); err != nil {
-			return err
-		}
-		record := result[attempt.QuestionID]
-		if record.AttemptCount == 0 {
-			record = QuestionProgress{QuestionID: attempt.QuestionID, Title: attempt.Title, Topic: attempt.Topic, FirstAttemptAt: attempt.AttemptedAt}
-		}
-		record.Attempted = true
-		record.AttemptCount++
-		record.LastAttemptAt = latest(record.LastAttemptAt, attempt.AttemptedAt)
-		record.FirstAttemptAt = earliest(record.FirstAttemptAt, attempt.AttemptedAt)
-		if attempt.Solved {
-			record.Solved = true
-			record.SolvedAt = earliestPointer(record.SolvedAt, attempt.AttemptedAt)
-		}
-		result[attempt.QuestionID] = record
-		dateKey := attempt.ActivityDate
-		if !validDateKey(dateKey) {
-			dateKey = timestampDateKey(attempt.AttemptedAt)
-		}
-		if dateKey != "" {
-			day := activityByDate[dateKey]
-			day.DateKey = dateKey
-			day.AttemptCount++
-			if attempt.Solved {
-				day.SolvedCount++
-			}
-			activityByDate[dateKey] = day
-		}
+	var batches []struct {
+		Progress []QuestionProgress `bson:"progress"`
+		Activity []ActivityDay      `bson:"activity"`
 	}
-	return cursor.Err()
+	if err := cursor.All(r.Context(), &batches); err != nil {
+		return err
+	}
+	if len(batches) == 0 {
+		return nil
+	}
+	for _, record := range batches[0].Progress {
+		result[record.QuestionID] = record
+	}
+	for _, day := range batches[0].Activity {
+		activityByDate[day.DateKey] = day
+	}
+	return nil
 }
 
 func (h *Handler) readImports(r *http.Request, filter bson.M, result map[string]QuestionProgress) error {

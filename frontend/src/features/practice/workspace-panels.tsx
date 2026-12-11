@@ -1,12 +1,17 @@
 "use client";
 
 import { memo, useState } from "react";
+import dynamic from "next/dynamic";
 import { LoadingState } from "@/components/loading-state";
 import { DatabaseBrowser } from "@/features/database/database-browser";
-import { SqlCodeEditor } from "./sql-code-editor";
 import { inputTableDescriptions } from "./input-table-descriptions";
 import type { DatasetManifest, ReferenceQuestion, DatasetTableGroup } from "@/lib/content";
 import type { DatabaseSchema, InputTablePreview, TablePreviewMessage, QueryResultData, QueryResultMessage, AnswerCheckErrorMessage, AnswerCheckResultMessage } from "./sql-worker-protocol";
+
+const SqlCodeEditor = dynamic(() => import("./sql-code-editor").then((module) => module.SqlCodeEditor), {
+  ssr: false,
+  loading: () => <div className="sql-editor-loading" role="status">Preparing SQL editor…</div>,
+});
 
 export type PracticeEngineState = "loading" | "ready" | "error" | "restarting";
 export type PracticeQueryOutput = QueryResultMessage

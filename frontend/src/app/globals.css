@@ -1829,6 +1829,13 @@ footer { font-size: 14px; }
 .application-shell .question-context-tabs { min-height: 58px; }
 .application-shell .playground-toolbar { min-height: 54px; }
 .application-shell .ide-workspace .sql-editor { min-height: clamp(170px, 22vh, 255px); }
+
+.sample-workspace-deferred { min-height: 500px; align-items: stretch; }
+.sample-workspace-deferred-card { display: flex; min-height: 500px; grid-column: 1 / -1; align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: var(--surface); text-align: center; }
+.sample-workspace-deferred-card .detail-label { color: var(--olive); font: 600 11px/1.4 var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .09em; text-transform: uppercase; }
+.sample-workspace-deferred-card p { max-width: 34ch; margin: 0; font-size: 15px; line-height: 1.6; }
+.sample-workspace-deferred-card .secondary-link { min-height: 42px; cursor: pointer; font: inherit; }
+.sql-editor-loading { min-height: 220px; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
 .application-shell .ide-workspace .result-panel { min-height: 135px; }
 .application-shell .expected-output-card { margin: 12px; }
 .application-shell .ide-question-card { margin: 12px; padding: 17px; }

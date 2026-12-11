@@ -1,4 +1,4 @@
-import posthog from "posthog-js";
+import { captureAnalyticsEvent } from "./analytics-client";
 
 export type QuerioAnalyticsEvent =
   | "page_view"
@@ -13,6 +13,9 @@ export function trackAnalyticsEvent(
   properties: Record<string, string | number | boolean | undefined> = {},
 ) {
   if (typeof window === "undefined") return;
-  if (!posthog.__loaded) return;
-  posthog.capture(event, Object.fromEntries(Object.entries(properties).filter(([, value]) => value !== undefined)));
+  const sanitized: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (value !== undefined) sanitized[key] = value;
+  }
+  captureAnalyticsEvent(event, sanitized);
 }

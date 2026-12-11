@@ -19,7 +19,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function PracticeQuestionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const bank = await getServerQuestionBank();
-  const question = bank.questions.find((item) => item.id === id);
+  const questionIndex = bank.questions.findIndex((item) => item.id === id);
+  const question = bank.questions[questionIndex];
   if (!question) notFound();
-  return <PracticeSession key={id} questionId={id} initialQuestion={question} questionCount={bank.question_count} />;
+  return <PracticeSession
+    key={id}
+    initialQuestion={question}
+    questionCount={bank.question_count}
+    questionIndex={questionIndex}
+    previousQuestionId={bank.questions[questionIndex - 1]?.id}
+    nextQuestionId={bank.questions[questionIndex + 1]?.id}
+  />;
 }

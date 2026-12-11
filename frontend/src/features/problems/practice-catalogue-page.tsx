@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { LoadingState } from "@/components/loading-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
@@ -12,7 +11,7 @@ import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmark
 import { estimateDifficulty, topicSlug } from "@/features/problems/question-metadata";
 import { GUEST_PROGRESS_SCOPE, loadActivityDays, loadQuestionProgress, QUESTION_PROGRESS_UPDATED, type ActivityDay, type ProgressScope, type QuestionProgress } from "@/features/progress/progress-store";
 import { getStreakSummary } from "@/features/progress/streak-math";
-import { loadReferenceQuestionBank, type PracticeCatalogueSeed } from "@/lib/content";
+import type { PracticeCatalogueSeed } from "@/lib/content";
 
 interface FilterDropdownOption {
   value: string;
@@ -66,14 +65,12 @@ function FilterDropdown({ label, value, options, onChange }: {
   </div>;
 }
 
-export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnToLesson?: { id: string; title: string }; initialBank?: PracticeCatalogueSeed }) {
+export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnToLesson?: { id: string; title: string }; initialBank: PracticeCatalogueSeed }) {
   const { user, loading: authLoading } = useAuth();
   const { bookmarkedIds, toggle: toggleBookmark, error: bookmarkError } = useQuestionBookmarks();
   const userId = user?.id;
   const activeScopeKey = userId ? `account:${userId}` : "guest";
-  const [bank, setBank] = useState<PracticeCatalogueSeed | null>(initialBank ?? null);
-  const [searchContent, setSearchContent] = useState<Map<string, string>>(() => new Map());
-  const [error, setError] = useState<string | null>(null);
+  const bank = initialBank;
   const [selectedTopic, setSelectedTopic] = useState("all");
   const [browseMode, setBrowseMode] = useState<"topics" | "companies" | "interview">("topics");
   const [selectedCompany, setSelectedCompany] = useState("all");
@@ -142,28 +139,6 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
     };
   }, [authLoading, activeScopeKey, userId]);
 
-  useEffect(() => {
-    let active = true;
-    void loadReferenceQuestionBank().then((loadedBank) => {
-      if (!active) return;
-      setSearchContent(new Map(loadedBank.questions.map((question) => [question.id, question.description])));
-      setBank({
-        question_count: loadedBank.question_count,
-        questions: loadedBank.questions.map((question) => ({
-          id: question.id,
-          source_index: question.source_index,
-          topic: question.topic,
-          title: question.title,
-          difficulty: estimateDifficulty(question),
-          ...(question.company ? { company: question.company } : {}),
-        })),
-      });
-    }).catch((cause: unknown) => {
-      if (active) setError(cause instanceof Error ? cause.message : "Unable to load topics.");
-    });
-    return () => { active = false; };
-  }, []);
-
   const topics = bank ? [...new Set(bank.questions.map((question) => question.topic))]
     .sort((a, b) => a.localeCompare(b)).map((topic) => ({
       name: topic,
@@ -215,7 +190,7 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
             && (selectedInterviewSet === "all" || topicSlug(question.topic) === selectedInterviewSet)
           : !/^Top 100\s*[-–]/i.test(question.topic)
             && (selectedTopic === "all" || topicSlug(question.topic) === selectedTopic);
-      const searchable = `${question.title} ${question.topic} ${question.company?.name ?? ""} ${searchContent.get(question.id) ?? ""}`.toLocaleLowerCase();
+      const searchable = `${question.title} ${question.topic} ${question.company?.name ?? ""} ${question.description}`.toLocaleLowerCase();
       const record = progressByQuestion.get(question.id);
       const matchesStatus = statusFilter === "all"
         || (statusFilter === "solved" && record?.solved)
@@ -230,7 +205,7 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
     else if (sortBy === "hard") filtered.sort((a, b) => ["Hard", "Medium", "Easy"].indexOf(estimateDifficulty(a)) - ["Hard", "Medium", "Easy"].indexOf(estimateDifficulty(b)) || a.source_index - b.source_index);
     else filtered.sort((a, b) => a.source_index - b.source_index);
     return filtered;
-  }, [bank, browseMode, selectedTopic, selectedCompany, search, difficulty, statusFilter, sortBy, progressByQuestion, searchContent]);
+  }, [bank, browseMode, selectedTopic, selectedCompany, search, difficulty, statusFilter, sortBy, progressByQuestion]);
 
   return (
     <main className="page-shell">
@@ -240,10 +215,7 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
       </nav>
       <section className="problem-section practice-catalogue-page topic-directory" aria-labelledby="questions-title">
         {returnToLesson && <a className="practice-course-return" href={`/learn/${encodeURIComponent(returnToLesson.id)}`}><span aria-hidden="true">←</span> Back to {returnToLesson.title}</a>}
-        {error && !bank ? <div className="catalogue-message catalogue-error" role="alert">{error}</div> : !bank ? (
-          <LoadingState description="Gathering topics, company sets, and question progress." title="Loading practice" variant="panel" />
-        ) : (
-          <div className="practice-catalogue-layout">
+        <div className="practice-catalogue-layout">
             <aside className="practice-catalogue-sidebar">
               <div className="practice-catalogue-intro"><p className="eyebrow">Interview practice</p><h1 id="questions-title">Find your next problem.</h1><p>Choose a topic, browse questions, and filter by difficulty or progress status.</p></div>
               <div className="practice-list-toolbar">
@@ -328,8 +300,7 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
               </div>
             </section>
             </section>
-          </div>
-        )}
+        </div>
       </section>
       <footer><a className="footer-brand" href="/">querio<span>.</span></a><span>Choose a topic. Write a query. Build confidence.</span><a href="/" className="back-top">Home ↑</a></footer>
     </main>

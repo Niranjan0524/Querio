@@ -38,6 +38,7 @@ export async function getPracticeCatalogueSeed(): Promise<PracticeCatalogueSeed>
       source_index: question.source_index,
       topic: question.topic,
       title: question.title,
+      description: question.description,
       difficulty: estimateDifficulty(question),
       ...(question.company ? { company: question.company } : {}),
     })),

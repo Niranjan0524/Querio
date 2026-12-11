@@ -36,7 +36,7 @@ export function LiveLearnerPresenceProvider({ children }: { children: React.Reac
         if (typeof payload.count !== "number" || !Number.isSafeInteger(payload.count) || payload.count < 0) throw new Error("Invalid presence count");
         if (active) setPresence({ status: "ready", count: payload.count });
       } catch {
-        if (active) setPresence({ status: "unavailable" });
+        if (active && !document.hidden) setPresence({ status: "unavailable" });
       } finally {
         window.clearTimeout(timeout);
         countInFlight = false;
@@ -59,7 +59,7 @@ export function LiveLearnerPresenceProvider({ children }: { children: React.Reac
         if (!response.ok) throw new Error("Presence heartbeat unavailable");
         return true;
       } catch {
-        if (active) setPresence({ status: "unavailable" });
+        if (active && !document.hidden) setPresence({ status: "unavailable" });
         return false;
       } finally {
         window.clearTimeout(timeout);
@@ -76,17 +76,33 @@ export function LiveLearnerPresenceProvider({ children }: { children: React.Reac
       return () => { active = false; };
     }
 
-    const initialHeartbeat = async () => {
+    const refreshPresence = async () => {
+      if (!active || document.hidden) return;
       if (await sendHeartbeat(sessionID)) await refreshCount();
     };
-    void initialHeartbeat();
-    const heartbeatTimer = window.setInterval(() => { void sendHeartbeat(sessionID); }, 20_000);
-    const countTimer = window.setInterval(() => { void refreshCount(); }, 15_000);
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        heartbeatController?.abort();
+        countController?.abort();
+      } else {
+        void refreshPresence();
+      }
+    };
+
+    void refreshPresence();
+    const heartbeatTimer = window.setInterval(() => {
+      if (!document.hidden) void sendHeartbeat(sessionID);
+    }, 40_000);
+    const countTimer = window.setInterval(() => {
+      if (!document.hidden) void refreshCount();
+    }, 60_000);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       active = false;
       window.clearInterval(heartbeatTimer);
       window.clearInterval(countTimer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       heartbeatController?.abort();
       countController?.abort();
     };
@@ -95,7 +111,7 @@ export function LiveLearnerPresenceProvider({ children }: { children: React.Reac
   return <PresenceContext.Provider value={presence}>{children}</PresenceContext.Provider>;
 }
 
-export function LiveLearnerBadge() {
+function PresenceBadge() {
   const presence = useContext(PresenceContext);
   if (presence.status === "unavailable") return null;
   if (presence.status === "loading") return <span className="live-learners-slot" aria-hidden="true" />;
@@ -108,4 +124,9 @@ export function LiveLearnerBadge() {
       <span className="live-learners-mobile-label">live</span>
     </span>
   );
+}
+
+// Presence is only needed where the badge is rendered (the landing page).
+export function LiveLearnerBadge() {
+  return <LiveLearnerPresenceProvider><PresenceBadge /></LiveLearnerPresenceProvider>;
 }
