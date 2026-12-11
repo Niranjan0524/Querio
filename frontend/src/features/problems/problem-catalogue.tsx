@@ -3,35 +3,16 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { LoadingState } from "@/components/loading-state";
 import { loadReferenceQuestionBank, type ReferenceQuestion, type ReferenceQuestionBank } from "@/lib/content";
-import { splitQuestionPrompt } from "@/lib/question-prompt";
 
 interface ProblemCatalogueProps {
   activeQuestionId: string | null;
   onPracticeQuestion: (question: ReferenceQuestion) => void;
 }
 
-function decodeEntities(value: string) {
-  return value
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&#x27;/gi, "'")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&");
-}
-
-function promptSearchText(html: string) {
-  return decodeEntities(html.replace(/<[^>]*>/g, " "));
-}
-
-function renderPrompt(html: string) {
-  return html.split(/(<code>[\s\S]*?<\/code>)/gi).map((part, index) => {
-    const code = part.match(/^<code>([\s\S]*?)<\/code>$/i);
-    if (code) {
-      return <code className="inline-sql" key={index}>{decodeEntities(code[1].replace(/<[^>]*>/g, ""))}</code>;
-    }
-    return <Fragment key={index}>{decodeEntities(part.replace(/<[^>]*>/g, ""))}</Fragment>;
-  });
+function renderPrompt(text: string) {
+  return text.split(/(`[^`]+`)/g).map((part, index) => part.startsWith("`") && part.endsWith("`")
+    ? <code className="inline-sql" key={index}>{part.slice(1, -1)}</code>
+    : <Fragment key={index}>{part}</Fragment>);
 }
 
 function renderRelatedTables(tables: string[]) {
@@ -83,14 +64,13 @@ export function ProblemCatalogue({ activeQuestionId, onPracticeQuestion }: Probl
     return (bank?.questions ?? []).filter((question) => {
       if (topic !== "all" && question.topic !== topic) return false;
       if (!normalizedSearch) return true;
-      const searchable = `${question.title} ${question.topic} ${promptSearchText(question.prompt_html)}`.toLocaleLowerCase();
+      const searchable = `${question.title} ${question.topic} ${question.description}`.toLocaleLowerCase();
       return searchable.includes(normalizedSearch);
     });
   }, [bank, search, topic]);
 
   const selectedQuestion: ReferenceQuestion | null =
     filteredQuestions.find((question) => question.id === selectedId) ?? filteredQuestions[0] ?? null;
-  const selectedPrompt = selectedQuestion ? splitQuestionPrompt(selectedQuestion.prompt_html) : null;
 
   return (
     <div className="catalogue-shell">
@@ -165,9 +145,10 @@ export function ProblemCatalogue({ activeQuestionId, onPracticeQuestion }: Probl
                 <h3>{selectedQuestion.title}</h3>
                 <div className="question-prompt">
                   <span className="detail-label">Problem</span>
-                  <p>{renderPrompt(selectedPrompt?.descriptionHtml ?? selectedQuestion.prompt_html)}</p>
+                  <p>{renderPrompt(selectedQuestion.description)}</p>
                 </div>
-                {renderRelatedTables(selectedPrompt?.tables ?? [])}
+                {selectedQuestion.notes.length > 0 && <div className="question-notes"><strong>Notes</strong><ul>{selectedQuestion.notes.map((note, index) => <li key={index}>{note}</li>)}</ul></div>}
+                {renderRelatedTables(selectedQuestion.tables)}
                 <div className="hint-area">
                   <button
                     aria-expanded={openHintId === selectedQuestion.id}

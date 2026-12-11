@@ -6,6 +6,7 @@ import {
   mergeReferenceQuestionBank,
   type CompanyQuestionBankFile,
   type CuratedQuestionBankFile,
+  type ReferenceQuestionBankFile,
   type PracticeCatalogueSeed,
   type PracticeQuestionSummary,
   type ReferenceQuestion,
@@ -21,7 +22,7 @@ async function readDatasetJson<T>(relativePath: string): Promise<T> {
 
 export function getServerQuestionBank(): Promise<ReferenceQuestionBank> {
   bankPromise ??= Promise.all([
-    readDatasetJson<ReferenceQuestionBank>("sql-practice-lab/v1/reference-questions.json"),
+    readDatasetJson<ReferenceQuestionBankFile>("sql-practice-lab/v1/reference-questions.json"),
     readDatasetJson<CompanyQuestionBankFile>("company-question-bank.json"),
     readDatasetJson<CuratedQuestionBankFile>("curated-sql-questions.json"),
   ]).then(([reference, companies, curated]) => mergeReferenceQuestionBank(reference, companies, curated));

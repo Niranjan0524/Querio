@@ -1,0 +1,17 @@
+export const inputTableDescriptions: Record<string, string> = {
+  accounts: "One row per account, connected to the customer who owns it.",
+  applications: "Product applications submitted by users and their application details.",
+  bookings: "Room reservations with the dates each booking covers.",
+  clicks: "User click events associated with products.",
+  customers: "Customer profiles with details such as city, signup date, and credit score.",
+  departments: "Department records used to organize employees.",
+  employees: "Employee records, including department and manager relationships.",
+  employees_archive: "Archived employee records for comparing earlier and current data.",
+  logins: "User login events with the dates they occurred.",
+  order_items: "The products and quantities included in each order.",
+  orders: "Customer orders with their dates and order-level details.",
+  payments: "Customer payment records, including amount, date, and payment type.",
+  products: "Product catalog records with product details and prices.",
+  salary_history: "Employee salary records across different points in time.",
+  transactions: "Account activity recorded with transaction dates, categories, and amounts.",
+};

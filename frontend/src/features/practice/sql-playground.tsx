@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { loadDatasetManifest, type DatasetManifest, type ReferenceQuestion } from "@/lib/content";
+import { loadDatasetManifest, normalizeReferenceQuestion, type DatasetManifest, type ReferenceQuestion } from "@/lib/content";
 import { recordQuestionAttempt } from "@/features/progress/progress-store";
 import type { ProgressScope } from "@/features/progress/progress-store";
 import { useAuth } from "@/features/account/auth-context";
@@ -11,6 +11,7 @@ import { QuestionContextTabs } from "./question-context-tabs";
 import { PracticeWorkspaceLayout } from "./workspace-layout";
 import type {
   DatabaseSchema,
+  InputTablePreview,
   QueryResultData,
   SqlWorkerResponse,
   TablePreviewMessage,
@@ -29,6 +30,7 @@ interface SqlPlaygroundProps {
 const EMPTY_TABLE_GROUPS: DatasetManifest["database"]["table_groups"] = [];
 const EMPTY_SCHEMA: Record<string, string[]> = {};
 const EMPTY_SCHEMA_DETAILS: DatabaseSchema = {};
+const inputPreviewCache = new Map<string, InputTablePreview>();
 
 function relatedTableNames(question: ReferenceQuestion | null, groups: DatasetManifest["database"]["table_groups"]) {
   if (!question) return groups.flatMap((group) => group.tables);
@@ -42,7 +44,8 @@ function relatedTableNames(question: ReferenceQuestion | null, groups: DatasetMa
   return [...tables];
 }
 
-export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
+export function SqlPlayground({ activeQuestion: inputQuestion }: SqlPlaygroundProps) {
+  const activeQuestion = inputQuestion ? normalizeReferenceQuestion(inputQuestion) : null;
   const { user } = useAuth();
   const progressScopeRef = useRef<ProgressScope>({ type: "guest" });
   progressScopeRef.current = user ? { type: "account", userId: user.id } : { type: "guest" };
@@ -58,10 +61,12 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const requestExpectedRef = useRef<(sql: string) => void>(() => {});
   const expectedRetryDisabledRef = useRef(false);
   const activePreviewIdRef = useRef<number | null>(null);
+  const activeInputPreviewsIdRef = useRef<number | null>(null);
   const previousQuestionIdRef = useRef<string | null>(activeQuestion?.id ?? null);
   const questionTimingRef = useRef<{ questionId: string; elapsedMs: number; activeSince: number | null } | null>(null);
   const selectedTableRef = useRef<string | null>(null);
   const requestPreviewRef = useRef<(tableName: string) => void>(() => {});
+  const requestInputPreviewsRef = useRef<(tableNames: string[]) => void>(() => {});
   const [generation, setGeneration] = useState(0);
   const [engineState, setEngineState] = useState<PracticeEngineState>("loading");
   const [tableCount, setTableCount] = useState<number | null>(null);
@@ -73,6 +78,8 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   const [tablePreview, setTablePreview] = useState<TablePreviewMessage | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [inputTablePreviews, setInputTablePreviews] = useState<Record<string, InputTablePreview>>({});
+  const [inputPreviewsLoading, setInputPreviewsLoading] = useState(false);
   const [query, setQuery] = useState(activeQuestion ? "" : INITIAL_QUERY);
   const [insertRequest, setInsertRequest] = useState<{ id: number; text: string } | null>(null);
   const [databaseOpen, setDatabaseOpen] = useState(true);
@@ -107,6 +114,12 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   useEffect(() => {
     if (previousQuestionIdRef.current === activeQuestion?.id) return;
     previousQuestionIdRef.current = activeQuestion?.id ?? null;
+    const nextTableNames = [...new Set(activeQuestion?.tables ?? [])];
+    setInputTablePreviews(Object.fromEntries(nextTableNames.flatMap((name) => {
+      const preview = inputPreviewCache.get(name);
+      return preview ? [[name, preview]] : [];
+    })));
+    setInputPreviewsLoading(Boolean(activeQuestion && nextTableNames.some((name) => !inputPreviewCache.has(name))));
     setQuery("");
     setOutput(null);
     setChecking(false);
@@ -126,6 +139,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       setGeneration((current) => current + 1);
     } else if (activeQuestion && engineState === "ready") {
       requestExpectedRef.current(activeQuestion.solution_sql);
+      requestInputPreviewsRef.current(activeQuestion.tables);
     }
   }, [activeQuestion?.id]);
 
@@ -142,6 +156,23 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       setPreviewError(null);
       setPreviewLoading(true);
       worker.postMessage({ type: "inspect_table", requestId, tableName });
+    };
+    const requestInputTablePreviews = (tableNames: string[]) => {
+      const names = [...new Set(tableNames)];
+      const known = Object.fromEntries(names.flatMap((name) => {
+        const preview = inputPreviewCache.get(name);
+        return preview ? [[name, preview]] : [];
+      }));
+      setInputTablePreviews(known);
+      const missingNames = names.filter((name) => !inputPreviewCache.has(name));
+      if (!missingNames.length || !activeQuestionRef.current) {
+        setInputPreviewsLoading(false);
+        return;
+      }
+      const requestId = ++requestIdRef.current;
+      activeInputPreviewsIdRef.current = requestId;
+      setInputPreviewsLoading(true);
+      worker.postMessage({ type: "inspect_tables", requestId, tableNames: missingNames });
     };
     const requestExpectedOutput = (sql: string) => {
       const requestId = ++requestIdRef.current;
@@ -163,6 +194,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
     };
     requestExpectedRef.current = requestExpectedOutput;
     requestPreviewRef.current = requestTablePreview;
+    requestInputPreviewsRef.current = requestInputTablePreviews;
 
     worker.onmessage = (event: MessageEvent<SqlWorkerResponse>) => {
       const message = event.data;
@@ -174,13 +206,20 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         setEngineState("ready");
         if (selectedTableRef.current) requestTablePreview(selectedTableRef.current);
         const question = activeQuestionRef.current;
-        if (question && !expectedRetryDisabledRef.current) requestExpectedRef.current(question.solution_sql);
+        if (question) {
+          if (!expectedRetryDisabledRef.current) requestExpectedRef.current(question.solution_sql);
+          requestInputPreviewsRef.current(question.tables);
+        }
         return;
       }
       if (message.type === "initialization_error") {
         setEngineState("error");
         setPreviewLoading(false);
         setPreviewError(message.message);
+        setInputPreviewsLoading(false);
+        setInputTablePreviews(Object.fromEntries((activeQuestionRef.current?.tables ?? []).map((tableName) => [tableName, {
+          tableName, sampleColumns: [], sampleRows: [], truncated: false, error: message.message,
+        }])));
         setOutput({ type: "query_error", requestId: 0, message: message.message, elapsedMs: 0 });
         setExpectedOutput({ status: "error", message: "The practice database could not be loaded, so expected output is unavailable." });
         return;
@@ -196,6 +235,23 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
         if (message.requestId !== activePreviewIdRef.current) return;
         setPreviewError(message.message);
         setPreviewLoading(false);
+        return;
+      }
+      if (message.type === "table_previews") {
+        if (message.requestId !== activeInputPreviewsIdRef.current) return;
+        for (const preview of message.previews) {
+          if (!preview.error) inputPreviewCache.set(preview.tableName, preview);
+        }
+        const question = activeQuestionRef.current;
+        const names = question ? [...new Set(question.tables)] : [];
+        setInputTablePreviews(Object.fromEntries(names.flatMap((name) => {
+          const preview = inputPreviewCache.get(name);
+          const failedPreview = message.previews.find((item) => item.tableName === name && item.error);
+          const available = preview ?? failedPreview;
+          return available ? [[name, available]] : [];
+        })));
+        setInputPreviewsLoading(false);
+        activeInputPreviewsIdRef.current = null;
         return;
       }
       if (message.type === "expected_result") {
@@ -264,6 +320,10 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       setEngineState("error");
       setPreviewLoading(false);
       setPreviewError("The SQL worker stopped unexpectedly.");
+      setInputPreviewsLoading(false);
+      setInputTablePreviews(Object.fromEntries((activeQuestionRef.current?.tables ?? []).map((tableName) => [tableName, {
+        tableName, sampleColumns: [], sampleRows: [], truncated: false, error: "The database preview stopped unexpectedly.",
+      }])));
       setChecking(false);
       activeQueryIdRef.current = null;
       activeExpectedIdRef.current = null;
@@ -304,6 +364,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
       if (expectedTimeoutRef.current !== null) window.clearTimeout(expectedTimeoutRef.current);
       worker.terminate();
       if (requestPreviewRef.current === requestTablePreview) requestPreviewRef.current = () => {};
+      if (requestInputPreviewsRef.current === requestInputTablePreviews) requestInputPreviewsRef.current = () => {};
       if (requestExpectedRef.current === requestExpectedOutput) requestExpectedRef.current = () => {};
       if (workerRef.current === worker) workerRef.current = null;
     };
@@ -404,7 +465,7 @@ export function SqlPlayground({ activeQuestion }: SqlPlaygroundProps) {
   return (
     <div className={`practice-workspace ${activeQuestion ? "ide-workspace" : "sample-workspace"}`}>
       {activeQuestion ? <PracticeWorkspaceLayout visiblePanes={["problem", "editor"]} panes={{
-        problem: <QuestionContextTabs key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} groups={displayGroups} schema={schemaDetails} />,
+        problem: <QuestionContextTabs key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} groups={displayGroups} schema={schemaDetails} tablePreviews={inputTablePreviews} previewsLoading={inputPreviewsLoading} />,
         editor: <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} schema={schema} insertRequest={insertRequest} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />,
         tables: null,
         details: null,

@@ -146,7 +146,7 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
     let active = true;
     void loadReferenceQuestionBank().then((loadedBank) => {
       if (!active) return;
-      setSearchContent(new Map(loadedBank.questions.map((question) => [question.id, question.prompt_html.replace(/<[^>]*>/g, " ")])));
+      setSearchContent(new Map(loadedBank.questions.map((question) => [question.id, question.description])));
       setBank({
         question_count: loadedBank.question_count,
         questions: loadedBank.questions.map((question) => ({

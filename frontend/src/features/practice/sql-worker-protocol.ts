@@ -33,7 +33,13 @@ export interface InspectTableRequest {
   tableName: string;
 }
 
-export type SqlWorkerRequest = InitializeWorkerRequest | ExecuteQueryRequest | LoadExpectedRequest | CheckAnswerRequest | InspectTableRequest;
+export interface InspectTablesRequest {
+  type: "inspect_tables";
+  requestId: number;
+  tableNames: string[];
+}
+
+export type SqlWorkerRequest = InitializeWorkerRequest | ExecuteQueryRequest | LoadExpectedRequest | CheckAnswerRequest | InspectTableRequest | InspectTablesRequest;
 
 export interface QueryResultData {
   columns: string[];
@@ -59,6 +65,20 @@ export interface TablePreviewMessage {
   sampleColumns: string[];
   sampleRows: Array<Array<string | number | null>>;
   truncated: boolean;
+}
+
+export interface InputTablePreview {
+  tableName: string;
+  sampleColumns: string[];
+  sampleRows: Array<Array<string | number | null>>;
+  truncated: boolean;
+  error?: string;
+}
+
+export interface InputTablePreviewsMessage {
+  type: "table_previews";
+  requestId: number;
+  previews: InputTablePreview[];
 }
 
 export interface QueryResultMessage {
@@ -108,5 +128,6 @@ export type SqlWorkerResponse =
   | AnswerCheckResultMessage
   | AnswerCheckErrorMessage
   | TablePreviewMessage
+  | InputTablePreviewsMessage
   | { type: "table_error"; requestId: number; tableName: string; message: string }
   | { type: "query_error"; requestId: number; message: string; elapsedMs: number };

@@ -1,6 +1,7 @@
 import initSqlJs from "sql.js";
 import type {
   CheckAnswerRequest,
+  InspectTablesRequest,
   ExecuteQueryRequest,
   LoadExpectedRequest,
   InspectTableRequest,
@@ -206,6 +207,58 @@ function inspectTable(request: InspectTableRequest) {
   }
 }
 
+function inspectTables(request: InspectTablesRequest) {
+  let database: initSqlJs.Database | null = null;
+  try {
+    if (!sqlModule || !baselineBytes) {
+      throw new Error("The practice database is still loading. Try again shortly.");
+    }
+    database = new sqlModule.Database(baselineBytes);
+    const availableTables = new Set((database.exec(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+    )[0]?.values ?? []).map(([name]) => String(name)));
+
+    const previews = [...new Set(request.tableNames)].map((tableName) => {
+      try {
+        if (!availableTables.has(tableName)) {
+          throw new Error("This table is not in the selected practice dataset.");
+        }
+        const primaryKeyColumns = (database!.exec(`PRAGMA table_info(${quoteIdentifier(tableName)})`)[0]?.values ?? [])
+          .filter((column) => Number(column[5]) > 0)
+          .sort((left, right) => Number(left[5]) - Number(right[5]))
+          .map((column) => quoteIdentifier(String(column[1])));
+        const sampleOrder = primaryKeyColumns.length ? primaryKeyColumns.join(", ") : "rowid";
+        const result = database!.exec(`SELECT * FROM ${quoteIdentifier(tableName)} ORDER BY ${sampleOrder} LIMIT 4`)[0];
+        const normalizedRows = (result?.values ?? []).map((row) => row.map(normalizeCell));
+        return {
+          tableName,
+          sampleColumns: result?.columns ?? [],
+          sampleRows: normalizedRows.slice(0, 3).map((row) => row.map((cell) => cell.value)),
+          truncated: normalizedRows.length > 3 || normalizedRows.some((row) => row.some((cell) => cell.truncated)),
+        };
+      } catch (error) {
+        return { tableName, sampleColumns: [], sampleRows: [], truncated: false, error: errorMessage(error) };
+      }
+    });
+
+    post({ type: "table_previews", requestId: request.requestId, previews });
+  } catch (error) {
+    post({
+      type: "table_previews",
+      requestId: request.requestId,
+      previews: request.tableNames.map((tableName) => ({
+        tableName,
+        sampleColumns: [],
+        sampleRows: [],
+        truncated: false,
+        error: errorMessage(error),
+      })),
+    });
+  } finally {
+    database?.close();
+  }
+}
+
 function runSql(sql: string): QueryResultData {
   const startedAt = performance.now();
   let database: initSqlJs.Database | null = null;
@@ -363,6 +416,8 @@ workerScope.addEventListener("message", (event) => {
     void initialize(event.data);
   } else if (event.data.type === "inspect_table") {
     inspectTable(event.data);
+  } else if (event.data.type === "inspect_tables") {
+    inspectTables(event.data);
   } else if (event.data.type === "check_answer") {
     checkAnswer(event.data);
   } else if (event.data.type === "load_expected") {

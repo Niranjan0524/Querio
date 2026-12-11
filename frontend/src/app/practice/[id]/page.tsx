@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const bank = await getServerQuestionBank();
   const question = bank.questions.find((item) => item.id === id);
   if (!question) return {};
-  const prompt = question.prompt_html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const prompt = question.description.replace(/\s+/g, " ").trim();
   return pageMetadata(
     `/practice/${encodeURIComponent(id)}`,
     `${question.title}: SQL Practice Question`,

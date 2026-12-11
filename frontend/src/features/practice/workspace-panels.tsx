@@ -4,9 +4,9 @@ import { memo, useState } from "react";
 import { LoadingState } from "@/components/loading-state";
 import { DatabaseBrowser } from "@/features/database/database-browser";
 import { SqlCodeEditor } from "./sql-code-editor";
+import { inputTableDescriptions } from "./input-table-descriptions";
 import type { DatasetManifest, ReferenceQuestion, DatasetTableGroup } from "@/lib/content";
-import { splitQuestionPrompt } from "@/lib/question-prompt";
-import type { DatabaseSchema, TablePreviewMessage, QueryResultData, QueryResultMessage, AnswerCheckErrorMessage, AnswerCheckResultMessage } from "./sql-worker-protocol";
+import type { DatabaseSchema, InputTablePreview, TablePreviewMessage, QueryResultData, QueryResultMessage, AnswerCheckErrorMessage, AnswerCheckResultMessage } from "./sql-worker-protocol";
 
 export type PracticeEngineState = "loading" | "ready" | "error" | "restarting";
 export type PracticeQueryOutput = QueryResultMessage
@@ -124,17 +124,41 @@ export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, eng
   </div>;
 });
 
-interface QuestionPanelProps { question: ReferenceQuestion; expected: ExpectedOutputState; showHint?: boolean }
+interface QuestionPanelProps {
+  question: ReferenceQuestion;
+  expected: ExpectedOutputState;
+  showHint?: boolean;
+  tablePreviews?: Record<string, InputTablePreview>;
+  previewsLoading?: boolean;
+}
 
-export const QuestionPanel = memo(function QuestionPanel({ question, expected, showHint = true }: QuestionPanelProps) {
+function renderDescription(text: string) {
+  return text.split(/\n{2,}/).filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>
+    {paragraph.split(/(`[^`]+`)/g).map((part, partIndex) => part.startsWith("`") && part.endsWith("`")
+      ? <code key={partIndex}>{part.slice(1, -1)}</code>
+      : part)}
+  </p>);
+}
+
+export const QuestionPanel = memo(function QuestionPanel({ question, expected, showHint = true, tablePreviews = {}, previewsLoading = false }: QuestionPanelProps) {
   const [hintOpen, setHintOpen] = useState(false);
-  const { descriptionHtml, tables } = splitQuestionPrompt(question.prompt_html);
-  const questionPrompt = descriptionHtml.replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, " ")
-    .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"')
-    .replace(/&#39;|&#x27;/gi, "'").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
   return <aside className="ide-question-panel" aria-label="Question details">
-    <div className="ide-question-card"><div className="ide-question-label-row"><span className="detail-label">Your challenge</span>{question.company && <span className="company-context-badge">{question.company.name} · interview pattern</span>}</div><p className="ide-question-prompt">{questionPrompt}</p>
-      {tables.length > 0 && <div className="question-related-tables" aria-label="Tables used in this question"><span className="related-tables-label">Tables to use</span><div className="related-table-list">{tables.map((table) => <code className="related-table-chip" key={table}>{table}</code>)}</div></div>}
+    <div className="ide-question-card"><div className="ide-question-label-row"><span className="detail-label">Problem description</span>{question.company && <span className="company-context-badge">{question.company.name} · interview pattern</span>}</div><div className="ide-question-prompt">{renderDescription(question.description)}</div>
+      {question.notes.length > 0 && <section className="question-notes" aria-label="Notes"><h3>Notes</h3><ul>{question.notes.map((note, index) => <li key={index}>{note}</li>)}</ul></section>}
+      {question.tables.length > 0 && <section className="question-input-tables" aria-label="Input tables"><div className="question-input-heading"><div><span className="detail-label">Your data</span><h2>Input tables</h2></div><span className="question-input-preview-label">3-row previews</span></div>
+        <div className="question-input-table-list">{question.tables.map((table) => {
+          const preview = tablePreviews[table];
+          return <article className="question-input-table" key={table}>
+            <header className="question-input-table-heading"><div><code>{table}</code><p>{inputTableDescriptions[table] ?? "Rows from this input table in the practice database."}</p></div><span>{preview ? `${preview.sampleRows.length}${preview.truncated ? "+" : ""} ${preview.sampleRows.length === 1 ? "row" : "rows"}` : "Sample data"}</span></header>
+            {preview?.error ? <p className="question-input-state question-input-error">Sample rows are unavailable right now. You can still use this table in your query.</p>
+              : preview ? preview.sampleRows.length > 0 ? <div className="question-input-table-scroll" role="region" aria-label={`${table} sample rows`} tabIndex={0}><table className="question-input-table-data"><thead><tr>{preview.sampleColumns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{preview.sampleRows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((value, columnIndex) => <td key={columnIndex}>{displayCell(value)}</td>)}</tr>)}</tbody></table></div>
+                : <p className="question-input-state">This table has no sample rows.</p>
+              : previewsLoading ? <div className="question-input-loading" role="status"><span />Loading sample rows…</div>
+                : <p className="question-input-state">Sample rows will appear when the database is ready.</p>}
+          </article>;
+        })}</div>
+        <p className="question-input-footnote"><span aria-hidden="true">ⓘ</span> These rows are a preview. Your query runs against the full table.</p>
+      </section>}
       {showHint && <>
         <button className="hint-toggle ide-hint-toggle" aria-expanded={hintOpen} onClick={() => setHintOpen((open) => !open)} type="button"><span aria-hidden="true">✳</span>{hintOpen ? "Hide hint" : "Get a hint"}<span className="hint-chevron">{hintOpen ? "−" : "+"}</span></button>
         {hintOpen && <p className="hint-content">{question.hint}</p>}

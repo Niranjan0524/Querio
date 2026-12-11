@@ -1,3 +1,5 @@
+import { promptMarkupToText, splitQuestionPrompt } from "@/lib/question-prompt";
+
 export interface DatasetTableGroup {
   id: string;
   name: string;
@@ -46,7 +48,9 @@ export interface ReferenceQuestion {
   topic: string;
   title: string;
   difficulty?: "Easy" | "Medium" | "Hard";
-  prompt_html: string;
+  description: string;
+  notes: string[];
+  tables: string[];
   hint: string;
   solution_sql: string;
   company?: {
@@ -62,6 +66,24 @@ export interface ReferenceQuestion {
   };
 }
 
+export interface ReferenceQuestionBankFile {
+  source: ReferenceQuestionBank["source"];
+  question_count: number;
+  questions: Array<{
+    id: string;
+    source_index: number;
+    topic: string;
+    title: string;
+    difficulty?: "Easy" | "Medium" | "Hard";
+    description: string;
+    notes?: string[];
+    tables: string[];
+    hint: string;
+    solution_sql: string;
+    evaluation: ReferenceQuestion["evaluation"];
+  }>;
+}
+
 export interface ReferenceQuestionBank {
   source: {
     repository: string;
@@ -70,6 +92,17 @@ export interface ReferenceQuestionBank {
   };
   question_count: number;
   questions: ReferenceQuestion[];
+}
+
+export function normalizeReferenceQuestion(question: ReferenceQuestion): ReferenceQuestion {
+  const legacyPrompt = (question as ReferenceQuestion & { prompt_html?: string }).prompt_html;
+  const legacyParts = legacyPrompt ? splitQuestionPrompt(legacyPrompt) : { descriptionHtml: "", tables: [] };
+  return {
+    ...question,
+    description: question.description || promptMarkupToText(legacyParts.descriptionHtml) || question.title,
+    notes: Array.isArray(question.notes) ? question.notes : [],
+    tables: Array.isArray(question.tables) ? question.tables : legacyParts.tables,
+  };
 }
 
 export interface PracticeQuestionSummary {
@@ -95,7 +128,8 @@ export interface CompanyQuestionBankFile {
     topic: string;
     difficulty: "Easy" | "Medium" | "Hard";
     tables: string[];
-    prompt: string;
+    description: string;
+    notes?: string[];
     hint: string;
     solution_sql: string;
   }>;
@@ -109,7 +143,8 @@ export interface CuratedQuestionBankFile {
     topic: string;
     difficulty: "Medium" | "Hard";
     tables: string[];
-    prompt: string;
+    description: string;
+    notes?: string[];
     hint: string;
     solution_sql: string;
   }>;
@@ -152,32 +187,48 @@ async function fetchReferenceQuestionBank(url: string): Promise<ReferenceQuestio
     throw new Error(`Unable to load curated practice questions (${curatedResponse.status}).`);
   }
 
-  const bank = await response.json() as ReferenceQuestionBank;
+  const sourceBank = await response.json() as ReferenceQuestionBankFile;
   const companyBank = await companyResponse.json() as CompanyQuestionBankFile;
   const curatedBank = await curatedResponse.json() as CuratedQuestionBankFile;
-  return mergeReferenceQuestionBank(bank, companyBank, curatedBank);
+  return mergeReferenceQuestionBank(sourceBank, companyBank, curatedBank);
 }
 
 export function mergeReferenceQuestionBank(
-  bank: ReferenceQuestionBank,
+  bank: ReferenceQuestionBankFile,
   companyBank: CompanyQuestionBankFile,
   curatedBank: CuratedQuestionBankFile,
 ): ReferenceQuestionBank {
   if (curatedBank.question_count !== curatedBank.questions.length) {
     throw new Error("The curated question count does not match its contents.");
   }
+  const referenceQuestions: ReferenceQuestion[] = bank.questions.map((question) => {
+    return normalizeReferenceQuestion({
+      id: question.id,
+      source_index: question.source_index,
+      topic: question.topic,
+      title: question.title,
+      ...(question.difficulty ? { difficulty: question.difficulty } : {}),
+      description: question.description,
+      notes: question.notes ?? [],
+      tables: question.tables,
+      hint: question.hint,
+      solution_sql: question.solution_sql,
+      evaluation: question.evaluation,
+    });
+  });
   const companyById = new Map(companyBank.companies.map((company) => [company.id, company]));
   const companyQuestions: ReferenceQuestion[] = companyBank.questions.map((question, index) => {
     const company = companyById.get(question.company_id);
     if (!company) throw new Error(`Unknown company "${question.company_id}" in the company question bank.`);
-    const tableList = question.tables.map((table) => `<code>${table}</code>`).join(", ");
     return {
       id: question.id,
       source_index: bank.question_count + index + 1,
       topic: question.topic,
       title: question.title,
       difficulty: question.difficulty,
-      prompt_html: `${question.prompt} <strong>Tables:</strong> ${tableList}`,
+      description: question.description,
+      notes: question.notes ?? [],
+      tables: question.tables,
       hint: question.hint,
       solution_sql: question.solution_sql,
       company: { id: company.id, name: company.name, focus: company.focus },
@@ -190,14 +241,15 @@ export function mergeReferenceQuestionBank(
     };
   });
   const curatedQuestions: ReferenceQuestion[] = curatedBank.questions.map((question, index) => {
-    const tableList = question.tables.map((table) => `<code>${table}</code>`).join(", ");
     return {
       id: question.id,
       source_index: bank.question_count + companyQuestions.length + index + 1,
       topic: question.topic,
       title: question.title,
       difficulty: question.difficulty,
-      prompt_html: `${question.prompt} <strong>Tables:</strong> ${tableList}`,
+      description: question.description,
+      notes: question.notes ?? [],
+      tables: question.tables,
       hint: question.hint,
       solution_sql: question.solution_sql,
       evaluation: {
@@ -212,6 +264,6 @@ export function mergeReferenceQuestionBank(
   return {
     ...bank,
     question_count: bank.question_count + companyQuestions.length + curatedQuestions.length,
-    questions: [...bank.questions, ...companyQuestions, ...curatedQuestions],
+    questions: [...referenceQuestions, ...companyQuestions, ...curatedQuestions],
   };
 }

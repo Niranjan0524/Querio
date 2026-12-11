@@ -6,600 +6,774 @@
       "topic": "Aggregates",
       "title": "Account portfolio by product",
       "difficulty": "Medium",
-      "tables": ["accounts"],
-      "prompt": "For each product type, report the number of accounts, the number currently marked active, and the average credit limit. Round the average to two decimal places and sort by product type.",
+      "tables": [
+        "accounts"
+      ],
       "hint": "Group accounts by product_type and use conditional aggregation for the active count.",
-      "solution_sql": "SELECT product_type, COUNT(*) AS account_count,\n       SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active_count,\n       ROUND(AVG(credit_limit), 2) AS average_credit_limit\nFROM accounts\nGROUP BY product_type\nORDER BY product_type;"
+      "solution_sql": "SELECT product_type, COUNT(*) AS account_count,\n       SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active_count,\n       ROUND(AVG(credit_limit), 2) AS average_credit_limit\nFROM accounts\nGROUP BY product_type\nORDER BY product_type;",
+      "description": "For each product type, report the number of accounts, the number currently marked active, and the average credit limit. Round the average to two decimal places and sort by product type."
     },
     {
       "id": "querio-sql-002",
       "topic": "Aggregates",
       "title": "Customers with high average transaction value",
       "difficulty": "Medium",
-      "tables": ["accounts", "transactions", "customers"],
-      "prompt": "For each customer with at least five transactions, return their name, transaction count, and average transaction amount. Keep only customers whose average is above 250, and sort from highest average to lowest.",
+      "tables": [
+        "accounts",
+        "transactions",
+        "customers"
+      ],
       "hint": "Join customers through accounts to transactions, then filter groups with HAVING.",
-      "solution_sql": "SELECT c.customer_id, c.name, COUNT(t.transaction_id) AS transaction_count,\n       ROUND(AVG(t.amount), 2) AS average_amount\nFROM customers AS c\nJOIN accounts AS a ON a.customer_id = c.customer_id\nJOIN transactions AS t ON t.account_id = a.account_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(t.transaction_id) >= 5 AND AVG(t.amount) > 250\nORDER BY average_amount DESC, c.customer_id;"
+      "solution_sql": "SELECT c.customer_id, c.name, COUNT(t.transaction_id) AS transaction_count,\n       ROUND(AVG(t.amount), 2) AS average_amount\nFROM customers AS c\nJOIN accounts AS a ON a.customer_id = c.customer_id\nJOIN transactions AS t ON t.account_id = a.account_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(t.transaction_id) >= 5 AND AVG(t.amount) > 250\nORDER BY average_amount DESC, c.customer_id;",
+      "description": "For each customer with at least five transactions, return their name, transaction count, and average transaction amount. Keep only customers whose average is above 250, and sort from highest average to lowest."
     },
     {
       "id": "querio-sql-003",
       "topic": "Aggregates",
       "title": "Accounts above their product average",
       "difficulty": "Hard",
-      "tables": ["accounts", "transactions"],
-      "prompt": "Calculate transaction spend for each account, then return accounts whose spend is above the average account spend for their product type. Include product type, account ID, spend, and the product-type average; include only accounts with at least one transaction.",
+      "tables": [
+        "accounts",
+        "transactions"
+      ],
       "hint": "Aggregate to one row per account first, then compare each account with a windowed average partitioned by product_type.",
-      "solution_sql": "WITH account_spend AS (\n  SELECT a.account_id, a.product_type, SUM(t.amount) AS spend\n  FROM accounts AS a\n  JOIN transactions AS t ON t.account_id = a.account_id\n  GROUP BY a.account_id, a.product_type\n), compared AS (\n  SELECT account_id, product_type, spend,\n         AVG(spend) OVER (PARTITION BY product_type) AS product_average\n  FROM account_spend\n)\nSELECT account_id, product_type, ROUND(spend, 2) AS spend,\n       ROUND(product_average, 2) AS product_average\nFROM compared\nWHERE spend > product_average\nORDER BY product_type, spend DESC, account_id;"
+      "solution_sql": "WITH account_spend AS (\n  SELECT a.account_id, a.product_type, SUM(t.amount) AS spend\n  FROM accounts AS a\n  JOIN transactions AS t ON t.account_id = a.account_id\n  GROUP BY a.account_id, a.product_type\n), compared AS (\n  SELECT account_id, product_type, spend,\n         AVG(spend) OVER (PARTITION BY product_type) AS product_average\n  FROM account_spend\n)\nSELECT account_id, product_type, ROUND(spend, 2) AS spend,\n       ROUND(product_average, 2) AS product_average\nFROM compared\nWHERE spend > product_average\nORDER BY product_type, spend DESC, account_id;",
+      "description": "Calculate transaction spend for each account, then return accounts whose spend is above the average account spend for their product type. Include product type, account ID, spend, and the product-type average; include only accounts with at least one transaction."
     },
     {
       "id": "querio-sql-004",
       "topic": "Aggregates",
       "title": "Customer purchase concentration",
       "difficulty": "Hard",
-      "tables": ["customers", "orders"],
-      "prompt": "For each city, find customers whose order total is more than 20% of that city's total order value. Return city, customer, customer total, city total, and share as a percentage. Exclude customers with no orders.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Build customer totals first, then use a windowed SUM over city to calculate each city total.",
-      "solution_sql": "WITH customer_totals AS (\n  SELECT c.city, c.customer_id, c.name, SUM(o.amount) AS customer_total\n  FROM customers AS c\n  JOIN orders AS o ON o.customer_id = c.customer_id\n  GROUP BY c.city, c.customer_id, c.name\n), city_totals AS (\n  SELECT city, customer_id, name, customer_total,\n         SUM(customer_total) OVER (PARTITION BY city) AS city_total\n  FROM customer_totals\n)\nSELECT city, customer_id, name, ROUND(customer_total, 2) AS customer_total,\n       ROUND(city_total, 2) AS city_total,\n       ROUND(100.0 * customer_total / city_total, 2) AS share_percent\nFROM city_totals\nWHERE customer_total > city_total * 0.20\nORDER BY city, share_percent DESC, customer_id;"
+      "solution_sql": "WITH customer_totals AS (\n  SELECT c.city, c.customer_id, c.name, SUM(o.amount) AS customer_total\n  FROM customers AS c\n  JOIN orders AS o ON o.customer_id = c.customer_id\n  GROUP BY c.city, c.customer_id, c.name\n), city_totals AS (\n  SELECT city, customer_id, name, customer_total,\n         SUM(customer_total) OVER (PARTITION BY city) AS city_total\n  FROM customer_totals\n)\nSELECT city, customer_id, name, ROUND(customer_total, 2) AS customer_total,\n       ROUND(city_total, 2) AS city_total,\n       ROUND(100.0 * customer_total / city_total, 2) AS share_percent\nFROM city_totals\nWHERE customer_total > city_total * 0.20\nORDER BY city, share_percent DESC, customer_id;",
+      "description": "For each city, find customers whose order total is more than 20% of that city's total order value. Return city, customer, customer total, city total, and share as a percentage. Exclude customers with no orders."
     },
     {
       "id": "querio-sql-005",
       "topic": "Anti-joins",
       "title": "Products with no completed order line",
       "difficulty": "Medium",
-      "tables": ["products", "order_items"],
-      "prompt": "List products that have never appeared in order_items. Return product ID, name, and category, sorted by product ID.",
+      "tables": [
+        "products",
+        "order_items"
+      ],
       "hint": "Use NOT EXISTS to test whether any order_items row references each product.",
-      "solution_sql": "SELECT p.product_id, p.product_name, p.category\nFROM products AS p\nWHERE NOT EXISTS (\n  SELECT 1 FROM order_items AS oi WHERE oi.product_id = p.product_id\n)\nORDER BY p.product_id;"
+      "solution_sql": "SELECT p.product_id, p.product_name, p.category\nFROM products AS p\nWHERE NOT EXISTS (\n  SELECT 1 FROM order_items AS oi WHERE oi.product_id = p.product_id\n)\nORDER BY p.product_id;",
+      "description": "List products that have never appeared in order_items. Return product ID, name, and category, sorted by product ID."
     },
     {
       "id": "querio-sql-006",
       "topic": "Anti-joins",
       "title": "Clickers with no same-product application",
       "difficulty": "Medium",
-      "tables": ["applications", "clicks", "products"],
-      "prompt": "For each product, count distinct users who clicked it but never applied to that same product. Return only products with at least two such users.",
+      "tables": [
+        "applications",
+        "clicks",
+        "products"
+      ],
       "hint": "Start from clicks, use NOT EXISTS for an application by the same user to the same product, then group by product.",
-      "solution_sql": "SELECT p.product_id, p.product_name, COUNT(DISTINCT cl.user_id) AS clickers_without_application\nFROM clicks AS cl\nJOIN products AS p ON p.product_id = cl.product_id\nWHERE NOT EXISTS (\n  SELECT 1 FROM applications AS a\n  WHERE a.user_id = cl.user_id AND a.product_id = cl.product_id\n)\nGROUP BY p.product_id, p.product_name\nHAVING COUNT(DISTINCT cl.user_id) >= 2\nORDER BY clickers_without_application DESC, p.product_id;"
+      "solution_sql": "SELECT p.product_id, p.product_name, COUNT(DISTINCT cl.user_id) AS clickers_without_application\nFROM clicks AS cl\nJOIN products AS p ON p.product_id = cl.product_id\nWHERE NOT EXISTS (\n  SELECT 1 FROM applications AS a\n  WHERE a.user_id = cl.user_id AND a.product_id = cl.product_id\n)\nGROUP BY p.product_id, p.product_name\nHAVING COUNT(DISTINCT cl.user_id) >= 2\nORDER BY clickers_without_application DESC, p.product_id;",
+      "description": "For each product, count distinct users who clicked it but never applied to that same product. Return only products with at least two such users."
     },
     {
       "id": "querio-sql-007",
       "topic": "Anti-joins",
       "title": "Customers missing an account product",
       "difficulty": "Hard",
-      "tables": ["customers", "accounts"],
-      "prompt": "Find customers who hold at least one account but are missing at least one product type represented in the accounts table. Return their ID, name, and number of distinct product types they hold.",
+      "tables": [
+        "customers",
+        "accounts"
+      ],
       "hint": "For each customer, use a nested NOT EXISTS check to find a product type for which no matching account exists.",
-      "solution_sql": "SELECT c.customer_id, c.name, COUNT(DISTINCT a.product_type) AS product_types_held\nFROM customers AS c\nJOIN accounts AS a ON a.customer_id = c.customer_id\nWHERE EXISTS (SELECT 1 FROM accounts AS own WHERE own.customer_id = c.customer_id)\n  AND EXISTS (\n    SELECT 1 FROM accounts AS required\n    WHERE NOT EXISTS (\n      SELECT 1 FROM accounts AS own_type\n      WHERE own_type.customer_id = c.customer_id\n        AND own_type.product_type = required.product_type\n    )\n  )\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;"
+      "solution_sql": "SELECT c.customer_id, c.name, COUNT(DISTINCT a.product_type) AS product_types_held\nFROM customers AS c\nJOIN accounts AS a ON a.customer_id = c.customer_id\nWHERE EXISTS (SELECT 1 FROM accounts AS own WHERE own.customer_id = c.customer_id)\n  AND EXISTS (\n    SELECT 1 FROM accounts AS required\n    WHERE NOT EXISTS (\n      SELECT 1 FROM accounts AS own_type\n      WHERE own_type.customer_id = c.customer_id\n        AND own_type.product_type = required.product_type\n    )\n  )\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;",
+      "description": "Find customers who hold at least one account but are missing at least one product type represented in the accounts table. Return their ID, name, and number of distinct product types they hold."
     },
     {
       "id": "querio-sql-008",
       "topic": "Anti-joins",
       "title": "Products never clicked after being ordered",
       "difficulty": "Hard",
-      "tables": ["products", "order_items", "clicks"],
-      "prompt": "Find products that have at least one order line but no clicks for the same product ID. Return product ID, product name, and total units sold.",
+      "tables": [
+        "products",
+        "order_items",
+        "clicks"
+      ],
       "hint": "Join order_items to establish sales, aggregate units, and use NOT EXISTS for the click absence check.",
-      "solution_sql": "SELECT p.product_id, p.product_name, SUM(oi.quantity) AS units_sold\nFROM products AS p\nJOIN order_items AS oi ON oi.product_id = p.product_id\nWHERE NOT EXISTS (SELECT 1 FROM clicks AS cl WHERE cl.product_id = p.product_id)\nGROUP BY p.product_id, p.product_name\nORDER BY units_sold DESC, p.product_id;"
+      "solution_sql": "SELECT p.product_id, p.product_name, SUM(oi.quantity) AS units_sold\nFROM products AS p\nJOIN order_items AS oi ON oi.product_id = p.product_id\nWHERE NOT EXISTS (SELECT 1 FROM clicks AS cl WHERE cl.product_id = p.product_id)\nGROUP BY p.product_id, p.product_name\nORDER BY units_sold DESC, p.product_id;",
+      "description": "Find products that have at least one order line but no clicks for the same product ID. Return product ID, product name, and total units sold."
     },
     {
       "id": "querio-sql-009",
       "topic": "Conditional aggregation",
       "title": "Monthly spend by merchant category",
       "difficulty": "Medium",
-      "tables": ["transactions"],
-      "prompt": "For each calendar month, report total spend and separate spend columns for travel and grocery transactions. Return months in chronological order and round each amount to two decimals.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Group by strftime('%Y-%m', transaction_date) and sum CASE expressions for the two categories.",
-      "solution_sql": "SELECT strftime('%Y-%m', transaction_date) AS transaction_month,\n       ROUND(SUM(amount), 2) AS total_spend,\n       ROUND(SUM(CASE WHEN merchant_category = 'travel' THEN amount ELSE 0 END), 2) AS travel_spend,\n       ROUND(SUM(CASE WHEN merchant_category = 'grocery' THEN amount ELSE 0 END), 2) AS grocery_spend\nFROM transactions\nGROUP BY strftime('%Y-%m', transaction_date)\nORDER BY transaction_month;"
+      "solution_sql": "SELECT strftime('%Y-%m', transaction_date) AS transaction_month,\n       ROUND(SUM(amount), 2) AS total_spend,\n       ROUND(SUM(CASE WHEN merchant_category = 'travel' THEN amount ELSE 0 END), 2) AS travel_spend,\n       ROUND(SUM(CASE WHEN merchant_category = 'grocery' THEN amount ELSE 0 END), 2) AS grocery_spend\nFROM transactions\nGROUP BY strftime('%Y-%m', transaction_date)\nORDER BY transaction_month;",
+      "description": "For each calendar month, report total spend and separate spend columns for travel and grocery transactions. Return months in chronological order and round each amount to two decimals."
     },
     {
       "id": "querio-sql-010",
       "topic": "Conditional aggregation",
       "title": "Application decisions by product",
       "difficulty": "Medium",
-      "tables": ["applications", "products"],
-      "prompt": "For each product, count all applications, approved applications, and rejected applications. Keep products with no applications and show zero counts for them.",
+      "tables": [
+        "applications",
+        "products"
+      ],
       "hint": "Start from products, LEFT JOIN applications, and count the non-NULL application IDs conditionally.",
-      "solution_sql": "SELECT p.product_id, p.product_name,\n       COUNT(a.application_id) AS application_count,\n       SUM(CASE WHEN a.approved = 1 THEN 1 ELSE 0 END) AS approved_count,\n       SUM(CASE WHEN a.application_id IS NOT NULL AND a.approved = 0 THEN 1 ELSE 0 END) AS rejected_count\nFROM products AS p\nLEFT JOIN applications AS a ON a.product_id = p.product_id\nGROUP BY p.product_id, p.product_name\nORDER BY p.product_id;"
+      "solution_sql": "SELECT p.product_id, p.product_name,\n       COUNT(a.application_id) AS application_count,\n       SUM(CASE WHEN a.approved = 1 THEN 1 ELSE 0 END) AS approved_count,\n       SUM(CASE WHEN a.application_id IS NOT NULL AND a.approved = 0 THEN 1 ELSE 0 END) AS rejected_count\nFROM products AS p\nLEFT JOIN applications AS a ON a.product_id = p.product_id\nGROUP BY p.product_id, p.product_name\nORDER BY p.product_id;",
+      "description": "For each product, count all applications, approved applications, and rejected applications. Keep products with no applications and show zero counts for them."
     },
     {
       "id": "querio-sql-011",
       "topic": "Conditional aggregation",
       "title": "Department salary bands",
       "difficulty": "Hard",
-      "tables": ["departments", "employees"],
-      "prompt": "For every department, count employees in three salary bands: below 60,000; 60,000 through 90,000 inclusive; and above 90,000. Include departments with no staff and show zero for each count.",
+      "tables": [
+        "departments",
+        "employees"
+      ],
       "hint": "LEFT JOIN staff and put each range in a SUM(CASE ...) expression.",
-      "solution_sql": "SELECT d.department_id, d.department_name,\n       SUM(CASE WHEN e.emp_id IS NOT NULL AND e.salary < 60000 THEN 1 ELSE 0 END) AS below_60000,\n       SUM(CASE WHEN e.salary BETWEEN 60000 AND 90000 THEN 1 ELSE 0 END) AS from_60000_to_90000,\n       SUM(CASE WHEN e.salary > 90000 THEN 1 ELSE 0 END) AS above_90000\nFROM departments AS d\nLEFT JOIN employees AS e ON e.department_id = d.department_id\nGROUP BY d.department_id, d.department_name\nORDER BY d.department_id;"
+      "solution_sql": "SELECT d.department_id, d.department_name,\n       SUM(CASE WHEN e.emp_id IS NOT NULL AND e.salary < 60000 THEN 1 ELSE 0 END) AS below_60000,\n       SUM(CASE WHEN e.salary BETWEEN 60000 AND 90000 THEN 1 ELSE 0 END) AS from_60000_to_90000,\n       SUM(CASE WHEN e.salary > 90000 THEN 1 ELSE 0 END) AS above_90000\nFROM departments AS d\nLEFT JOIN employees AS e ON e.department_id = d.department_id\nGROUP BY d.department_id, d.department_name\nORDER BY d.department_id;",
+      "description": "For every department, count employees in three salary bands: below 60,000; 60,000 through 90,000 inclusive; and above 90,000. Include departments with no staff and show zero for each count.",
+      "notes": [
+        "Both endpoints of the specified range are included."
+      ]
     },
     {
       "id": "querio-sql-012",
       "topic": "Conditional aggregation",
       "title": "Customer order discount profile",
       "difficulty": "Hard",
-      "tables": ["customers", "orders"],
-      "prompt": "For customers with at least three orders, report order count, discounted-order count, and total amount before and after discounts. Treat NULL discounts as zero and subtract the discount amount from each order amount.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Use conditional SUM for discounted orders and COALESCE(discount, 0) when subtracting the discount amount.",
-      "solution_sql": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count,\n       SUM(CASE WHEN COALESCE(o.discount, 0) > 0 THEN 1 ELSE 0 END) AS discounted_order_count,\n       ROUND(SUM(o.amount), 2) AS gross_amount,\n       ROUND(SUM(o.amount - COALESCE(o.discount, 0)), 2) AS net_amount\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(o.order_id) >= 3\nORDER BY net_amount DESC, c.customer_id;"
+      "solution_sql": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count,\n       SUM(CASE WHEN COALESCE(o.discount, 0) > 0 THEN 1 ELSE 0 END) AS discounted_order_count,\n       ROUND(SUM(o.amount), 2) AS gross_amount,\n       ROUND(SUM(o.amount - COALESCE(o.discount, 0)), 2) AS net_amount\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(o.order_id) >= 3\nORDER BY net_amount DESC, c.customer_id;",
+      "description": "For customers with at least three orders, report order count, discounted-order count, and total amount before and after discounts. Treat NULL discounts as zero and subtract the discount amount from each order amount.",
+      "notes": [
+        "A NULL value means the value is missing; handle it as the prompt specifies."
+      ]
     },
     {
       "id": "querio-sql-013",
       "topic": "Dates and time",
       "title": "Days from signup to first order",
       "difficulty": "Medium",
-      "tables": ["customers", "orders"],
-      "prompt": "For each customer who has ordered, show their signup date, first order date, and the number of whole days between signup and first order. Sort by the shortest delay, then customer ID.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Find MIN(order_date) per customer, then subtract julianday(signup_date) from julianday(first_order_date).",
-      "solution_sql": "WITH first_orders AS (\n  SELECT customer_id, MIN(order_date) AS first_order_date\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT c.customer_id, c.name, c.signup_date, f.first_order_date,\n       CAST(julianday(f.first_order_date) - julianday(c.signup_date) AS INTEGER) AS days_to_first_order\nFROM customers AS c\nJOIN first_orders AS f ON f.customer_id = c.customer_id\nORDER BY days_to_first_order, c.customer_id;"
+      "solution_sql": "WITH first_orders AS (\n  SELECT customer_id, MIN(order_date) AS first_order_date\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT c.customer_id, c.name, c.signup_date, f.first_order_date,\n       CAST(julianday(f.first_order_date) - julianday(c.signup_date) AS INTEGER) AS days_to_first_order\nFROM customers AS c\nJOIN first_orders AS f ON f.customer_id = c.customer_id\nORDER BY days_to_first_order, c.customer_id;",
+      "description": "For each customer who has ordered, show their signup date, first order date, and the number of whole days between signup and first order. Sort by the shortest delay, then customer ID."
     },
     {
       "id": "querio-sql-014",
       "topic": "Dates and time",
       "title": "Quarterly bookings by room",
       "difficulty": "Medium",
-      "tables": ["bookings"],
-      "prompt": "For each room and calendar quarter, count bookings and sum their booked nights. Treat the end date as exclusive, so nights equal the difference between end_date and start_date.",
+      "tables": [
+        "bookings"
+      ],
       "hint": "Build a YYYY-Q quarter label from the month and use julianday(end_date) - julianday(start_date) for nights.",
-      "solution_sql": "SELECT room_id, strftime('%Y', start_date) || '-Q' || ((CAST(strftime('%m', start_date) AS INTEGER) + 2) / 3) AS booking_quarter,\n       COUNT(*) AS booking_count,\n       SUM(CAST(julianday(end_date) - julianday(start_date) AS INTEGER)) AS booked_nights\nFROM bookings\nGROUP BY room_id, booking_quarter\nORDER BY room_id, booking_quarter;"
+      "solution_sql": "SELECT room_id, strftime('%Y', start_date) || '-Q' || ((CAST(strftime('%m', start_date) AS INTEGER) + 2) / 3) AS booking_quarter,\n       COUNT(*) AS booking_count,\n       SUM(CAST(julianday(end_date) - julianday(start_date) AS INTEGER)) AS booked_nights\nFROM bookings\nGROUP BY room_id, booking_quarter\nORDER BY room_id, booking_quarter;",
+      "description": "For each room and calendar quarter, count bookings and sum their booked nights. Treat the end date as exclusive, so nights equal the difference between end_date and start_date."
     },
     {
       "id": "querio-sql-015",
       "topic": "Dates and time",
       "title": "Account activity gaps",
       "difficulty": "Hard",
-      "tables": ["transactions"],
-      "prompt": "Within each account, find consecutive transactions more than 30 days apart. Return the later transaction, its date, the previous date, and the gap in whole days.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Use LAG(transaction_date) partitioned by account and ordered by date and transaction ID.",
-      "solution_sql": "WITH sequenced AS (\n  SELECT account_id, transaction_id, transaction_date,\n         LAG(transaction_date) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id) AS previous_date\n  FROM transactions\n)\nSELECT account_id, transaction_id, previous_date, transaction_date,\n       CAST(julianday(transaction_date) - julianday(previous_date) AS INTEGER) AS gap_days\nFROM sequenced\nWHERE previous_date IS NOT NULL\n  AND julianday(transaction_date) - julianday(previous_date) > 30\nORDER BY account_id, transaction_date, transaction_id;"
+      "solution_sql": "WITH sequenced AS (\n  SELECT account_id, transaction_id, transaction_date,\n         LAG(transaction_date) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id) AS previous_date\n  FROM transactions\n)\nSELECT account_id, transaction_id, previous_date, transaction_date,\n       CAST(julianday(transaction_date) - julianday(previous_date) AS INTEGER) AS gap_days\nFROM sequenced\nWHERE previous_date IS NOT NULL\n  AND julianday(transaction_date) - julianday(previous_date) > 30\nORDER BY account_id, transaction_date, transaction_id;",
+      "description": "Within each account, find consecutive transactions more than 30 days apart. Return the later transaction, its date, the previous date, and the gap in whole days."
     },
     {
       "id": "querio-sql-016",
       "topic": "Dates and time",
       "title": "Month-over-month transaction change",
       "difficulty": "Hard",
-      "tables": ["transactions"],
-      "prompt": "Aggregate transaction spend by month, then show each month's spend, previous available month's spend, and percentage change. The first month should have NULL for previous spend and percentage change.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Aggregate monthly spend in a CTE, then apply LAG to the monthly rows.",
-      "solution_sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', transaction_date) AS month, SUM(amount) AS spend\n  FROM transactions\n  GROUP BY strftime('%Y-%m', transaction_date)\n), compared AS (\n  SELECT month, spend, LAG(spend) OVER (ORDER BY month) AS previous_spend\n  FROM monthly\n)\nSELECT month, ROUND(spend, 2) AS spend, ROUND(previous_spend, 2) AS previous_spend,\n       ROUND(100.0 * (spend - previous_spend) / NULLIF(previous_spend, 0), 2) AS percent_change\nFROM compared\nORDER BY month;"
+      "solution_sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', transaction_date) AS month, SUM(amount) AS spend\n  FROM transactions\n  GROUP BY strftime('%Y-%m', transaction_date)\n), compared AS (\n  SELECT month, spend, LAG(spend) OVER (ORDER BY month) AS previous_spend\n  FROM monthly\n)\nSELECT month, ROUND(spend, 2) AS spend, ROUND(previous_spend, 2) AS previous_spend,\n       ROUND(100.0 * (spend - previous_spend) / NULLIF(previous_spend, 0), 2) AS percent_change\nFROM compared\nORDER BY month;",
+      "description": "Aggregate transaction spend by month, then show each month's spend, previous available month's spend, and percentage change. The first month should have NULL for previous spend and percentage change.",
+      "notes": [
+        "A NULL value means the value is missing; handle it as the prompt specifies."
+      ]
     },
     {
       "id": "querio-sql-017",
       "topic": "GROUP BY and HAVING",
       "title": "Repeat customers by city",
       "difficulty": "Medium",
-      "tables": ["customers", "orders"],
-      "prompt": "For each city, count customers who placed at least three orders. Return only cities with at least two repeat customers.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Count orders per customer in a CTE, join to customers, then count qualifying customers per city.",
-      "solution_sql": "WITH customer_orders AS (\n  SELECT customer_id, COUNT(*) AS order_count\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT c.city, COUNT(*) AS repeat_customer_count\nFROM customers AS c\nJOIN customer_orders AS co ON co.customer_id = c.customer_id\nWHERE co.order_count >= 3\nGROUP BY c.city\nHAVING COUNT(*) >= 2\nORDER BY repeat_customer_count DESC, c.city;"
+      "solution_sql": "WITH customer_orders AS (\n  SELECT customer_id, COUNT(*) AS order_count\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT c.city, COUNT(*) AS repeat_customer_count\nFROM customers AS c\nJOIN customer_orders AS co ON co.customer_id = c.customer_id\nWHERE co.order_count >= 3\nGROUP BY c.city\nHAVING COUNT(*) >= 2\nORDER BY repeat_customer_count DESC, c.city;",
+      "description": "For each city, count customers who placed at least three orders. Return only cities with at least two repeat customers."
     },
     {
       "id": "querio-sql-018",
       "topic": "GROUP BY and HAVING",
       "title": "Departments above company payroll average",
       "difficulty": "Medium",
-      "tables": ["employees"],
-      "prompt": "Calculate total payroll for each department and return departments whose payroll is above the average department payroll. Include department ID, headcount, and payroll.",
+      "tables": [
+        "employees"
+      ],
       "hint": "Create one row per department in a CTE, then compare its payroll with the average of those totals.",
-      "solution_sql": "WITH payroll AS (\n  SELECT department_id, COUNT(*) AS headcount, SUM(salary) AS total_payroll\n  FROM employees\n  GROUP BY department_id\n)\nSELECT department_id, headcount, ROUND(total_payroll, 2) AS total_payroll\nFROM payroll\nWHERE total_payroll > (SELECT AVG(total_payroll) FROM payroll)\nORDER BY total_payroll DESC, department_id;"
+      "solution_sql": "WITH payroll AS (\n  SELECT department_id, COUNT(*) AS headcount, SUM(salary) AS total_payroll\n  FROM employees\n  GROUP BY department_id\n)\nSELECT department_id, headcount, ROUND(total_payroll, 2) AS total_payroll\nFROM payroll\nWHERE total_payroll > (SELECT AVG(total_payroll) FROM payroll)\nORDER BY total_payroll DESC, department_id;",
+      "description": "Calculate total payroll for each department and return departments whose payroll is above the average department payroll. Include department ID, headcount, and payroll."
     },
     {
       "id": "querio-sql-019",
       "topic": "GROUP BY and HAVING",
       "title": "Product categories with concentrated sales",
       "difficulty": "Hard",
-      "tables": ["products", "order_items"],
-      "prompt": "For each category with at least three products sold, return the category, distinct products sold, total units, and the share of category units contributed by its top-selling product. Keep categories where the top product contributes at least 15%.",
+      "tables": [
+        "products",
+        "order_items"
+      ],
       "hint": "Aggregate units per product, rank within category, then aggregate category totals and filter in the outer query.",
-      "solution_sql": "WITH product_units AS (\n  SELECT p.category, p.product_id, SUM(oi.quantity) AS units\n  FROM products AS p\n  JOIN order_items AS oi ON oi.product_id = p.product_id\n  GROUP BY p.category, p.product_id\n), ranked AS (\n  SELECT category, product_id, units,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY units DESC, product_id) AS position,\n         SUM(units) OVER (PARTITION BY category) AS category_units,\n         COUNT(*) OVER (PARTITION BY category) AS products_sold\n  FROM product_units\n)\nSELECT category, products_sold, category_units AS total_units,\n       ROUND(100.0 * units / category_units, 2) AS top_product_share_percent\nFROM ranked\nWHERE position = 1 AND products_sold >= 3 AND units >= category_units * 0.15\nORDER BY category;"
+      "solution_sql": "WITH product_units AS (\n  SELECT p.category, p.product_id, SUM(oi.quantity) AS units\n  FROM products AS p\n  JOIN order_items AS oi ON oi.product_id = p.product_id\n  GROUP BY p.category, p.product_id\n), ranked AS (\n  SELECT category, product_id, units,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY units DESC, product_id) AS position,\n         SUM(units) OVER (PARTITION BY category) AS category_units,\n         COUNT(*) OVER (PARTITION BY category) AS products_sold\n  FROM product_units\n)\nSELECT category, products_sold, category_units AS total_units,\n       ROUND(100.0 * units / category_units, 2) AS top_product_share_percent\nFROM ranked\nWHERE position = 1 AND products_sold >= 3 AND units >= category_units * 0.15\nORDER BY category;",
+      "description": "For each category with at least three products sold, return the category, distinct products sold, total units, and the share of category units contributed by its top-selling product. Keep categories where the top product contributes at least 15%."
     },
     {
       "id": "querio-sql-020",
       "topic": "GROUP BY and HAVING",
       "title": "Customers with high average monthly order value",
       "difficulty": "Hard",
-      "tables": ["orders"],
-      "prompt": "Find customers with orders in at least two distinct months whose average monthly order value is greater than 300. Return customer ID, active order months, and average monthly value.",
+      "tables": [
+        "orders"
+      ],
       "hint": "First sum orders per customer and month; then average those monthly totals per customer.",
-      "solution_sql": "WITH monthly_orders AS (\n  SELECT customer_id, strftime('%Y-%m', order_date) AS order_month, SUM(amount) AS monthly_value\n  FROM orders\n  GROUP BY customer_id, strftime('%Y-%m', order_date)\n)\nSELECT customer_id, COUNT(*) AS active_months, ROUND(AVG(monthly_value), 2) AS average_monthly_value\nFROM monthly_orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2 AND AVG(monthly_value) > 300\nORDER BY average_monthly_value DESC, customer_id;"
+      "solution_sql": "WITH monthly_orders AS (\n  SELECT customer_id, strftime('%Y-%m', order_date) AS order_month, SUM(amount) AS monthly_value\n  FROM orders\n  GROUP BY customer_id, strftime('%Y-%m', order_date)\n)\nSELECT customer_id, COUNT(*) AS active_months, ROUND(AVG(monthly_value), 2) AS average_monthly_value\nFROM monthly_orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2 AND AVG(monthly_value) > 300\nORDER BY average_monthly_value DESC, customer_id;",
+      "description": "Find customers with orders in at least two distinct months whose average monthly order value is greater than 300. Return customer ID, active order months, and average monthly value."
     },
     {
       "id": "querio-sql-021",
       "topic": "Joins",
       "title": "Order value and item quantities",
       "difficulty": "Medium",
-      "tables": ["orders", "customers", "order_items"],
-      "prompt": "For each order, show the customer name, order date, order amount, and total units across its order lines. Keep orders that have no order_items rows and show zero units.",
+      "tables": [
+        "orders",
+        "customers",
+        "order_items"
+      ],
       "hint": "LEFT JOIN order_items to orders, then group by order and customer fields.",
-      "solution_sql": "SELECT o.order_id, c.name, o.order_date, o.amount,\n       COALESCE(SUM(oi.quantity), 0) AS total_units\nFROM orders AS o\nJOIN customers AS c ON c.customer_id = o.customer_id\nLEFT JOIN order_items AS oi ON oi.order_id = o.order_id\nGROUP BY o.order_id, c.name, o.order_date, o.amount\nORDER BY o.order_date, o.order_id;"
+      "solution_sql": "SELECT o.order_id, c.name, o.order_date, o.amount,\n       COALESCE(SUM(oi.quantity), 0) AS total_units\nFROM orders AS o\nJOIN customers AS c ON c.customer_id = o.customer_id\nLEFT JOIN order_items AS oi ON oi.order_id = o.order_id\nGROUP BY o.order_id, c.name, o.order_date, o.amount\nORDER BY o.order_date, o.order_id;",
+      "description": "For each order, show the customer name, order date, order amount, and total units across its order lines. Keep orders that have no order_items rows and show zero units."
     },
     {
       "id": "querio-sql-022",
       "topic": "Joins",
       "title": "Transaction totals by customer and product",
       "difficulty": "Medium",
-      "tables": ["customers", "accounts", "transactions"],
-      "prompt": "For each customer and account product type, report the account count, transaction count, and total transaction amount. Include account/product combinations with no transactions.",
+      "tables": [
+        "customers",
+        "accounts",
+        "transactions"
+      ],
       "hint": "Join customers to accounts and LEFT JOIN transactions so accounts without activity remain in the result.",
-      "solution_sql": "SELECT c.customer_id, c.name, a.product_type, COUNT(DISTINCT a.account_id) AS account_count,\n       COUNT(t.transaction_id) AS transaction_count,\n       ROUND(COALESCE(SUM(t.amount), 0), 2) AS total_amount\nFROM customers AS c\nJOIN accounts AS a ON a.customer_id = c.customer_id\nLEFT JOIN transactions AS t ON t.account_id = a.account_id\nGROUP BY c.customer_id, c.name, a.product_type\nORDER BY c.customer_id, a.product_type;"
+      "solution_sql": "SELECT c.customer_id, c.name, a.product_type, COUNT(DISTINCT a.account_id) AS account_count,\n       COUNT(t.transaction_id) AS transaction_count,\n       ROUND(COALESCE(SUM(t.amount), 0), 2) AS total_amount\nFROM customers AS c\nJOIN accounts AS a ON a.customer_id = c.customer_id\nLEFT JOIN transactions AS t ON t.account_id = a.account_id\nGROUP BY c.customer_id, c.name, a.product_type\nORDER BY c.customer_id, a.product_type;",
+      "description": "For each customer and account product type, report the account count, transaction count, and total transaction amount. Include account/product combinations with no transactions."
     },
     {
       "id": "querio-sql-023",
       "topic": "Joins",
       "title": "Detect overlapping bookings per room",
       "difficulty": "Hard",
-      "tables": ["bookings"],
-      "prompt": "For each booking that overlaps another booking in the same room, report the booking ID, how many other bookings overlap it, and the sum of pairwise overlapping nights. Treat end dates as exclusive.",
+      "tables": [
+        "bookings"
+      ],
       "hint": "Two half-open date ranges overlap when each starts before the other ends. Join bookings to other bookings in the same room and sum the intersection length.",
-      "solution_sql": "SELECT b1.room_id, b1.booking_id, COUNT(b2.booking_id) AS overlapping_booking_count,\n       SUM(MIN(julianday(b1.end_date), julianday(b2.end_date)) -\n           MAX(julianday(b1.start_date), julianday(b2.start_date))) AS pairwise_overlap_nights\nFROM bookings AS b1\nJOIN bookings AS b2 ON b2.room_id = b1.room_id AND b2.booking_id <> b1.booking_id\n  AND julianday(b1.start_date) < julianday(b2.end_date)\n  AND julianday(b2.start_date) < julianday(b1.end_date)\nGROUP BY b1.room_id, b1.booking_id\nORDER BY b1.room_id, b1.booking_id;"
+      "solution_sql": "SELECT b1.room_id, b1.booking_id, COUNT(b2.booking_id) AS overlapping_booking_count,\n       SUM(MIN(julianday(b1.end_date), julianday(b2.end_date)) -\n           MAX(julianday(b1.start_date), julianday(b2.start_date))) AS pairwise_overlap_nights\nFROM bookings AS b1\nJOIN bookings AS b2 ON b2.room_id = b1.room_id AND b2.booking_id <> b1.booking_id\n  AND julianday(b1.start_date) < julianday(b2.end_date)\n  AND julianday(b2.start_date) < julianday(b1.end_date)\nGROUP BY b1.room_id, b1.booking_id\nORDER BY b1.room_id, b1.booking_id;",
+      "description": "For each booking that overlaps another booking in the same room, report the booking ID, how many other bookings overlap it, and the sum of pairwise overlapping nights. Treat end dates as exclusive."
     },
     {
       "id": "querio-sql-024",
       "topic": "Joins",
       "title": "Customers with multiple payment methods",
       "difficulty": "Hard",
-      "tables": ["customers", "payments"],
-      "prompt": "Find customers who used at least two distinct payment methods and whose largest single payment is above the overall average payment amount. Return the customer name, method count, and largest payment.",
+      "tables": [
+        "customers",
+        "payments"
+      ],
       "hint": "Aggregate per customer and compare MAX(amount) with a scalar average over the full payments table.",
-      "solution_sql": "SELECT c.customer_id, c.name, COUNT(DISTINCT p.method) AS method_count,\n       MAX(p.amount) AS largest_payment\nFROM customers AS c\nJOIN payments AS p ON p.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(DISTINCT p.method) >= 2\n   AND MAX(p.amount) > (SELECT AVG(amount) FROM payments)\nORDER BY largest_payment DESC, c.customer_id;"
+      "solution_sql": "SELECT c.customer_id, c.name, COUNT(DISTINCT p.method) AS method_count,\n       MAX(p.amount) AS largest_payment\nFROM customers AS c\nJOIN payments AS p ON p.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(DISTINCT p.method) >= 2\n   AND MAX(p.amount) > (SELECT AVG(amount) FROM payments)\nORDER BY largest_payment DESC, c.customer_id;",
+      "description": "Find customers who used at least two distinct payment methods and whose largest single payment is above the overall average payment amount. Return the customer name, method count, and largest payment."
     },
     {
       "id": "querio-sql-025",
       "topic": "Ranking and Top-N",
       "title": "Top two products by category revenue",
       "difficulty": "Medium",
-      "tables": ["products", "order_items"],
-      "prompt": "Calculate revenue per product as unit price times units sold, then return the top two products in each category. Break ties by product ID so each category has at most two rows.",
+      "tables": [
+        "products",
+        "order_items"
+      ],
       "hint": "Aggregate revenue by product, assign ROW_NUMBER within category, and filter in an outer query.",
-      "solution_sql": "WITH product_revenue AS (\n  SELECT p.category, p.product_id, p.product_name,\n         SUM(p.price * oi.quantity) AS revenue\n  FROM products AS p\n  JOIN order_items AS oi ON oi.product_id = p.product_id\n  GROUP BY p.category, p.product_id, p.product_name\n), ranked AS (\n  SELECT category, product_id, product_name, revenue,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, product_id) AS position\n  FROM product_revenue\n)\nSELECT category, product_id, product_name, ROUND(revenue, 2) AS revenue, position\nFROM ranked\nWHERE position <= 2\nORDER BY category, position;"
+      "solution_sql": "WITH product_revenue AS (\n  SELECT p.category, p.product_id, p.product_name,\n         SUM(p.price * oi.quantity) AS revenue\n  FROM products AS p\n  JOIN order_items AS oi ON oi.product_id = p.product_id\n  GROUP BY p.category, p.product_id, p.product_name\n), ranked AS (\n  SELECT category, product_id, product_name, revenue,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, product_id) AS position\n  FROM product_revenue\n)\nSELECT category, product_id, product_name, ROUND(revenue, 2) AS revenue, position\nFROM ranked\nWHERE position <= 2\nORDER BY category, position;",
+      "description": "Calculate revenue per product as unit price times units sold, then return the top two products in each category. Break ties by product ID so each category has at most two rows."
     },
     {
       "id": "querio-sql-026",
       "topic": "Ranking and Top-N",
       "title": "Highest-order customer in each city",
       "difficulty": "Medium",
-      "tables": ["customers", "orders"],
-      "prompt": "For each city, find the customer with the greatest total order amount. If customers tie, return all tied customers. Include customer ID, name, and total order amount.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Aggregate by customer, then use RANK partitioned by city so ties at the top remain.",
-      "solution_sql": "WITH totals AS (\n  SELECT c.city, c.customer_id, c.name, SUM(o.amount) AS total_amount\n  FROM customers AS c\n  JOIN orders AS o ON o.customer_id = c.customer_id\n  GROUP BY c.city, c.customer_id, c.name\n), ranked AS (\n  SELECT city, customer_id, name, total_amount,\n         RANK() OVER (PARTITION BY city ORDER BY total_amount DESC) AS position\n  FROM totals\n)\nSELECT city, customer_id, name, ROUND(total_amount, 2) AS total_amount\nFROM ranked\nWHERE position = 1\nORDER BY city, customer_id;"
+      "solution_sql": "WITH totals AS (\n  SELECT c.city, c.customer_id, c.name, SUM(o.amount) AS total_amount\n  FROM customers AS c\n  JOIN orders AS o ON o.customer_id = c.customer_id\n  GROUP BY c.city, c.customer_id, c.name\n), ranked AS (\n  SELECT city, customer_id, name, total_amount,\n         RANK() OVER (PARTITION BY city ORDER BY total_amount DESC) AS position\n  FROM totals\n)\nSELECT city, customer_id, name, ROUND(total_amount, 2) AS total_amount\nFROM ranked\nWHERE position = 1\nORDER BY city, customer_id;",
+      "description": "For each city, find the customer with the greatest total order amount. If customers tie, return all tied customers. Include customer ID, name, and total order amount."
     },
     {
       "id": "querio-sql-027",
       "topic": "Ranking and Top-N",
       "title": "All employees tied within the top three salaries",
       "difficulty": "Hard",
-      "tables": ["employees", "departments"],
-      "prompt": "Return employees whose salary rank within their department is three or better. Preserve ties, so a department may return more than three employees. Include department name, employee, salary, and rank.",
+      "tables": [
+        "employees",
+        "departments"
+      ],
       "hint": "Use RANK by salary descending, partitioned by department. Do not add employee ID to the ranking order because ties should share a rank.",
-      "solution_sql": "WITH ranked AS (\n  SELECT e.department_id, e.emp_id, e.name, e.salary,\n         RANK() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC) AS salary_rank\n  FROM employees AS e\n)\nSELECT d.department_name, r.emp_id, r.name, r.salary, r.salary_rank\nFROM ranked AS r\nJOIN departments AS d ON d.department_id = r.department_id\nWHERE r.salary_rank <= 3\nORDER BY d.department_name, r.salary_rank, r.emp_id;"
+      "solution_sql": "WITH ranked AS (\n  SELECT e.department_id, e.emp_id, e.name, e.salary,\n         RANK() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC) AS salary_rank\n  FROM employees AS e\n)\nSELECT d.department_name, r.emp_id, r.name, r.salary, r.salary_rank\nFROM ranked AS r\nJOIN departments AS d ON d.department_id = r.department_id\nWHERE r.salary_rank <= 3\nORDER BY d.department_name, r.salary_rank, r.emp_id;",
+      "description": "Return employees whose salary rank within their department is three or better. Preserve ties, so a department may return more than three employees. Include department name, employee, salary, and rank."
     },
     {
       "id": "querio-sql-028",
       "topic": "Ranking and Top-N",
       "title": "Products reaching a category revenue threshold",
       "difficulty": "Hard",
-      "tables": ["products", "order_items"],
-      "prompt": "Within each category, rank products by revenue and return products up through the first product whose cumulative revenue reaches at least 80% of category revenue. Include the running revenue share.",
+      "tables": [
+        "products",
+        "order_items"
+      ],
       "hint": "Aggregate revenue per product, calculate a running SUM and category SUM, then keep rows whose prior cumulative share is below 80%.",
-      "solution_sql": "WITH product_revenue AS (\n  SELECT p.category, p.product_id, p.product_name, SUM(p.price * oi.quantity) AS revenue\n  FROM products AS p JOIN order_items AS oi ON oi.product_id = p.product_id\n  GROUP BY p.category, p.product_id, p.product_name\n), running AS (\n  SELECT category, product_id, product_name, revenue,\n         SUM(revenue) OVER (PARTITION BY category ORDER BY revenue DESC, product_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_revenue,\n         SUM(revenue) OVER (PARTITION BY category) AS category_revenue,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, product_id) AS position\n  FROM product_revenue\n)\nSELECT category, product_id, product_name, ROUND(revenue, 2) AS revenue, position,\n       ROUND(100.0 * running_revenue / category_revenue, 2) AS running_share_percent\nFROM running\nWHERE running_revenue - revenue < category_revenue * 0.80\nORDER BY category, position;"
+      "solution_sql": "WITH product_revenue AS (\n  SELECT p.category, p.product_id, p.product_name, SUM(p.price * oi.quantity) AS revenue\n  FROM products AS p JOIN order_items AS oi ON oi.product_id = p.product_id\n  GROUP BY p.category, p.product_id, p.product_name\n), running AS (\n  SELECT category, product_id, product_name, revenue,\n         SUM(revenue) OVER (PARTITION BY category ORDER BY revenue DESC, product_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_revenue,\n         SUM(revenue) OVER (PARTITION BY category) AS category_revenue,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, product_id) AS position\n  FROM product_revenue\n)\nSELECT category, product_id, product_name, ROUND(revenue, 2) AS revenue, position,\n       ROUND(100.0 * running_revenue / category_revenue, 2) AS running_share_percent\nFROM running\nWHERE running_revenue - revenue < category_revenue * 0.80\nORDER BY category, position;",
+      "description": "Within each category, rank products by revenue and return products up through the first product whose cumulative revenue reaches at least 80% of category revenue. Include the running revenue share."
     },
     {
       "id": "querio-sql-029",
       "topic": "Subqueries and CTEs",
       "title": "Products priced above their category average",
       "difficulty": "Medium",
-      "tables": ["products"],
-      "prompt": "Return products priced above the average price of their category. Include product name, category, price, and category average price.",
+      "tables": [
+        "products"
+      ],
       "hint": "Use a correlated scalar subquery to calculate AVG(price) for the current product's category.",
-      "solution_sql": "SELECT product_id, product_name, category, price,\n       ROUND((SELECT AVG(p2.price) FROM products AS p2 WHERE p2.category = p.category), 2) AS category_average\nFROM products AS p\nWHERE price > (SELECT AVG(p2.price) FROM products AS p2 WHERE p2.category = p.category)\nORDER BY category, price DESC, product_id;"
+      "solution_sql": "SELECT product_id, product_name, category, price,\n       ROUND((SELECT AVG(p2.price) FROM products AS p2 WHERE p2.category = p.category), 2) AS category_average\nFROM products AS p\nWHERE price > (SELECT AVG(p2.price) FROM products AS p2 WHERE p2.category = p.category)\nORDER BY category, price DESC, product_id;",
+      "description": "Return products priced above the average price of their category. Include product name, category, price, and category average price."
     },
     {
       "id": "querio-sql-030",
       "topic": "Subqueries and CTEs",
       "title": "Transactions above their category average",
       "difficulty": "Medium",
-      "tables": ["transactions"],
-      "prompt": "Find transactions whose amount is above the average amount for their merchant category. Return transaction ID, category, amount, and category average.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Compare each amount with a correlated AVG subquery filtered to the same merchant_category.",
-      "solution_sql": "SELECT transaction_id, merchant_category, amount,\n       ROUND((SELECT AVG(t2.amount) FROM transactions AS t2 WHERE t2.merchant_category = t.merchant_category), 2) AS category_average\nFROM transactions AS t\nWHERE amount > (SELECT AVG(t2.amount) FROM transactions AS t2 WHERE t2.merchant_category = t.merchant_category)\nORDER BY merchant_category, amount DESC, transaction_id;"
+      "solution_sql": "SELECT transaction_id, merchant_category, amount,\n       ROUND((SELECT AVG(t2.amount) FROM transactions AS t2 WHERE t2.merchant_category = t.merchant_category), 2) AS category_average\nFROM transactions AS t\nWHERE amount > (SELECT AVG(t2.amount) FROM transactions AS t2 WHERE t2.merchant_category = t.merchant_category)\nORDER BY merchant_category, amount DESC, transaction_id;",
+      "description": "Find transactions whose amount is above the average amount for their merchant category. Return transaction ID, category, amount, and category average."
     },
     {
       "id": "querio-sql-031",
       "topic": "Subqueries and CTEs",
       "title": "Cities with above-average customer order value",
       "difficulty": "Hard",
-      "tables": ["customers", "orders"],
-      "prompt": "For each city, calculate order value per customer and return customers whose value is above the average customer order value in that city. Include customers with orders only.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Aggregate orders per customer and city, then compare each customer's total with a windowed city average.",
-      "solution_sql": "WITH customer_value AS (\n  SELECT c.city, c.customer_id, c.name, SUM(o.amount) AS order_value\n  FROM customers AS c JOIN orders AS o ON o.customer_id = c.customer_id\n  GROUP BY c.city, c.customer_id, c.name\n), city_average AS (\n  SELECT city, customer_id, name, order_value, AVG(order_value) OVER (PARTITION BY city) AS average_value\n  FROM customer_value\n)\nSELECT city, customer_id, name, ROUND(order_value, 2) AS order_value, ROUND(average_value, 2) AS city_average\nFROM city_average\nWHERE order_value > average_value\nORDER BY city, order_value DESC;"
+      "solution_sql": "WITH customer_value AS (\n  SELECT c.city, c.customer_id, c.name, SUM(o.amount) AS order_value\n  FROM customers AS c JOIN orders AS o ON o.customer_id = c.customer_id\n  GROUP BY c.city, c.customer_id, c.name\n), city_average AS (\n  SELECT city, customer_id, name, order_value, AVG(order_value) OVER (PARTITION BY city) AS average_value\n  FROM customer_value\n)\nSELECT city, customer_id, name, ROUND(order_value, 2) AS order_value, ROUND(average_value, 2) AS city_average\nFROM city_average\nWHERE order_value > average_value\nORDER BY city, order_value DESC;",
+      "description": "For each city, calculate order value per customer and return customers whose value is above the average customer order value in that city. Include customers with orders only."
     },
     {
       "id": "querio-sql-032",
       "topic": "Subqueries and CTEs",
       "title": "Orders larger than the customer's previous order average",
       "difficulty": "Hard",
-      "tables": ["orders"],
-      "prompt": "For each customer, return orders whose amount is greater than that customer's average amount across all their other orders. Exclude customers with fewer than two orders.",
+      "tables": [
+        "orders"
+      ],
       "hint": "Use a correlated subquery that filters to the customer and excludes the current order ID.",
-      "solution_sql": "SELECT o.customer_id, o.order_id, o.order_date, o.amount,\n       ROUND((SELECT AVG(previous.amount) FROM orders AS previous\n              WHERE previous.customer_id = o.customer_id AND previous.order_id <> o.order_id), 2) AS other_order_average\nFROM orders AS o\nWHERE (SELECT COUNT(*) FROM orders AS x WHERE x.customer_id = o.customer_id) >= 2\n  AND o.amount > (SELECT AVG(previous.amount) FROM orders AS previous\n                  WHERE previous.customer_id = o.customer_id AND previous.order_id <> o.order_id)\nORDER BY o.customer_id, o.order_date, o.order_id;"
+      "solution_sql": "SELECT o.customer_id, o.order_id, o.order_date, o.amount,\n       ROUND((SELECT AVG(previous.amount) FROM orders AS previous\n              WHERE previous.customer_id = o.customer_id AND previous.order_id <> o.order_id), 2) AS other_order_average\nFROM orders AS o\nWHERE (SELECT COUNT(*) FROM orders AS x WHERE x.customer_id = o.customer_id) >= 2\n  AND o.amount > (SELECT AVG(previous.amount) FROM orders AS previous\n                  WHERE previous.customer_id = o.customer_id AND previous.order_id <> o.order_id)\nORDER BY o.customer_id, o.order_date, o.order_id;",
+      "description": "For each customer, return orders whose amount is greater than that customer's average amount across all their other orders. Exclude customers with fewer than two orders."
     },
     {
       "id": "querio-sql-033",
       "topic": "Window functions",
       "title": "Previous login for each user",
       "difficulty": "Medium",
-      "tables": ["logins"],
-      "prompt": "For every login, show the user's previous login date and the number of days since it. The first login per user should have NULL for both previous date and gap.",
+      "tables": [
+        "logins"
+      ],
       "hint": "Use LAG(login_date) partitioned by user and ordered by date and login ID.",
-      "solution_sql": "WITH sequenced AS (\n  SELECT user_id, login_id, login_date,\n         LAG(login_date) OVER (PARTITION BY user_id ORDER BY login_date, login_id) AS previous_login_date\n  FROM logins\n)\nSELECT user_id, login_id, login_date, previous_login_date,\n       CAST(julianday(login_date) - julianday(previous_login_date) AS INTEGER) AS days_since_previous_login\nFROM sequenced\nORDER BY user_id, login_date, login_id;"
+      "solution_sql": "WITH sequenced AS (\n  SELECT user_id, login_id, login_date,\n         LAG(login_date) OVER (PARTITION BY user_id ORDER BY login_date, login_id) AS previous_login_date\n  FROM logins\n)\nSELECT user_id, login_id, login_date, previous_login_date,\n       CAST(julianday(login_date) - julianday(previous_login_date) AS INTEGER) AS days_since_previous_login\nFROM sequenced\nORDER BY user_id, login_date, login_id;",
+      "description": "For every login, show the user's previous login date and the number of days since it. The first login per user should have NULL for both previous date and gap.",
+      "notes": [
+        "A NULL value means the value is missing; handle it as the prompt specifies."
+      ]
     },
     {
       "id": "querio-sql-034",
       "topic": "Window functions",
       "title": "Transaction change from previous activity",
       "difficulty": "Medium",
-      "tables": ["transactions"],
-      "prompt": "For each account's transactions, show the previous transaction amount and the change from that amount. Order transactions by date and ID; the first transaction has NULL previous amount and change.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Use LAG(amount) over each account and subtract the previous amount.",
-      "solution_sql": "WITH sequenced AS (\n  SELECT account_id, transaction_id, transaction_date, amount,\n         LAG(amount) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id) AS previous_amount\n  FROM transactions\n)\nSELECT account_id, transaction_id, transaction_date, amount, previous_amount,\n       ROUND(amount - previous_amount, 2) AS amount_change\nFROM sequenced\nORDER BY account_id, transaction_date, transaction_id;"
+      "solution_sql": "WITH sequenced AS (\n  SELECT account_id, transaction_id, transaction_date, amount,\n         LAG(amount) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id) AS previous_amount\n  FROM transactions\n)\nSELECT account_id, transaction_id, transaction_date, amount, previous_amount,\n       ROUND(amount - previous_amount, 2) AS amount_change\nFROM sequenced\nORDER BY account_id, transaction_date, transaction_id;",
+      "description": "For each account's transactions, show the previous transaction amount and the change from that amount. Order transactions by date and ID; the first transaction has NULL previous amount and change.",
+      "notes": [
+        "A NULL value means the value is missing; handle it as the prompt specifies."
+      ]
     },
     {
       "id": "querio-sql-035",
       "topic": "Window functions",
       "title": "First and latest order per customer",
       "difficulty": "Hard",
-      "tables": ["orders"],
-      "prompt": "For customers with at least two orders, return each order with the customer's first order date, latest order date, and total order count. Keep every order row.",
+      "tables": [
+        "orders"
+      ],
       "hint": "Use windowed MIN, MAX, and COUNT partitioned by customer_id instead of grouping away the order rows.",
-      "solution_sql": "WITH order_details AS (\n  SELECT customer_id, order_id, order_date, amount,\n         MIN(order_date) OVER (PARTITION BY customer_id) AS first_order_date,\n         MAX(order_date) OVER (PARTITION BY customer_id) AS latest_order_date,\n         COUNT(*) OVER (PARTITION BY customer_id) AS order_count\n  FROM orders\n)\nSELECT customer_id, order_id, order_date, amount, first_order_date, latest_order_date, order_count\nFROM order_details\nWHERE order_count >= 2\nORDER BY customer_id, order_date, order_id;"
+      "solution_sql": "WITH order_details AS (\n  SELECT customer_id, order_id, order_date, amount,\n         MIN(order_date) OVER (PARTITION BY customer_id) AS first_order_date,\n         MAX(order_date) OVER (PARTITION BY customer_id) AS latest_order_date,\n         COUNT(*) OVER (PARTITION BY customer_id) AS order_count\n  FROM orders\n)\nSELECT customer_id, order_id, order_date, amount, first_order_date, latest_order_date, order_count\nFROM order_details\nWHERE order_count >= 2\nORDER BY customer_id, order_date, order_id;",
+      "description": "For customers with at least two orders, return each order with the customer's first order date, latest order date, and total order count. Keep every order row."
     },
     {
       "id": "querio-sql-036",
       "topic": "Window functions",
       "title": "Compare each employee with department peers",
       "difficulty": "Hard",
-      "tables": ["employees"],
-      "prompt": "For each employee, show their salary, department average salary, and salary difference from that average. Keep employees whose salary is at least 15% above their department average.",
+      "tables": [
+        "employees"
+      ],
       "hint": "Use AVG(salary) OVER (PARTITION BY department_id), then filter in an outer query because window results cannot be filtered in WHERE directly.",
-      "solution_sql": "WITH compared AS (\n  SELECT emp_id, name, department_id, salary,\n         AVG(salary) OVER (PARTITION BY department_id) AS department_average\n  FROM employees\n)\nSELECT emp_id, name, department_id, salary, ROUND(department_average, 2) AS department_average,\n       ROUND(salary - department_average, 2) AS above_average_by\nFROM compared\nWHERE salary >= department_average * 1.15\nORDER BY department_id, salary DESC, emp_id;"
+      "solution_sql": "WITH compared AS (\n  SELECT emp_id, name, department_id, salary,\n         AVG(salary) OVER (PARTITION BY department_id) AS department_average\n  FROM employees\n)\nSELECT emp_id, name, department_id, salary, ROUND(department_average, 2) AS department_average,\n       ROUND(salary - department_average, 2) AS above_average_by\nFROM compared\nWHERE salary >= department_average * 1.15\nORDER BY department_id, salary DESC, emp_id;",
+      "description": "For each employee, show their salary, department average salary, and salary difference from that average. Keep employees whose salary is at least 15% above their department average."
     },
     {
       "id": "querio-sql-037",
       "topic": "Window frames",
       "title": "Running payroll by department",
       "difficulty": "Medium",
-      "tables": ["employees"],
-      "prompt": "Within each department, list employees by hire date and calculate the cumulative payroll through each employee. Break same-day ties by employee ID.",
+      "tables": [
+        "employees"
+      ],
       "hint": "Use SUM(salary) with a ROWS frame from UNBOUNDED PRECEDING through CURRENT ROW.",
-      "solution_sql": "SELECT department_id, emp_id, name, hire_date, salary,\n       SUM(salary) OVER (PARTITION BY department_id ORDER BY hire_date, emp_id\n                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_payroll\nFROM employees\nORDER BY department_id, hire_date, emp_id;"
+      "solution_sql": "SELECT department_id, emp_id, name, hire_date, salary,\n       SUM(salary) OVER (PARTITION BY department_id ORDER BY hire_date, emp_id\n                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_payroll\nFROM employees\nORDER BY department_id, hire_date, emp_id;",
+      "description": "Within each department, list employees by hire date and calculate the cumulative payroll through each employee. Break same-day ties by employee ID."
     },
     {
       "id": "querio-sql-038",
       "topic": "Window frames",
       "title": "Three-transaction moving average",
       "difficulty": "Medium",
-      "tables": ["transactions"],
-      "prompt": "For each transaction, calculate the average amount across it and the two immediately preceding transactions in the same account. Keep early rows with smaller available frames.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Use AVG(amount) with ROWS BETWEEN 2 PRECEDING AND CURRENT ROW, partitioned by account.",
-      "solution_sql": "SELECT account_id, transaction_id, transaction_date, amount,\n       ROUND(AVG(amount) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id\n                               ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS trailing_average\nFROM transactions\nORDER BY account_id, transaction_date, transaction_id;"
+      "solution_sql": "SELECT account_id, transaction_id, transaction_date, amount,\n       ROUND(AVG(amount) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id\n                               ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS trailing_average\nFROM transactions\nORDER BY account_id, transaction_date, transaction_id;",
+      "description": "For each transaction, calculate the average amount across it and the two immediately preceding transactions in the same account. Keep early rows with smaller available frames."
     },
     {
       "id": "querio-sql-039",
       "topic": "Window frames",
       "title": "Running share of account spend",
       "difficulty": "Hard",
-      "tables": ["transactions"],
-      "prompt": "For each account, list transactions chronologically with the cumulative amount and the percentage of that account's total spend reached so far. Use transaction ID to break date ties.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Calculate a running SUM and a full-partition SUM over the same account partition.",
-      "solution_sql": "WITH totals AS (\n  SELECT account_id, transaction_id, transaction_date, amount,\n         SUM(amount) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id\n                           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_amount,\n         SUM(amount) OVER (PARTITION BY account_id) AS account_total\n  FROM transactions\n)\nSELECT account_id, transaction_id, transaction_date, amount, ROUND(running_amount, 2) AS running_amount,\n       ROUND(100.0 * running_amount / NULLIF(account_total, 0), 2) AS total_share_percent\nFROM totals\nORDER BY account_id, transaction_date, transaction_id;"
+      "solution_sql": "WITH totals AS (\n  SELECT account_id, transaction_id, transaction_date, amount,\n         SUM(amount) OVER (PARTITION BY account_id ORDER BY transaction_date, transaction_id\n                           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_amount,\n         SUM(amount) OVER (PARTITION BY account_id) AS account_total\n  FROM transactions\n)\nSELECT account_id, transaction_id, transaction_date, amount, ROUND(running_amount, 2) AS running_amount,\n       ROUND(100.0 * running_amount / NULLIF(account_total, 0), 2) AS total_share_percent\nFROM totals\nORDER BY account_id, transaction_date, transaction_id;",
+      "description": "For each account, list transactions chronologically with the cumulative amount and the percentage of that account's total spend reached so far. Use transaction ID to break date ties."
     },
     {
       "id": "querio-sql-040",
       "topic": "Window frames",
       "title": "Seven-day rolling transaction spend",
       "difficulty": "Hard",
-      "tables": ["transactions"],
-      "prompt": "For every transaction, show total spend for its account across the transaction date and the six preceding calendar days. If multiple transactions share a date, they should have the same rolling total for that date.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Use a RANGE frame ordered by julianday(transaction_date), not a ROWS frame. A RANGE frame groups same-date peers together.",
-      "solution_sql": "SELECT account_id, transaction_id, transaction_date, amount,\n       ROUND(SUM(amount) OVER (PARTITION BY account_id ORDER BY julianday(transaction_date)\n                              RANGE BETWEEN 6 PRECEDING AND CURRENT ROW), 2) AS rolling_seven_day_spend\nFROM transactions\nORDER BY account_id, transaction_date, transaction_id;"
+      "solution_sql": "SELECT account_id, transaction_id, transaction_date, amount,\n       ROUND(SUM(amount) OVER (PARTITION BY account_id ORDER BY julianday(transaction_date)\n                              RANGE BETWEEN 6 PRECEDING AND CURRENT ROW), 2) AS rolling_seven_day_spend\nFROM transactions\nORDER BY account_id, transaction_date, transaction_id;",
+      "description": "For every transaction, show total spend for its account across the transaction date and the six preceding calendar days. If multiple transactions share a date, they should have the same rolling total for that date."
     },
     {
       "id": "querio-sql-041",
       "topic": "Cohort analysis",
       "title": "Signup cohorts and first-month orders",
       "difficulty": "Medium",
-      "tables": ["customers", "orders"],
-      "prompt": "Group customers by signup month and report how many placed at least one order during that same calendar month. Return cohort month, total customers, and customers ordering in their signup month.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Use EXISTS to count each customer at most once and compare the order month with the signup month.",
-      "solution_sql": "SELECT strftime('%Y-%m', c.signup_date) AS signup_month, COUNT(*) AS customer_count,\n       SUM(CASE WHEN EXISTS (\n         SELECT 1 FROM orders AS o\n         WHERE o.customer_id = c.customer_id\n           AND strftime('%Y-%m', o.order_date) = strftime('%Y-%m', c.signup_date)\n       ) THEN 1 ELSE 0 END) AS ordered_in_signup_month\nFROM customers AS c\nGROUP BY strftime('%Y-%m', c.signup_date)\nORDER BY signup_month;"
+      "solution_sql": "SELECT strftime('%Y-%m', c.signup_date) AS signup_month, COUNT(*) AS customer_count,\n       SUM(CASE WHEN EXISTS (\n         SELECT 1 FROM orders AS o\n         WHERE o.customer_id = c.customer_id\n           AND strftime('%Y-%m', o.order_date) = strftime('%Y-%m', c.signup_date)\n       ) THEN 1 ELSE 0 END) AS ordered_in_signup_month\nFROM customers AS c\nGROUP BY strftime('%Y-%m', c.signup_date)\nORDER BY signup_month;",
+      "description": "Group customers by signup month and report how many placed at least one order during that same calendar month. Return cohort month, total customers, and customers ordering in their signup month."
     },
     {
       "id": "querio-sql-042",
       "topic": "Cohort analysis",
       "title": "Customer signup cohort order value",
       "difficulty": "Medium",
-      "tables": ["customers", "orders"],
-      "prompt": "For each signup month, calculate the total order value and number of ordering customers whose orders occurred within 30 days after signup. Return the cohort month, ordering-customer count, and value.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Join orders to customers and compare julianday(order_date) with julianday(signup_date) in the join condition.",
-      "solution_sql": "SELECT strftime('%Y-%m', c.signup_date) AS signup_month,\n       COUNT(DISTINCT c.customer_id) AS ordering_customers,\n       ROUND(SUM(o.amount), 2) AS order_value\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.customer_id\n  AND julianday(o.order_date) >= julianday(c.signup_date)\n  AND julianday(o.order_date) < julianday(c.signup_date) + 30\nGROUP BY strftime('%Y-%m', c.signup_date)\nORDER BY signup_month;"
+      "solution_sql": "SELECT strftime('%Y-%m', c.signup_date) AS signup_month,\n       COUNT(DISTINCT c.customer_id) AS ordering_customers,\n       ROUND(SUM(o.amount), 2) AS order_value\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.customer_id\n  AND julianday(o.order_date) >= julianday(c.signup_date)\n  AND julianday(o.order_date) < julianday(c.signup_date) + 30\nGROUP BY strftime('%Y-%m', c.signup_date)\nORDER BY signup_month;",
+      "description": "For each signup month, calculate the total order value and number of ordering customers whose orders occurred within 30 days after signup. Return the cohort month, ordering-customer count, and value."
     },
     {
       "id": "querio-sql-043",
       "topic": "Cohort analysis",
       "title": "Monthly cohort retention table",
       "difficulty": "Hard",
-      "tables": ["customers", "orders"],
-      "prompt": "For each signup cohort and order month, count distinct customers who ordered. Include cohort size and retention percentage, and exclude order months before signup.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Create one row per cohort-month customer activity, then calculate cohort size with a window SUM over cohort_month.",
-      "solution_sql": "WITH cohorts AS (\n  SELECT strftime('%Y-%m', signup_date) AS cohort_month, COUNT(*) AS cohort_size\n  FROM customers\n  GROUP BY strftime('%Y-%m', signup_date)\n), activity AS (\n  SELECT DISTINCT strftime('%Y-%m', c.signup_date) AS cohort_month,\n         strftime('%Y-%m', o.order_date) AS order_month, c.customer_id\n  FROM customers AS c\n  JOIN orders AS o ON o.customer_id = c.customer_id\n  WHERE o.order_date >= c.signup_date\n), monthly_active AS (\n  SELECT cohort_month, order_month, COUNT(*) AS active_customers\n  FROM activity\n  GROUP BY cohort_month, order_month\n)\nSELECT a.cohort_month, a.order_month, a.active_customers, c.cohort_size,\n       ROUND(100.0 * a.active_customers / NULLIF(c.cohort_size, 0), 2) AS retention_percent\nFROM monthly_active AS a\nJOIN cohorts AS c ON c.cohort_month = a.cohort_month\nORDER BY a.cohort_month, a.order_month;"
+      "solution_sql": "WITH cohorts AS (\n  SELECT strftime('%Y-%m', signup_date) AS cohort_month, COUNT(*) AS cohort_size\n  FROM customers\n  GROUP BY strftime('%Y-%m', signup_date)\n), activity AS (\n  SELECT DISTINCT strftime('%Y-%m', c.signup_date) AS cohort_month,\n         strftime('%Y-%m', o.order_date) AS order_month, c.customer_id\n  FROM customers AS c\n  JOIN orders AS o ON o.customer_id = c.customer_id\n  WHERE o.order_date >= c.signup_date\n), monthly_active AS (\n  SELECT cohort_month, order_month, COUNT(*) AS active_customers\n  FROM activity\n  GROUP BY cohort_month, order_month\n)\nSELECT a.cohort_month, a.order_month, a.active_customers, c.cohort_size,\n       ROUND(100.0 * a.active_customers / NULLIF(c.cohort_size, 0), 2) AS retention_percent\nFROM monthly_active AS a\nJOIN cohorts AS c ON c.cohort_month = a.cohort_month\nORDER BY a.cohort_month, a.order_month;",
+      "description": "For each signup cohort and order month, count distinct customers who ordered. Include cohort size and retention percentage, and exclude order months before signup."
     },
     {
       "id": "querio-sql-044",
       "topic": "Cohort analysis",
       "title": "Signup cohorts with a repeat order within 60 days",
       "difficulty": "Hard",
-      "tables": ["customers", "orders"],
-      "prompt": "For each signup month, count customers who placed at least two orders within 60 days of signup. Return cohort size, repeat-customer count, and repeat rate percentage.",
+      "tables": [
+        "customers",
+        "orders"
+      ],
       "hint": "Filter orders to the first 60 days, count per customer, then aggregate customers back to signup month.",
-      "solution_sql": "WITH eligible_orders AS (\n  SELECT c.customer_id, strftime('%Y-%m', c.signup_date) AS cohort_month, o.order_id\n  FROM customers AS c\n  JOIN orders AS o ON o.customer_id = c.customer_id\n    AND julianday(o.order_date) >= julianday(c.signup_date)\n    AND julianday(o.order_date) < julianday(c.signup_date) + 60\n), repeat_customers AS (\n  SELECT cohort_month, customer_id, COUNT(*) AS order_count\n  FROM eligible_orders\n  GROUP BY cohort_month, customer_id\n), cohort_sizes AS (\n  SELECT strftime('%Y-%m', signup_date) AS cohort_month, COUNT(*) AS cohort_size\n  FROM customers\n  GROUP BY strftime('%Y-%m', signup_date)\n), cohort_repeats AS (\n  SELECT cohort_month, SUM(CASE WHEN order_count >= 2 THEN 1 ELSE 0 END) AS repeat_customers\n  FROM repeat_customers\n  GROUP BY cohort_month\n)\nSELECT c.cohort_month, c.cohort_size, COALESCE(r.repeat_customers, 0) AS repeat_customers,\n       ROUND(100.0 * COALESCE(r.repeat_customers, 0) / c.cohort_size, 2) AS repeat_rate_percent\nFROM cohort_sizes AS c\nLEFT JOIN cohort_repeats AS r ON r.cohort_month = c.cohort_month\nORDER BY c.cohort_month;"
+      "solution_sql": "WITH eligible_orders AS (\n  SELECT c.customer_id, strftime('%Y-%m', c.signup_date) AS cohort_month, o.order_id\n  FROM customers AS c\n  JOIN orders AS o ON o.customer_id = c.customer_id\n    AND julianday(o.order_date) >= julianday(c.signup_date)\n    AND julianday(o.order_date) < julianday(c.signup_date) + 60\n), repeat_customers AS (\n  SELECT cohort_month, customer_id, COUNT(*) AS order_count\n  FROM eligible_orders\n  GROUP BY cohort_month, customer_id\n), cohort_sizes AS (\n  SELECT strftime('%Y-%m', signup_date) AS cohort_month, COUNT(*) AS cohort_size\n  FROM customers\n  GROUP BY strftime('%Y-%m', signup_date)\n), cohort_repeats AS (\n  SELECT cohort_month, SUM(CASE WHEN order_count >= 2 THEN 1 ELSE 0 END) AS repeat_customers\n  FROM repeat_customers\n  GROUP BY cohort_month\n)\nSELECT c.cohort_month, c.cohort_size, COALESCE(r.repeat_customers, 0) AS repeat_customers,\n       ROUND(100.0 * COALESCE(r.repeat_customers, 0) / c.cohort_size, 2) AS repeat_rate_percent\nFROM cohort_sizes AS c\nLEFT JOIN cohort_repeats AS r ON r.cohort_month = c.cohort_month\nORDER BY c.cohort_month;",
+      "description": "For each signup month, count customers who placed at least two orders within 60 days of signup. Return cohort size, repeat-customer count, and repeat rate percentage."
     },
     {
       "id": "querio-sql-045",
       "topic": "Time-series analysis",
       "title": "Monthly payment totals by method",
       "difficulty": "Medium",
-      "tables": ["payments"],
-      "prompt": "For each payment month, report the total amount and the number of payments for each payment method. Sort by month and method.",
+      "tables": [
+        "payments"
+      ],
       "hint": "Group by strftime('%Y-%m', payment_date) and method.",
-      "solution_sql": "SELECT strftime('%Y-%m', payment_date) AS payment_month, method,\n       COUNT(*) AS payment_count, ROUND(SUM(amount), 2) AS total_amount\nFROM payments\nGROUP BY strftime('%Y-%m', payment_date), method\nORDER BY payment_month, method;"
+      "solution_sql": "SELECT strftime('%Y-%m', payment_date) AS payment_month, method,\n       COUNT(*) AS payment_count, ROUND(SUM(amount), 2) AS total_amount\nFROM payments\nGROUP BY strftime('%Y-%m', payment_date), method\nORDER BY payment_month, method;",
+      "description": "For each payment month, report the total amount and the number of payments for each payment method. Sort by month and method."
     },
     {
       "id": "querio-sql-046",
       "topic": "Time-series analysis",
       "title": "Daily click-through applications by product",
       "difficulty": "Medium",
-      "tables": ["clicks", "applications"],
-      "prompt": "For each product and click date, count clicks and distinct users who applied to that product on the same date. Return only product-date groups with at least one click.",
+      "tables": [
+        "clicks",
+        "applications"
+      ],
       "hint": "Aggregate clicks by product and date, and join applications on both product_id and matching date.",
-      "solution_sql": "WITH daily_clicks AS (\n  SELECT product_id, click_date, COUNT(*) AS click_count\n  FROM clicks\n  GROUP BY product_id, click_date\n), daily_applications AS (\n  SELECT product_id, app_date, COUNT(DISTINCT user_id) AS applicant_count\n  FROM applications\n  GROUP BY product_id, app_date\n)\nSELECT c.product_id, c.click_date, c.click_count, COALESCE(a.applicant_count, 0) AS same_day_applicants\nFROM daily_clicks AS c\nLEFT JOIN daily_applications AS a ON a.product_id = c.product_id AND a.app_date = c.click_date\nORDER BY c.product_id, c.click_date;"
+      "solution_sql": "WITH daily_clicks AS (\n  SELECT product_id, click_date, COUNT(*) AS click_count\n  FROM clicks\n  GROUP BY product_id, click_date\n), daily_applications AS (\n  SELECT product_id, app_date, COUNT(DISTINCT user_id) AS applicant_count\n  FROM applications\n  GROUP BY product_id, app_date\n)\nSELECT c.product_id, c.click_date, c.click_count, COALESCE(a.applicant_count, 0) AS same_day_applicants\nFROM daily_clicks AS c\nLEFT JOIN daily_applications AS a ON a.product_id = c.product_id AND a.app_date = c.click_date\nORDER BY c.product_id, c.click_date;",
+      "description": "For each product and click date, count clicks and distinct users who applied to that product on the same date. Return only product-date groups with at least one click."
     },
     {
       "id": "querio-sql-047",
       "topic": "Time-series analysis",
       "title": "Monthly payments and month-over-month change",
       "difficulty": "Hard",
-      "tables": ["payments"],
-      "prompt": "Aggregate payments by month and calculate the absolute and percentage change from the previous month that has payment activity. Keep the earliest month with NULL change values.",
+      "tables": [
+        "payments"
+      ],
       "hint": "Group by month first, then use LAG on the monthly totals.",
-      "solution_sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', payment_date) AS payment_month, SUM(amount) AS total_amount\n  FROM payments\n  GROUP BY strftime('%Y-%m', payment_date)\n), compared AS (\n  SELECT payment_month, total_amount,\n         LAG(total_amount) OVER (ORDER BY payment_month) AS previous_amount\n  FROM monthly\n)\nSELECT payment_month, ROUND(total_amount, 2) AS total_amount,\n       ROUND(total_amount - previous_amount, 2) AS amount_change,\n       ROUND(100.0 * (total_amount - previous_amount) / NULLIF(previous_amount, 0), 2) AS percent_change\nFROM compared\nORDER BY payment_month;"
+      "solution_sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', payment_date) AS payment_month, SUM(amount) AS total_amount\n  FROM payments\n  GROUP BY strftime('%Y-%m', payment_date)\n), compared AS (\n  SELECT payment_month, total_amount,\n         LAG(total_amount) OVER (ORDER BY payment_month) AS previous_amount\n  FROM monthly\n)\nSELECT payment_month, ROUND(total_amount, 2) AS total_amount,\n       ROUND(total_amount - previous_amount, 2) AS amount_change,\n       ROUND(100.0 * (total_amount - previous_amount) / NULLIF(previous_amount, 0), 2) AS percent_change\nFROM compared\nORDER BY payment_month;",
+      "description": "Aggregate payments by month and calculate the absolute and percentage change from the previous month that has payment activity. Keep the earliest month with NULL change values.",
+      "notes": [
+        "A NULL value means the value is missing; handle it as the prompt specifies."
+      ]
     },
     {
       "id": "querio-sql-048",
       "topic": "Time-series analysis",
       "title": "Products with consecutive monthly click growth",
       "difficulty": "Hard",
-      "tables": ["clicks"],
-      "prompt": "Find product IDs whose click count increased in three consecutive calendar months. Return the three months and their counts for each qualifying product.",
+      "tables": [
+        "clicks"
+      ],
       "hint": "Aggregate clicks per product-month, calculate a numeric month key, then use LAG twice and require both month gaps to equal one.",
-      "solution_sql": "WITH monthly AS (\n  SELECT product_id, strftime('%Y-%m', click_date) AS click_month,\n         CAST(strftime('%Y', click_date) AS INTEGER) * 12 + CAST(strftime('%m', click_date) AS INTEGER) AS month_number,\n         COUNT(*) AS clicks\n  FROM clicks\n  GROUP BY product_id, strftime('%Y-%m', click_date)\n), compared AS (\n  SELECT product_id, click_month, month_number, clicks,\n         LAG(clicks, 1) OVER (PARTITION BY product_id ORDER BY month_number) AS previous_clicks,\n         LAG(clicks, 2) OVER (PARTITION BY product_id ORDER BY month_number) AS two_months_ago_clicks,\n         LAG(month_number, 1) OVER (PARTITION BY product_id ORDER BY month_number) AS previous_month_number,\n         LAG(month_number, 2) OVER (PARTITION BY product_id ORDER BY month_number) AS two_months_ago_number,\n         LAG(click_month, 2) OVER (PARTITION BY product_id ORDER BY month_number) AS first_month\n  FROM monthly\n)\nSELECT product_id, first_month, click_month AS third_month, two_months_ago_clicks AS first_month_clicks,\n       previous_clicks AS second_month_clicks, clicks AS third_month_clicks\nFROM compared\nWHERE previous_month_number = month_number - 1 AND two_months_ago_number = month_number - 2\n  AND two_months_ago_clicks < previous_clicks AND previous_clicks < clicks\nORDER BY product_id, third_month;"
+      "solution_sql": "WITH monthly AS (\n  SELECT product_id, strftime('%Y-%m', click_date) AS click_month,\n         CAST(strftime('%Y', click_date) AS INTEGER) * 12 + CAST(strftime('%m', click_date) AS INTEGER) AS month_number,\n         COUNT(*) AS clicks\n  FROM clicks\n  GROUP BY product_id, strftime('%Y-%m', click_date)\n), compared AS (\n  SELECT product_id, click_month, month_number, clicks,\n         LAG(clicks, 1) OVER (PARTITION BY product_id ORDER BY month_number) AS previous_clicks,\n         LAG(clicks, 2) OVER (PARTITION BY product_id ORDER BY month_number) AS two_months_ago_clicks,\n         LAG(month_number, 1) OVER (PARTITION BY product_id ORDER BY month_number) AS previous_month_number,\n         LAG(month_number, 2) OVER (PARTITION BY product_id ORDER BY month_number) AS two_months_ago_number,\n         LAG(click_month, 2) OVER (PARTITION BY product_id ORDER BY month_number) AS first_month\n  FROM monthly\n)\nSELECT product_id, first_month, click_month AS third_month, two_months_ago_clicks AS first_month_clicks,\n       previous_clicks AS second_month_clicks, clicks AS third_month_clicks\nFROM compared\nWHERE previous_month_number = month_number - 1 AND two_months_ago_number = month_number - 2\n  AND two_months_ago_clicks < previous_clicks AND previous_clicks < clicks\nORDER BY product_id, third_month;",
+      "description": "Find product IDs whose click count increased in three consecutive calendar months. Return the three months and their counts for each qualifying product."
     },
     {
       "id": "querio-sql-049",
       "topic": "Self-joins",
       "title": "Employees and their managers",
       "difficulty": "Medium",
-      "tables": ["employees"],
-      "prompt": "List employees who have a manager, including employee name, manager name, employee salary, and manager salary. Exclude employees whose manager_id does not match an employee row.",
+      "tables": [
+        "employees"
+      ],
       "hint": "Join employees to itself: the manager_id points to another employee's emp_id.",
-      "solution_sql": "SELECT e.emp_id, e.name AS employee_name, m.name AS manager_name,\n       e.salary AS employee_salary, m.salary AS manager_salary\nFROM employees AS e\nJOIN employees AS m ON m.emp_id = e.manager_id\nORDER BY m.emp_id, e.emp_id;"
+      "solution_sql": "SELECT e.emp_id, e.name AS employee_name, m.name AS manager_name,\n       e.salary AS employee_salary, m.salary AS manager_salary\nFROM employees AS e\nJOIN employees AS m ON m.emp_id = e.manager_id\nORDER BY m.emp_id, e.emp_id;",
+      "description": "List employees who have a manager, including employee name, manager name, employee salary, and manager salary. Exclude employees whose manager_id does not match an employee row."
     },
     {
       "id": "querio-sql-050",
       "topic": "Self-joins",
       "title": "Employees hired in the same year",
       "difficulty": "Medium",
-      "tables": ["employees", "departments"],
-      "prompt": "Find pairs of employees in the same department who were hired in the same calendar year. Return department name, both employee IDs and names, and the shared hire year. Show each pair once.",
+      "tables": [
+        "employees",
+        "departments"
+      ],
       "hint": "Self-join employees on department and strftime('%Y', hire_date), and use the lower employee ID on one side to avoid mirrored pairs.",
-      "solution_sql": "SELECT d.department_name, e1.emp_id AS employee_id_1, e1.name AS employee_1,\n       e2.emp_id AS employee_id_2, e2.name AS employee_2, strftime('%Y', e1.hire_date) AS hire_year\nFROM employees AS e1\nJOIN employees AS e2 ON e2.department_id = e1.department_id\n  AND strftime('%Y', e2.hire_date) = strftime('%Y', e1.hire_date) AND e1.emp_id < e2.emp_id\nJOIN departments AS d ON d.department_id = e1.department_id\nORDER BY d.department_name, hire_year, e1.emp_id, e2.emp_id;"
+      "solution_sql": "SELECT d.department_name, e1.emp_id AS employee_id_1, e1.name AS employee_1,\n       e2.emp_id AS employee_id_2, e2.name AS employee_2, strftime('%Y', e1.hire_date) AS hire_year\nFROM employees AS e1\nJOIN employees AS e2 ON e2.department_id = e1.department_id\n  AND strftime('%Y', e2.hire_date) = strftime('%Y', e1.hire_date) AND e1.emp_id < e2.emp_id\nJOIN departments AS d ON d.department_id = e1.department_id\nORDER BY d.department_name, hire_year, e1.emp_id, e2.emp_id;",
+      "description": "Find pairs of employees in the same department who were hired in the same calendar year. Return department name, both employee IDs and names, and the shared hire year. Show each pair once."
     },
     {
       "id": "querio-sql-051",
       "topic": "Self-joins",
       "title": "Employees paid more than their manager",
       "difficulty": "Hard",
-      "tables": ["employees", "departments"],
-      "prompt": "Return employees who earn more than their direct manager and whose salary is also above their department average. Show the employee, manager, salary, and department average.",
+      "tables": [
+        "employees",
+        "departments"
+      ],
       "hint": "Join employees to their manager, then compare employee salary with a windowed department average in a CTE.",
-      "solution_sql": "WITH department_pay AS (\n  SELECT emp_id, name, department_id, manager_id, salary,\n         AVG(salary) OVER (PARTITION BY department_id) AS department_average\n  FROM employees\n)\nSELECT e.emp_id, e.name, m.name AS manager_name, d.department_name, e.salary,\n       ROUND(e.department_average, 2) AS department_average\nFROM department_pay AS e\nJOIN employees AS m ON m.emp_id = e.manager_id\nJOIN departments AS d ON d.department_id = e.department_id\nWHERE e.salary > m.salary AND e.salary > e.department_average\nORDER BY d.department_name, e.salary DESC, e.emp_id;"
+      "solution_sql": "WITH department_pay AS (\n  SELECT emp_id, name, department_id, manager_id, salary,\n         AVG(salary) OVER (PARTITION BY department_id) AS department_average\n  FROM employees\n)\nSELECT e.emp_id, e.name, m.name AS manager_name, d.department_name, e.salary,\n       ROUND(e.department_average, 2) AS department_average\nFROM department_pay AS e\nJOIN employees AS m ON m.emp_id = e.manager_id\nJOIN departments AS d ON d.department_id = e.department_id\nWHERE e.salary > m.salary AND e.salary > e.department_average\nORDER BY d.department_name, e.salary DESC, e.emp_id;",
+      "description": "Return employees who earn more than their direct manager and whose salary is also above their department average. Show the employee, manager, salary, and department average."
     },
     {
       "id": "querio-sql-052",
       "topic": "Self-joins",
       "title": "Pairs of colleagues with similar salaries",
       "difficulty": "Hard",
-      "tables": ["employees"],
-      "prompt": "Find unique pairs of employees in the same department whose salaries differ by no more than 5% of the lower salary. Return both employees and the absolute salary difference.",
+      "tables": [
+        "employees"
+      ],
       "hint": "Use a self-join, require employee_id_1 < employee_id_2, and compare the difference with 5% of the lower salary.",
-      "solution_sql": "SELECT e1.department_id, e1.emp_id AS employee_id_1, e1.name AS employee_1, e1.salary AS salary_1,\n       e2.emp_id AS employee_id_2, e2.name AS employee_2, e2.salary AS salary_2,\n       ABS(e1.salary - e2.salary) AS salary_difference\nFROM employees AS e1\nJOIN employees AS e2 ON e2.department_id = e1.department_id AND e1.emp_id < e2.emp_id\nWHERE ABS(e1.salary - e2.salary) <= 0.05 * MIN(e1.salary, e2.salary)\nORDER BY e1.department_id, e1.emp_id, e2.emp_id;"
+      "solution_sql": "SELECT e1.department_id, e1.emp_id AS employee_id_1, e1.name AS employee_1, e1.salary AS salary_1,\n       e2.emp_id AS employee_id_2, e2.name AS employee_2, e2.salary AS salary_2,\n       ABS(e1.salary - e2.salary) AS salary_difference\nFROM employees AS e1\nJOIN employees AS e2 ON e2.department_id = e1.department_id AND e1.emp_id < e2.emp_id\nWHERE ABS(e1.salary - e2.salary) <= 0.05 * MIN(e1.salary, e2.salary)\nORDER BY e1.department_id, e1.emp_id, e2.emp_id;",
+      "description": "Find unique pairs of employees in the same department whose salaries differ by no more than 5% of the lower salary. Return both employees and the absolute salary difference."
     },
     {
       "id": "querio-sql-053",
       "topic": "CTEs and window functions",
       "title": "Latest salary record per employee",
       "difficulty": "Medium",
-      "tables": ["salary_history"],
-      "prompt": "Return the latest salary change for each employee, including old salary, new salary, and change date. Break same-day ties by highest history ID.",
+      "tables": [
+        "salary_history"
+      ],
       "hint": "Rank salary_history rows by change_date and hist_id descending within each employee.",
-      "solution_sql": "WITH ranked AS (\n  SELECT emp_id, hist_id, change_date, old_salary, new_salary,\n         ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY change_date DESC, hist_id DESC) AS position\n  FROM salary_history\n)\nSELECT emp_id, hist_id, change_date, old_salary, new_salary,\n       ROUND(new_salary - old_salary, 2) AS salary_change\nFROM ranked\nWHERE position = 1\nORDER BY emp_id;"
+      "solution_sql": "WITH ranked AS (\n  SELECT emp_id, hist_id, change_date, old_salary, new_salary,\n         ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY change_date DESC, hist_id DESC) AS position\n  FROM salary_history\n)\nSELECT emp_id, hist_id, change_date, old_salary, new_salary,\n       ROUND(new_salary - old_salary, 2) AS salary_change\nFROM ranked\nWHERE position = 1\nORDER BY emp_id;",
+      "description": "Return the latest salary change for each employee, including old salary, new salary, and change date. Break same-day ties by highest history ID."
     },
     {
       "id": "querio-sql-054",
       "topic": "CTEs and window functions",
       "title": "Latest booking for each room",
       "difficulty": "Medium",
-      "tables": ["bookings"],
-      "prompt": "Find the most recently starting booking for each room. Return room ID, booking ID, start date, and end date.",
+      "tables": [
+        "bookings"
+      ],
       "hint": "Use ROW_NUMBER partitioned by room and order by start_date descending, then booking_id descending.",
-      "solution_sql": "WITH ranked AS (\n  SELECT room_id, booking_id, start_date, end_date,\n         ROW_NUMBER() OVER (PARTITION BY room_id ORDER BY start_date DESC, booking_id DESC) AS position\n  FROM bookings\n)\nSELECT room_id, booking_id, start_date, end_date\nFROM ranked\nWHERE position = 1\nORDER BY room_id;"
+      "solution_sql": "WITH ranked AS (\n  SELECT room_id, booking_id, start_date, end_date,\n         ROW_NUMBER() OVER (PARTITION BY room_id ORDER BY start_date DESC, booking_id DESC) AS position\n  FROM bookings\n)\nSELECT room_id, booking_id, start_date, end_date\nFROM ranked\nWHERE position = 1\nORDER BY room_id;",
+      "description": "Find the most recently starting booking for each room. Return room ID, booking ID, start date, and end date."
     },
     {
       "id": "querio-sql-055",
       "topic": "CTEs and window functions",
       "title": "Largest salary raise per department",
       "difficulty": "Hard",
-      "tables": ["salary_history", "employees", "departments"],
-      "prompt": "For each department, return the employee with the largest absolute salary increase in salary_history. Include old salary, new salary, increase, and change date. Preserve ties.",
+      "tables": [
+        "salary_history",
+        "employees",
+        "departments"
+      ],
       "hint": "Calculate increase and use RANK by increase descending within department; join employees and departments before ranking.",
-      "solution_sql": "WITH increases AS (\n  SELECT d.department_id, d.department_name, e.emp_id, e.name, h.hist_id, h.change_date,\n         h.old_salary, h.new_salary, h.new_salary - h.old_salary AS increase\n  FROM salary_history AS h\n  JOIN employees AS e ON e.emp_id = h.emp_id\n  JOIN departments AS d ON d.department_id = e.department_id\n), ranked AS (\n  SELECT *, RANK() OVER (PARTITION BY department_id ORDER BY increase DESC) AS position\n  FROM increases\n)\nSELECT department_name, emp_id, name, hist_id, change_date, old_salary, new_salary, increase\nFROM ranked\nWHERE position = 1\nORDER BY department_name, emp_id;"
+      "solution_sql": "WITH increases AS (\n  SELECT d.department_id, d.department_name, e.emp_id, e.name, h.hist_id, h.change_date,\n         h.old_salary, h.new_salary, h.new_salary - h.old_salary AS increase\n  FROM salary_history AS h\n  JOIN employees AS e ON e.emp_id = h.emp_id\n  JOIN departments AS d ON d.department_id = e.department_id\n), ranked AS (\n  SELECT *, RANK() OVER (PARTITION BY department_id ORDER BY increase DESC) AS position\n  FROM increases\n)\nSELECT department_name, emp_id, name, hist_id, change_date, old_salary, new_salary, increase\nFROM ranked\nWHERE position = 1\nORDER BY department_name, emp_id;",
+      "description": "For each department, return the employee with the largest absolute salary increase in salary_history. Include old salary, new salary, increase, and change date. Preserve ties."
     },
     {
       "id": "querio-sql-056",
       "topic": "CTEs and window functions",
       "title": "Employees with back-to-back salary increases",
       "difficulty": "Hard",
-      "tables": ["salary_history", "employees"],
-      "prompt": "Find employees whose two most recent salary-history records both show an increase. Return the employee, the two change dates, and the two raise amounts.",
+      "tables": [
+        "salary_history",
+        "employees"
+      ],
       "hint": "Order salary changes per employee, compare new_salary with old_salary on the two newest records, and keep employees with two records.",
-      "solution_sql": "WITH ranked AS (\n  SELECT emp_id, hist_id, change_date, old_salary, new_salary,\n         ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY change_date DESC, hist_id DESC) AS position\n  FROM salary_history\n), latest_two AS (\n  SELECT emp_id,\n         MAX(CASE WHEN position = 1 THEN change_date END) AS latest_change_date,\n         MAX(CASE WHEN position = 1 THEN new_salary - old_salary END) AS latest_raise,\n         MAX(CASE WHEN position = 2 THEN change_date END) AS previous_change_date,\n         MAX(CASE WHEN position = 2 THEN new_salary - old_salary END) AS previous_raise,\n         COUNT(*) AS record_count\n  FROM ranked\n  WHERE position <= 2\n  GROUP BY emp_id\n)\nSELECT e.emp_id, e.name, previous_change_date, previous_raise, latest_change_date, latest_raise\nFROM latest_two AS l\nJOIN employees AS e ON e.emp_id = l.emp_id\nWHERE record_count = 2 AND previous_raise > 0 AND latest_raise > 0\nORDER BY e.emp_id;"
+      "solution_sql": "WITH ranked AS (\n  SELECT emp_id, hist_id, change_date, old_salary, new_salary,\n         ROW_NUMBER() OVER (PARTITION BY emp_id ORDER BY change_date DESC, hist_id DESC) AS position\n  FROM salary_history\n), latest_two AS (\n  SELECT emp_id,\n         MAX(CASE WHEN position = 1 THEN change_date END) AS latest_change_date,\n         MAX(CASE WHEN position = 1 THEN new_salary - old_salary END) AS latest_raise,\n         MAX(CASE WHEN position = 2 THEN change_date END) AS previous_change_date,\n         MAX(CASE WHEN position = 2 THEN new_salary - old_salary END) AS previous_raise,\n         COUNT(*) AS record_count\n  FROM ranked\n  WHERE position <= 2\n  GROUP BY emp_id\n)\nSELECT e.emp_id, e.name, previous_change_date, previous_raise, latest_change_date, latest_raise\nFROM latest_two AS l\nJOIN employees AS e ON e.emp_id = l.emp_id\nWHERE record_count = 2 AND previous_raise > 0 AND latest_raise > 0\nORDER BY e.emp_id;",
+      "description": "Find employees whose two most recent salary-history records both show an increase. Return the employee, the two change dates, and the two raise amounts."
     },
     {
       "id": "querio-sql-057",
       "topic": "Gaps and islands",
       "title": "Users with two consecutive login days",
       "difficulty": "Medium",
-      "tables": ["logins"],
-      "prompt": "Return users who logged in on at least two consecutive calendar dates. Treat multiple logins on one date as a single active day.",
+      "tables": [
+        "logins"
+      ],
       "hint": "Deduplicate user/date first, then use date(login_date, '-' || row_number || ' days') as the island key.",
-      "solution_sql": "WITH active_days AS (\n  SELECT DISTINCT user_id, date(login_date) AS login_day\n  FROM logins\n), numbered AS (\n  SELECT user_id, login_day,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_day) AS day_number\n  FROM active_days\n), islands AS (\n  SELECT user_id, date(login_day, '-' || day_number || ' days') AS island_key, COUNT(*) AS streak_days\n  FROM numbered\n  GROUP BY user_id, date(login_day, '-' || day_number || ' days')\n)\nSELECT DISTINCT user_id\nFROM islands\nWHERE streak_days >= 2\nORDER BY user_id;"
+      "solution_sql": "WITH active_days AS (\n  SELECT DISTINCT user_id, date(login_date) AS login_day\n  FROM logins\n), numbered AS (\n  SELECT user_id, login_day,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_day) AS day_number\n  FROM active_days\n), islands AS (\n  SELECT user_id, date(login_day, '-' || day_number || ' days') AS island_key, COUNT(*) AS streak_days\n  FROM numbered\n  GROUP BY user_id, date(login_day, '-' || day_number || ' days')\n)\nSELECT DISTINCT user_id\nFROM islands\nWHERE streak_days >= 2\nORDER BY user_id;",
+      "description": "Return users who logged in on at least two consecutive calendar dates. Treat multiple logins on one date as a single active day."
     },
     {
       "id": "querio-sql-058",
       "topic": "Gaps and islands",
       "title": "Consecutive monthly order streaks",
       "difficulty": "Medium",
-      "tables": ["orders"],
-      "prompt": "Find customers with orders in at least three consecutive calendar months. Count a month once even if a customer placed multiple orders that month.",
+      "tables": [
+        "orders"
+      ],
       "hint": "Deduplicate customer-month rows, assign row numbers, and group months that share the same month-number minus row-number key.",
-      "solution_sql": "WITH active_months AS (\n  SELECT DISTINCT customer_id, strftime('%Y-%m', order_date) AS order_month,\n         CAST(strftime('%Y', order_date) AS INTEGER) * 12 + CAST(strftime('%m', order_date) AS INTEGER) AS month_number\n  FROM orders\n), numbered AS (\n  SELECT customer_id, order_month, month_number,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY month_number) AS month_rank\n  FROM active_months\n), streaks AS (\n  SELECT customer_id, MIN(order_month) AS streak_start, MAX(order_month) AS streak_end, COUNT(*) AS consecutive_months\n  FROM numbered\n  GROUP BY customer_id, month_number - month_rank\n)\nSELECT customer_id, streak_start, streak_end, consecutive_months\nFROM streaks\nWHERE consecutive_months >= 3\nORDER BY customer_id, streak_start;"
+      "solution_sql": "WITH active_months AS (\n  SELECT DISTINCT customer_id, strftime('%Y-%m', order_date) AS order_month,\n         CAST(strftime('%Y', order_date) AS INTEGER) * 12 + CAST(strftime('%m', order_date) AS INTEGER) AS month_number\n  FROM orders\n), numbered AS (\n  SELECT customer_id, order_month, month_number,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY month_number) AS month_rank\n  FROM active_months\n), streaks AS (\n  SELECT customer_id, MIN(order_month) AS streak_start, MAX(order_month) AS streak_end, COUNT(*) AS consecutive_months\n  FROM numbered\n  GROUP BY customer_id, month_number - month_rank\n)\nSELECT customer_id, streak_start, streak_end, consecutive_months\nFROM streaks\nWHERE consecutive_months >= 3\nORDER BY customer_id, streak_start;",
+      "description": "Find customers with orders in at least three consecutive calendar months. Count a month once even if a customer placed multiple orders that month."
     },
     {
       "id": "querio-sql-059",
       "topic": "Gaps and islands",
       "title": "Longest login streak per user",
       "difficulty": "Hard",
-      "tables": ["logins"],
-      "prompt": "For every user, return their longest streak of consecutive login dates, along with the streak's start and end date. Return all streaks tied for longest.",
+      "tables": [
+        "logins"
+      ],
       "hint": "Deduplicate dates, build islands with ROW_NUMBER, then use RANK over streak length per user.",
-      "solution_sql": "WITH active_days AS (\n  SELECT DISTINCT user_id, date(login_date) AS login_day FROM logins\n), numbered AS (\n  SELECT user_id, login_day, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_day) AS day_number\n  FROM active_days\n), islands AS (\n  SELECT user_id, MIN(login_day) AS streak_start, MAX(login_day) AS streak_end, COUNT(*) AS streak_days\n  FROM numbered\n  GROUP BY user_id, date(login_day, '-' || day_number || ' days')\n), ranked AS (\n  SELECT user_id, streak_start, streak_end, streak_days,\n         RANK() OVER (PARTITION BY user_id ORDER BY streak_days DESC) AS position\n  FROM islands\n)\nSELECT user_id, streak_start, streak_end, streak_days\nFROM ranked\nWHERE position = 1\nORDER BY user_id, streak_start;"
+      "solution_sql": "WITH active_days AS (\n  SELECT DISTINCT user_id, date(login_date) AS login_day FROM logins\n), numbered AS (\n  SELECT user_id, login_day, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_day) AS day_number\n  FROM active_days\n), islands AS (\n  SELECT user_id, MIN(login_day) AS streak_start, MAX(login_day) AS streak_end, COUNT(*) AS streak_days\n  FROM numbered\n  GROUP BY user_id, date(login_day, '-' || day_number || ' days')\n), ranked AS (\n  SELECT user_id, streak_start, streak_end, streak_days,\n         RANK() OVER (PARTITION BY user_id ORDER BY streak_days DESC) AS position\n  FROM islands\n)\nSELECT user_id, streak_start, streak_end, streak_days\nFROM ranked\nWHERE position = 1\nORDER BY user_id, streak_start;",
+      "description": "For every user, return their longest streak of consecutive login dates, along with the streak's start and end date. Return all streaks tied for longest."
     },
     {
       "id": "querio-sql-060",
       "topic": "Gaps and islands",
       "title": "Longest transaction-date streak per account",
       "difficulty": "Hard",
-      "tables": ["transactions"],
-      "prompt": "For each account, find the longest streak of consecutive calendar dates with at least one transaction. Multiple transactions on the same date count as one active date. Preserve tied longest streaks.",
+      "tables": [
+        "transactions"
+      ],
       "hint": "Deduplicate account/date rows, form consecutive-date islands, and rank island lengths per account.",
-      "solution_sql": "WITH active_days AS (\n  SELECT DISTINCT account_id, date(transaction_date) AS transaction_day FROM transactions\n), numbered AS (\n  SELECT account_id, transaction_day,\n         ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY transaction_day) AS day_number\n  FROM active_days\n), islands AS (\n  SELECT account_id, MIN(transaction_day) AS streak_start, MAX(transaction_day) AS streak_end, COUNT(*) AS streak_days\n  FROM numbered\n  GROUP BY account_id, date(transaction_day, '-' || day_number || ' days')\n), ranked AS (\n  SELECT account_id, streak_start, streak_end, streak_days,\n         RANK() OVER (PARTITION BY account_id ORDER BY streak_days DESC) AS position\n  FROM islands\n)\nSELECT account_id, streak_start, streak_end, streak_days\nFROM ranked\nWHERE position = 1\nORDER BY account_id, streak_start;"
+      "solution_sql": "WITH active_days AS (\n  SELECT DISTINCT account_id, date(transaction_date) AS transaction_day FROM transactions\n), numbered AS (\n  SELECT account_id, transaction_day,\n         ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY transaction_day) AS day_number\n  FROM active_days\n), islands AS (\n  SELECT account_id, MIN(transaction_day) AS streak_start, MAX(transaction_day) AS streak_end, COUNT(*) AS streak_days\n  FROM numbered\n  GROUP BY account_id, date(transaction_day, '-' || day_number || ' days')\n), ranked AS (\n  SELECT account_id, streak_start, streak_end, streak_days,\n         RANK() OVER (PARTITION BY account_id ORDER BY streak_days DESC) AS position\n  FROM islands\n)\nSELECT account_id, streak_start, streak_end, streak_days\nFROM ranked\nWHERE position = 1\nORDER BY account_id, streak_start;",
+      "description": "For each account, find the longest streak of consecutive calendar dates with at least one transaction. Multiple transactions on the same date count as one active date. Preserve tied longest streaks."
     }
   ]
 }

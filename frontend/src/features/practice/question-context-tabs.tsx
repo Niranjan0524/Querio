@@ -3,7 +3,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { LoadingState } from "@/components/loading-state";
 import type { DatasetTableGroup, ReferenceQuestion } from "@/lib/content";
-import type { DatabaseSchema } from "./sql-worker-protocol";
+import type { DatabaseSchema, InputTablePreview } from "./sql-worker-protocol";
 import type { ExpectedOutputState } from "./workspace-panels";
 import { QuestionPanel } from "./workspace-panels";
 
@@ -108,9 +108,11 @@ interface QuestionContextTabsProps {
   expected: ExpectedOutputState;
   groups: DatasetTableGroup[];
   schema: DatabaseSchema;
+  tablePreviews: Record<string, InputTablePreview>;
+  previewsLoading: boolean;
 }
 
-export function QuestionContextTabs({ question, expected, groups, schema }: QuestionContextTabsProps) {
+export function QuestionContextTabs({ question, expected, groups, schema, tablePreviews, previewsLoading }: QuestionContextTabsProps) {
   const [selectedTab, setSelectedTab] = useState<ContextTab>("description");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const questionId = safeId(question.id);
@@ -136,7 +138,7 @@ export function QuestionContextTabs({ question, expected, groups, schema }: Ques
     </div>
     <div className="question-context-panels">
       <div className="question-context-content" id={`${questionId}-panel-description`} role="tabpanel" aria-labelledby={`${questionId}-tab-description`} tabIndex={0} hidden={selectedTab !== "description"}>
-        <QuestionPanel question={question} expected={expected} showHint={false} />
+        <QuestionPanel question={question} expected={expected} showHint={false} tablePreviews={tablePreviews} previewsLoading={previewsLoading} />
       </div>
       <div className="question-context-content" id={`${questionId}-panel-schema`} role="tabpanel" aria-labelledby={`${questionId}-tab-schema`} tabIndex={0} hidden={selectedTab !== "schema"}>
         <SchemaPanel groups={groups} schema={schema} />

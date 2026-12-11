@@ -101,7 +101,7 @@ function validateCompanyQuery(question) {
 }
 
 function validateCuratedQuery(question) {
-  if (!question.id || !question.title || !question.topic || !question.prompt || !question.hint) {
+  if (!question.id || !question.title || !question.topic || !question.description || !question.hint) {
     throw new Error(`${question.id || "A curated question"} is missing required copy or identifiers.`);
   }
   if (!Array.isArray(question.tables) || question.tables.length === 0 || question.tables.some((table) => !availableCompanyTables.has(table))) {
@@ -130,7 +130,20 @@ function validateCuratedQuery(question) {
   }
 }
 
+function validateQuestionContent(question, label, requireTables = false) {
+  if (!question.id || !question.title || !question.topic || !question.description?.trim() || !question.hint) {
+    throw new Error(`${question.id || label} is missing required question content.`);
+  }
+  if (!Array.isArray(question.tables) || (requireTables && question.tables.length === 0) || question.tables.some((table) => !availableCompanyTables.has(table))) {
+    throw new Error(`${question.id} declares a table that is missing from the practice database.`);
+  }
+  if (question.notes !== undefined && (!Array.isArray(question.notes) || question.notes.some((note) => typeof note !== "string" || !note.trim()))) {
+    throw new Error(`${question.id} has invalid notes; notes must be a list of non-empty strings.`);
+  }
+}
+
 try {
+  for (const question of questionBank.questions) validateQuestionContent(question, "A reference question");
   for (const question of companyQuestionBank.questions) {
     if (uniqueCompanyQuestionIds.has(question.id)) {
       throw new Error(`Duplicate company question ID: ${question.id}`);
@@ -140,6 +153,7 @@ try {
       throw new Error(`${question.id} references unknown company ${question.company_id}.`);
     }
     companyCounts.set(question.company_id, companyCounts.get(question.company_id) + 1);
+    validateQuestionContent(question, "A company question", true);
     validateCompanyQuery(question);
   }
   for (const company of companyQuestionBank.companies) {
@@ -161,6 +175,7 @@ try {
     }
     curatedDifficultyCounts.set(question.difficulty, curatedDifficultyCounts.get(question.difficulty) + 1);
     curatedTopics.set(question.topic, (curatedTopics.get(question.topic) ?? 0) + 1);
+    validateQuestionContent(question, "A curated question", true);
     validateCuratedQuery(question);
   }
   if (curatedDifficultyCounts.get("Medium") !== 30 || curatedDifficultyCounts.get("Hard") !== 30) {
