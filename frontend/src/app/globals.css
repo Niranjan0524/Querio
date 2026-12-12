@@ -2748,12 +2748,12 @@ footer { font-size: 14px; }
 .application-shell .sidebar-is-closed .sidebar-open-button,
 .application-shell.sidebar-is-closed .sidebar-open-button { display: none; }
 .application-shell .sidebar-edge-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.application-shell.practice-workspace-shell .app-sidebar { position: fixed; top: 104px; bottom: 16px; left: 14px; width: 244px; height: auto; margin: 0; }
+.application-shell.practice-workspace-shell .app-sidebar { position: fixed; top: 104px; right: auto; bottom: auto; left: 14px; width: 244px; height: min(80vh, calc(100dvh - 120px)); min-height: 0; margin: 0; }
 .application-shell.practice-workspace-shell .app-sidebar.is-collapsed { width: 60px; }
 .practice-workspace-shell .app-sidebar-brand-row { display: none; }
 .practice-workspace-shell .app-sidebar-links { margin-top: 0; }
 .application-shell.practice-workspace-shell .topic-practice-page { padding-top: 104px; }
-.application-shell.practice-workspace-shell .ide-topbar { top: 12px; right: auto; left: 50%; width: min(calc(100vw - 48px), 1560px); min-height: 74px; margin: 0; padding: 0 clamp(16px, 2.2vw, 32px); transform: translateX(-50%); border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: 0 8px 28px color-mix(in srgb, var(--page) 28%, transparent); backdrop-filter: blur(14px); }
+.application-shell.practice-workspace-shell .ide-topbar { top: 12px; right: auto; left: 50%; width: min(calc(100vw - 64px), 1240px); min-height: 74px; margin: 0; padding: 0 clamp(16px, 2.2vw, 32px); transform: translateX(-50%); border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: 0 8px 28px color-mix(in srgb, var(--page) 28%, transparent); backdrop-filter: blur(14px); }
 .problem-solving-header-brand { min-width: 0; gap: 12px; }
 .problem-solving-header-brand .sidebar-open-button { display: none !important; }
 .application-shell .ide-topbar-actions { flex-direction: row; }
