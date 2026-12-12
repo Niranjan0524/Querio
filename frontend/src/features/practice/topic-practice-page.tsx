@@ -33,11 +33,11 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestions, initi
 
   return (
     <div className={`application-shell practice-workspace-shell${sidebarOpen ? " sidebar-is-open" : " sidebar-is-closed"}`}>
-      <CollapsibleSidebar active="practice" open={sidebarOpen} onToggle={() => setSidebarOpen(false)} />
+      <CollapsibleSidebar active="practice" open={sidebarOpen} onToggle={() => setSidebarOpen((value) => !value)} />
       {sidebarOpen && <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} tabIndex={-1} />}
       <main className="topic-practice-page">
       <nav className="ide-topbar" aria-label="Practice workspace navigation">
-        <div className="problem-solving-header-brand"><Brand />{sidebarOpen ? <button className="sidebar-close-button" type="button" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar" title="Close sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button> : <SidebarOpenButton onClick={() => setSidebarOpen(true)} />}</div>
+        <div className="problem-solving-header-brand"><Brand />{!sidebarOpen && <SidebarOpenButton onClick={() => setSidebarOpen(true)} />}</div>
         <div className="problem-solving-top-links"><a className="practice-topbar-topics" href="/practice" aria-label="All topics"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>All Topics</span><svg className="nav-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><a href="/dashboard"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20v-6M10 20V9M16 20V4M22 20H2"/></svg><span>Progress</span></a><LearnNavLink workspace /></div>
         <div className="ide-topbar-actions"><AccountActions /><ThemeToggle /></div><MobileNavigation />
       </nav>

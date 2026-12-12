@@ -30,21 +30,21 @@ export function CollapsibleSidebar({ active, open, onToggle }: { active: AppSect
   const activeId = active === "progress" && hash === "#bookmarks" ? "bookmarks" : active === "progress" && hash === "#streak" ? "streak" : active;
   const links = active === "practice" ? PRACTICE_LINKS : LINKS;
 
-  return <aside className="app-sidebar" aria-label="Main navigation" aria-hidden={!open}>
+  return <aside className={`app-sidebar${open ? "" : " is-collapsed"}`} id="primary-sidebar" aria-label="Main navigation">
     <div className="app-sidebar-brand-row">
-      <a className="brand" href="/" aria-label="Querio home" tabIndex={open ? 0 : -1}><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
-      <button className="sidebar-close-button" type="button" onClick={onToggle} aria-label="Close sidebar" title="Close sidebar" tabIndex={open ? 0 : -1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+      <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
     </div>
-    <nav className="app-sidebar-links">
+    <nav className="app-sidebar-links" id="primary-sidebar-nav">
       {links.map((link) => {
         const isActive = activeId === link.id;
-        return <a key={link.id} href={link.href} className={isActive ? "is-active" : undefined} aria-current={isActive ? active === link.id ? "page" : "location" : undefined} tabIndex={open ? 0 : -1}>
+        return <a key={link.id} href={link.href} title={link.label} className={isActive ? "is-active" : undefined} aria-current={isActive ? active === link.id ? "page" : "location" : undefined}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{link.icon}</svg><span>{link.label}</span>
       </a>;
       })}
-      <a href="/dashboard#streak" className={activeId === "streak" ? "is-active" : undefined} aria-current={activeId === "streak" ? "location" : undefined} tabIndex={open ? 0 : -1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5-4-7 0 3-2 4-2 4 0-5-3-8-5-10 0 5-3 7-3 12a7 7 0 0 0 7 8z"/><path d="M12 22a3 3 0 0 0 3-3c0-1.4-1-2.5-2-3.5 0 1.5-1 2-1 2s-1-2-2-2.5c0 1.5-1 2.5-1 4a3 3 0 0 0 3 3z"/></svg><span>Streak</span></a>
+      <a href="/dashboard#streak" title="Streak" className={activeId === "streak" ? "is-active" : undefined} aria-current={activeId === "streak" ? "location" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5-4-7 0 3-2 4-2 4 0-5-3-8-5-10 0 5-3 7-3 12a7 7 0 0 0 7 8z"/><path d="M12 22a3 3 0 0 0 3-3c0-1.4-1-2.5-2-3.5 0 1.5-1 2-1 2s-1-2-2-2.5c0 1.5-1 2.5-1 4a3 3 0 0 0 3 3z"/></svg><span>Streak</span></a>
     </nav>
     <div className="app-sidebar-footer"><span>Practice SQL a little every day.</span></div>
+    <button className="sidebar-edge-toggle" type="button" onClick={onToggle} aria-label={open ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={open} aria-controls="primary-sidebar-nav" title={open ? "Collapse sidebar" : "Expand sidebar"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={open ? "m14 5-7 7 7 7" : "m10 5 7 7-7 7"}/></svg></button>
   </aside>;
 }
 

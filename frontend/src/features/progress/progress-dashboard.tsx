@@ -6,7 +6,7 @@ import { CollapsibleSidebar, SidebarOpenButton } from "@/components/collapsible-
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
-import { AccountActions } from "@/features/account/account-actions";
+import { AccountActions, Brand } from "@/features/account/account-actions";
 import { useAuth } from "@/features/account/auth-context";
 import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-button";
 import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
@@ -113,11 +113,11 @@ export function ProgressDashboard() {
 
   return (
     <div className={`application-shell${sidebarOpen ? " sidebar-is-open" : " sidebar-is-closed"}`}>
-      <CollapsibleSidebar active="progress" open={sidebarOpen} onToggle={() => setSidebarOpen(false)} />
+      <CollapsibleSidebar active="progress" open={sidebarOpen} onToggle={() => setSidebarOpen((value) => !value)} />
       {sidebarOpen && <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} tabIndex={-1} />}
       <main className="progress-page">
       <nav className="topbar" aria-label="Main navigation">
-        <div className="progress-topbar-start"><SidebarOpenButton onClick={() => setSidebarOpen(true)} /><a className="progress-product-switch" href="/practice"><ProgressIcon name="database" /> <span>SQL Practice</span><span aria-hidden="true">⌄</span></a></div>
+        <div className="progress-topbar-start"><Brand />{!sidebarOpen && <SidebarOpenButton onClick={() => setSidebarOpen(true)} />}<a className="progress-product-switch" href="/practice"><ProgressIcon name="database" /> <span>SQL Practice</span><span aria-hidden="true">⌄</span></a></div>
         <div className="topbar-actions"><a className="nav-note" href="/practice"><ProgressIcon name="code" /> Practice questions</a><LearnNavLink /><AccountActions /><ThemeToggle /></div><MobileNavigation />
       </nav>
       <header className="progress-heading">
