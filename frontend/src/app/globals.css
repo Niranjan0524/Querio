@@ -1828,7 +1828,7 @@ footer { font-size: 14px; }
 .application-shell .adjustable-pane-heading { min-height: 54px; padding-inline: 18px; }
 .application-shell .question-context-tabs { min-height: 58px; }
 .application-shell .playground-toolbar { min-height: 54px; }
-.application-shell .ide-workspace .sql-editor { min-height: clamp(170px, 22vh, 255px); }
+.application-shell .ide-workspace .sql-editor { min-height: clamp(230px, 28vh, 340px); }
 
 .sample-workspace-deferred { min-height: 500px; align-items: stretch; }
 .sample-workspace-deferred-card { display: flex; min-height: 500px; grid-column: 1 / -1; align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: var(--surface); text-align: center; }
@@ -1836,6 +1836,17 @@ footer { font-size: 14px; }
 .sample-workspace-deferred-card p { max-width: 34ch; margin: 0; font-size: 15px; line-height: 1.6; }
 .sample-workspace-deferred-card .secondary-link { min-height: 42px; cursor: pointer; font: inherit; }
 .sql-editor-loading { min-height: 220px; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.answer-comparison { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px 16px; animation: verdict-enter 220ms ease both; }
+.answer-comparison-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--surface) 88%, var(--page)); }
+.answer-comparison-card:first-child { border-color: color-mix(in srgb, var(--danger) 34%, var(--line)); }
+.answer-comparison-card:last-child { border-color: color-mix(in srgb, var(--olive) 38%, var(--line)); }
+.answer-comparison-card > header { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.answer-comparison-card h3 { margin: 0; color: var(--ink); font-size: 13px; font-weight: 650; }
+.answer-comparison-card > header span { color: var(--muted); font: 11px var(--font-geist-mono), ui-monospace, monospace; }
+.answer-comparison-table-wrap { max-height: min(34vh, 300px); overflow: auto; }
+.answer-comparison-table-wrap .result-table { min-width: 100%; }
+.answer-comparison-table-wrap .result-table th, .answer-comparison-table-wrap .result-table td { padding: 8px 10px; font-size: 12px; }
+.answer-comparison-empty { margin: 0; padding: 16px 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .application-shell .ide-workspace .result-panel { min-height: 135px; }
 .application-shell .expected-output-card { margin: 12px; }
 .application-shell .ide-question-card { margin: 12px; padding: 17px; }
@@ -2529,6 +2540,9 @@ footer { font-size: 14px; }
   .ide-session-heading h1 { max-width: 100%; font-size: clamp(23px, 7vw, 30px); overflow-wrap: anywhere; }
   .ide-question-nav { flex: 1 1 100%; justify-content: space-between; }
   .ide-workspace .sql-editor { min-height: 210px; }
+  .application-shell .ide-workspace .sql-editor { min-height: 240px; }
+  .answer-comparison { grid-template-columns: 1fr; gap: 9px; padding-inline: 10px; }
+  .answer-comparison-table-wrap { max-height: 240px; }
   .practice-list-columns, .practice-list-row { grid-template-columns: 25px minmax(0, 1fr) 48px 78px; gap: 5px; padding-inline: 6px; }
   .practice-list-title { font-size: 15px; }
   .question-progress-status { padding-inline: 4px; font-size: 10px; }
@@ -2542,6 +2556,10 @@ footer { font-size: 14px; }
   .learn-page { width: calc(100% - 24px); }
   .learn-mobile-section-index { top: 76px; }
   .learn-lesson-section { scroll-margin-top: 136px; }
+}
+
+@media (max-width: 680px) {
+  .playground-actions { flex-direction: column; }
 }
 
 @media (max-width: 360px) {

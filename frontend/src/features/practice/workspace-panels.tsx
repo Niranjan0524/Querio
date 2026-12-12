@@ -64,6 +64,7 @@ interface PlaygroundCardProps {
   insertRequest: { id: number; text: string } | null;
   query: string;
   output: PracticeQueryOutput | null;
+  expectedOutput: ExpectedOutputState;
   running: boolean;
   checking: boolean;
   ready: boolean;
@@ -73,7 +74,7 @@ interface PlaygroundCardProps {
   onRetry: () => void;
 }
 
-export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, engineState, tableCount, schema, insertRequest, query, output, running, checking, ready, onQueryChange, onRun, onCheck, onRetry }: PlaygroundCardProps) {
+export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, engineState, tableCount, schema, insertRequest, query, output, expectedOutput, running, checking, ready, onQueryChange, onRun, onCheck, onRetry }: PlaygroundCardProps) {
   const [wrapLines, setWrapLines] = useState(false);
   const answerCheck = output?.type === "answer_check_result" ? output : null;
   const answerCheckError = output?.type === "answer_check_error" ? output : null;
@@ -106,8 +107,8 @@ export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, eng
       <p id="sql-helper">Runs locally in your browser · One statement · Up to 200 rows</p>
       <div className="playground-actions">
         {engineState === "error" && <button className="retry-button" onClick={onRetry} type="button">Retry loading</button>}
-        {activeQuestion && <button className="check-button" disabled={!ready || running || !query.trim()} onClick={onCheck} type="button">{running && checking ? <><span className="spinner" aria-hidden="true" /> Checking</> : "Check answer"}</button>}
-        <button className="run-button" disabled={!ready || running || !query.trim()} onClick={onRun} type="button">{running && !checking ? <><span className="spinner" aria-hidden="true" /> Running</> : <><span aria-hidden="true">▶</span> Run query</>}</button>
+        <button className="run-button" disabled={!ready || running || !query.trim()} onClick={onRun} type="button">{running && !checking ? <><span className="spinner" aria-hidden="true" /> Running</> : <><span aria-hidden="true">▶</span> Run</>}</button>
+        {activeQuestion && <button className="check-button" disabled={!ready || running || !query.trim()} onClick={onCheck} type="button">{running && checking ? <><span className="spinner" aria-hidden="true" /> Checking</> : "Submit"}</button>}
       </div>
     </div>
     <div className="result-panel" aria-live="polite">
@@ -124,10 +125,20 @@ export const PlaygroundCard = memo(function PlaygroundCard({ activeQuestion, eng
         <div className="answer-verdict-copy"><strong>{answerCheck.correct ? "That’s correct!" : "Not quite yet"}</strong><p>{answerCheck.correct ? "Your output matches the expected answer." : answerCheck.feedback}</p></div>
         <span className="answer-verdict-mark" aria-hidden="true">{answerCheck.correct ? "PASSED" : "RETRY"}</span>
       </div>}
-      {result ? result.columns.length === 0 ? <p className="empty-result">Statement executed successfully. This query did not return rows.</p> : <div className="result-table-wrap"><table className="result-table"><thead><tr>{result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody></table>{result.truncated && <p className="result-limit">Output capped to keep the practice page responsive.</p>}</div> : !queryError && !answerCheckError ? <p className="empty-result">Run a query to see your results here.</p> : null}
+      {answerCheck && !answerCheck.correct ? <div className="answer-comparison" aria-label="Compare your result with the expected result">
+        <ComparisonResult title="Your result" result={answerCheck.candidate} />
+        <ComparisonResult title="Expected result" result={expectedOutput.status === "ready" ? expectedOutput.result ?? null : null} pending={expectedOutput.status === "loading"} />
+      </div> : result ? result.columns.length === 0 ? <p className="empty-result">Statement executed successfully. This query did not return rows.</p> : <div className="result-table-wrap"><table className="result-table"><thead><tr>{result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody></table>{result.truncated && <p className="result-limit">Output capped to keep the practice page responsive.</p>}</div> : !queryError && !answerCheckError ? <p className="empty-result">Run a query to see your results here.</p> : null}
     </div>
   </div>;
 });
+
+function ComparisonResult({ title, result, pending = false }: { title: string; result: QueryResultData | null; pending?: boolean }) {
+  return <section className="answer-comparison-card" aria-label={title}>
+    <header><h3>{title}</h3>{result && <span>{result.rows.length}{result.truncated ? "+" : ""} {result.rows.length === 1 ? "row" : "rows"}</span>}</header>
+    {pending ? <p className="answer-comparison-empty">Loading expected result…</p> : !result ? <p className="answer-comparison-empty">Expected result is unavailable.</p> : result.columns.length === 0 ? <p className="answer-comparison-empty">This query returned no columns.</p> : <div className="answer-comparison-table-wrap"><table className="result-table"><thead><tr>{result.columns.map((column, index) => <th key={`${column}-${index}`}>{column}</th>)}</tr></thead><tbody>{result.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{displayCell(cell)}</td>)}</tr>)}</tbody></table>{result.rows.length === 0 && <p className="answer-comparison-empty">No rows returned.</p>}{result.truncated && <p className="result-limit">Output capped at 200 rows.</p>}</div>}
+  </section>;
+}
 
 interface QuestionPanelProps {
   question: ReferenceQuestion;

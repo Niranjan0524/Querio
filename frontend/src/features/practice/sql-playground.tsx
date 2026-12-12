@@ -497,12 +497,12 @@ export function SqlPlayground({ activeQuestion: inputQuestion, deferUntilVisible
     <div className={`practice-workspace ${activeQuestion ? "ide-workspace" : "sample-workspace"}`} ref={workspaceRef}>
       {activeQuestion ? <PracticeWorkspaceLayout visiblePanes={["problem", "editor"]} panes={{
         problem: <QuestionContextTabs key={activeQuestion.id} question={activeQuestion} expected={expectedOutput} groups={displayGroups} schema={schemaDetails} tablePreviews={inputTablePreviews} previewsLoading={inputPreviewsLoading} />,
-        editor: <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} schema={schema} insertRequest={insertRequest} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />,
+        editor: <PlaygroundCard activeQuestion={activeQuestion} engineState={engineState} tableCount={tableCount} schema={schema} insertRequest={insertRequest} query={query} output={output} expectedOutput={expectedOutput} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />,
         tables: null,
         details: null,
       }} /> : <>
         <DatabasePanel activeQuestion={null} manifest={manifest} groups={displayGroups} databaseOpen={databaseOpen} selectedTable={selectedTable} preview={tablePreview} loading={previewLoading} error={previewError} onToggle={toggleDatabase} onSelectTable={selectTable} schemaDetails={schemaDetails} tableRowCounts={tableRowCounts} onUseTable={insertTableName} onTrySampleQuery={trySampleQuery} />
-        <PlaygroundCard activeQuestion={null} engineState={engineState} tableCount={tableCount} schema={schema} insertRequest={insertRequest} query={query} output={output} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
+        <PlaygroundCard activeQuestion={null} engineState={engineState} tableCount={tableCount} schema={schema} insertRequest={insertRequest} query={query} output={output} expectedOutput={expectedOutput} running={running} checking={checking} ready={ready} onQueryChange={setQuery} onRun={runQuery} onCheck={checkAnswer} onRetry={retryWorker} />
       </>}
     </div>
   );
