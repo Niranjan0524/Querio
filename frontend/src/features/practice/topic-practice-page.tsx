@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
-import { CollapsibleSidebar, SidebarOpenButton } from "@/components/collapsible-sidebar";
+import { CollapsibleSidebar } from "@/components/collapsible-sidebar";
 import { AccountActions, Brand } from "@/features/account/account-actions";
 import { QuestionBookmarkButton } from "@/features/bookmarks/question-bookmark-button";
 import { useQuestionBookmarks } from "@/features/bookmarks/use-question-bookmarks";
@@ -37,7 +37,7 @@ export function TopicPracticePage({ topicSlug: topicKey, initialQuestions, initi
       {sidebarOpen && <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} tabIndex={-1} />}
       <main className="topic-practice-page">
       <nav className="ide-topbar" aria-label="Practice workspace navigation">
-        <div className="problem-solving-header-brand"><Brand />{!sidebarOpen && <SidebarOpenButton onClick={() => setSidebarOpen(true)} />}</div>
+        <div className="problem-solving-header-brand"><Brand /></div>
         <div className="problem-solving-top-links"><a className="practice-topbar-topics" href="/practice" aria-label="All topics"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>All Topics</span><svg className="nav-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><a href="/dashboard"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20v-6M10 20V9M16 20V4M22 20H2"/></svg><span>Progress</span></a><LearnNavLink workspace /></div>
         <div className="ide-topbar-actions"><AccountActions /><ThemeToggle /></div><MobileNavigation />
       </nav>
