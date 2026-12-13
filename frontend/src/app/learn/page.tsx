@@ -7,8 +7,8 @@ import { pageMetadata } from "@/lib/site-metadata";
 
 export const metadata: Metadata = pageMetadata(
   "/learn",
-  "Learn SQL: Free Guided Course from Basics to Advanced",
-  "Follow 15 free SQL lessons, from your first query through joins, aggregation, subqueries, and window functions, with runnable examples.",
+  "Learn SQL Online: Free Guided SQL Lessons",
+  "Learn SQL online with 15 free guided lessons, runnable examples, and practice—from your first query through joins, aggregation, subqueries, and window functions.",
 );
 
 function BookIcon() {
@@ -57,8 +57,8 @@ export default function LearnPage() {
       <header className="learn-hero">
         <div className="learn-hero-copy">
           <p className="eyebrow"><span className="learn-eyebrow-icon"><BookIcon /></span> QUERIO <span className="learn-path-chip">LEARNING PATH</span></p>
-          <h1>Build your SQL<br /><span>toolkit.</span></h1>
-          <p>A step-by-step path from your first query to interview-ready SQL. Learn each idea, try it against real tables, and build toward the patterns interviewers ask about.</p>
+          <h1>Learn SQL Online,<br /><span>one query at a time.</span></h1>
+          <p>Follow 15 free SQL lessons from your first query to interview-ready patterns. Learn each concept with clear explanations and runnable examples, then practice it against realistic tables.</p>
           <div className="learn-hero-actions">
             <a className="primary-link" href={`/learn/${courseModules[0].lesson_id}`}>Start learning <ArrowIcon /></a>
             <span className="learn-course-meta">15 lessons <i /> About {Math.round(totalMinutes / 60)} hours</span>
@@ -95,7 +95,7 @@ export default function LearnPage() {
           ))}
         </ol>
       </section>
-      <footer className="learn-footer"><span>Examples run on Querio's browser-based SQLite practice dataset.</span><a href="/practice">Open practice <ArrowIcon /></a></footer>
+      <footer className="learn-footer"><span>Examples run on Querio's browser-based SQLite practice dataset.</span><a href="/practice">Practice SQL questions <ArrowIcon /></a></footer>
     </main>
   );
 }

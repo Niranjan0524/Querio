@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { courseModules, glossaryTerms } from "@/lib/learning-content";
 import { topicSlug } from "@/features/problems/question-metadata";
-import { siteOrigin } from "@/lib/site-metadata";
+import { canonicalUrl, siteOrigin } from "@/lib/site-metadata";
 import { getServerQuestionBank } from "@/lib/server-question-bank";
+import { isIndexablePracticeQuestion } from "@/lib/practice-indexing";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const bank = await getServerQuestionBank();
@@ -26,12 +27,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...bank.questions.map((question) => ({
+    ...bank.questions.filter(isIndexablePracticeQuestion).map((question) => ({
       url: new URL(`/practice/${encodeURIComponent(question.id)}`, siteOrigin).toString(),
       changeFrequency: "yearly" as const,
       priority: 0.5,
     })),
   ];
 
-  return publicPages;
+  const uniquePages = new Map<string, MetadataRoute.Sitemap[number]>();
+  for (const page of publicPages) {
+    const url = canonicalUrl(page.url);
+    if (!uniquePages.has(url)) uniquePages.set(url, { ...page, url });
+  }
+  return [...uniquePages.values()];
 }

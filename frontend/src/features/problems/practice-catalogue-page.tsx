@@ -217,7 +217,7 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
         {returnToLesson && <a className="practice-course-return" href={`/learn/${encodeURIComponent(returnToLesson.id)}`}><span aria-hidden="true">←</span> Back to {returnToLesson.title}</a>}
         <div className="practice-catalogue-layout">
             <aside className="practice-catalogue-sidebar">
-              <div className="practice-catalogue-intro"><p className="eyebrow">Interview practice</p><h1 id="questions-title">Find your next problem.</h1><p>Choose a topic, browse questions, and filter by difficulty or progress status.</p></div>
+              <div className="practice-catalogue-intro"><p className="eyebrow">Interview practice</p><h1 id="questions-title">Free SQL Practice Questions</h1><p>Practice SQL by topic, company-inspired set, or interview pattern. Filter by difficulty and progress, or <a href="/learn">learn SQL step by step</a> before you begin.</p></div>
               <div className="practice-list-toolbar">
                 <label className="practice-list-search"><span aria-hidden="true">⌕</span><span className="sr-only">Search questions</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by problem, topic, or company…" /></label>
                 <button aria-expanded={showFilters} aria-label={showFilters ? "Hide question filters" : "Show question filters"} className="practice-filter-toggle" onClick={() => setShowFilters((open) => !open)} title="Filters" type="button">☷</button>

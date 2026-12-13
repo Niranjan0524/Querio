@@ -15,9 +15,12 @@ interface PracticeSessionProps {
   questionIndex: number;
   previousQuestionId?: string;
   nextQuestionId?: string;
+  relatedQuestions: Array<{ id: string; title: string }>;
+  relatedTopicHref: string;
+  relatedTopicName: string;
 }
 
-export function PracticeSession({ initialQuestion, questionCount, questionIndex, previousQuestionId, nextQuestionId }: PracticeSessionProps) {
+export function PracticeSession({ initialQuestion, questionCount, questionIndex, previousQuestionId, nextQuestionId, relatedQuestions, relatedTopicHref, relatedTopicName }: PracticeSessionProps) {
   const router = useRouter();
   const question = initialQuestion;
   function move(nextId?: string) {
@@ -43,6 +46,18 @@ export function PracticeSession({ initialQuestion, questionCount, questionIndex,
       </nav>
       <div className="ide-session-heading"><span className="question-topic-pill">{question.topic}</span><h1>{question.title}</h1><div className="ide-question-nav"><button onClick={() => move(previousQuestionId)} disabled={!previousQuestionId} type="button">← Previous</button><button onClick={() => move(nextQuestionId)} disabled={!nextQuestionId} type="button">Next →</button></div></div>
       <SqlPlayground activeQuestion={question} />
+      <section className="practice-related-resources" aria-labelledby="practice-related-title">
+        <div>
+          <p className="eyebrow">Keep learning</p>
+          <h2 id="practice-related-title">More {relatedTopicName} SQL practice</h2>
+          <p>Continue with related questions, or browse the full topic collection.</p>
+        </div>
+        <ul>
+          {relatedQuestions.map((related) => <li key={related.id}><a href={`/practice/${encodeURIComponent(related.id)}`}>{related.title}</a></li>)}
+          <li><a href={relatedTopicHref}>Browse all {relatedTopicName} practice questions</a></li>
+          <li><a href="/learn">Review the free SQL lessons</a></li>
+        </ul>
+      </section>
     </main>
   );
 }

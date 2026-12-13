@@ -2414,6 +2414,13 @@ footer { font-size: 14px; }
 .practice-course-return { display: inline-flex; width: fit-content; align-items: center; gap: 7px; margin: -10px 0 22px; padding: 7px 10px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: 8px; color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); font-size: 11px; }
 .practice-course-return:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .topic-practice-title-group .practice-course-return { margin: 12px 0 0; }
+.practice-related-resources { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 24px; margin: 32px auto 56px; padding: 24px; width: min(100% - 40px, 1440px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.practice-related-resources .eyebrow { margin-bottom: 8px; color: var(--muted); font-size: 11px; }
+.practice-related-resources h2 { margin: 0; font-size: clamp(20px, 2vw, 26px); }
+.practice-related-resources p:not(.eyebrow) { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.practice-related-resources ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.practice-related-resources a { color: var(--accent); line-height: 1.45; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) { .practice-related-resources { grid-template-columns: 1fr; gap: 16px; width: calc(100% - 28px); margin: 22px auto 36px; padding: 18px; } }
 .learn-section-index { display: grid; gap: 10px; padding: 2px 4px 4px; overscroll-behavior: contain; }
 .learn-section-index-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .learn-section-index-head > p { margin: 0; color: var(--muted); font: 600 10px var(--font-geist-mono), monospace; letter-spacing: .1em; }
@@ -2433,6 +2440,8 @@ footer { font-size: 14px; }
 .learn-related-terms { display: grid; gap: 10px; margin-top: 35px; padding-top: 20px; border-top: 1px solid var(--line); }
 .learn-related-terms > span { color: var(--muted); font-size: 11px; }
 .learn-related-terms a { color: var(--accent); font-size: 13px; }
+.learn-glossary-next-steps { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.learn-glossary-next-steps a { color: var(--accent); font-size: 13px; text-underline-offset: 3px; }
 @media (max-width: 1080px) {
   .learn-reader-layout { grid-template-columns: 190px minmax(0, 1fr); }
   .learn-section-index { display: none; }

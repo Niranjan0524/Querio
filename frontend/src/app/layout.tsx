@@ -36,11 +36,14 @@ export const metadata: Metadata = {
     siteName: "Querio",
     title: "Querio — Free SQL Practice and Lessons",
     description: "Learn SQL step by step and practice interview questions with a free, browser-based SQLite workspace.",
+    url: siteOrigin,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Querio SQL practice and lessons" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Querio — Free SQL Practice and Lessons",
     description: "Learn SQL step by step and practice interview questions with a free, browser-based SQLite workspace.",
+    images: ["/opengraph-image"],
   },
 };
 

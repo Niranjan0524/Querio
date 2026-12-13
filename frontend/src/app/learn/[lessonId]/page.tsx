@@ -116,6 +116,14 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
             mainEntityOfPage: new URL(`/learn/${lessonId}`, siteOrigin).toString(),
             publisher: { "@type": "Organization", name: "Querio" },
           }} />
+          <JsonLd data={{
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Learn SQL", item: new URL("/learn", siteOrigin).toString() },
+              { "@type": "ListItem", position: 2, name: `Lesson ${String(currentIndex + 1).padStart(2, "0")}` },
+            ],
+          }} />
           <div className="learn-breadcrumb"><a href="/learn">Learn SQL</a><span aria-hidden="true">/</span><span>Lesson {String(currentIndex + 1).padStart(2, "0")}</span></div>
           <LearnSectionNavigation key={lessonId} mode="mobile" sections={lesson.sections.map(({ id, title }) => ({ id, title }))} />
           <header className="learn-lesson-header"><p className="eyebrow">LESSON {String(currentIndex + 1).padStart(2, "0")} <i /> {courseModules[currentIndex].estimated_minutes} MIN</p><h1>{lesson.title}</h1><p>{lesson.summary}</p></header>

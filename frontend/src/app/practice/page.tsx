@@ -5,8 +5,8 @@ import { getPracticeCatalogueSeed } from "@/lib/server-question-bank";
 
 export const metadata = pageMetadata(
   "/practice",
-  "SQL Practice Problems for Interviews",
-  "Browse SQL interview questions by topic and difficulty. Practice queries in a free SQLite editor and check your results in the browser.",
+  "Free SQL Practice Questions by Topic",
+  "Practice SQL online with free questions organized by topic and difficulty. Write queries in Querio's browser-based SQLite editor and check your results.",
 );
 
 export default async function PracticePage({ searchParams }: { searchParams: Promise<{ fromLesson?: string }> }) {

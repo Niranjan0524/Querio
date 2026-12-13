@@ -9,8 +9,8 @@ import { getServerQuestionBank } from "@/lib/server-question-bank";
 
 export const metadata = pageMetadata(
   "/",
-  "Free SQL Practice, Lessons, and Interview Questions",
-  "Learn SQL with guided lessons, then practice interview questions in a free browser-based SQLite workspace. No account required to get started.",
+  "Free SQL Practice Online & Interview Prep",
+  "Learn SQL with guided lessons and practice interview questions online in Querio's free browser-based SQLite workspace. Start without an account.",
 );
 
 export default async function HomePage() {
@@ -26,7 +26,7 @@ export default async function HomePage() {
         <div className="topbar-actions">
           <a className="nav-note" href="/practice">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-14-4 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span>Browse questions</span>
+            <span>Browse SQL practice questions</span>
           </a>
           <LearnNavLink />
           <a className="nav-note" href="/dashboard">
@@ -41,12 +41,12 @@ export default async function HomePage() {
       <section className="hero" aria-labelledby="welcome-title" id="top">
         <div className="hero-copy">
           <p className="eyebrow"><span className="status-dot" aria-hidden="true" /> Built for your next interview</p>
-          <h1 id="welcome-title">Make SQL<br /><span>second nature.</span></h1>
+          <h1 id="welcome-title">Free SQL Practice<br /><span>for your next interview.</span></h1>
           <p className="intro">
-            Practice interview-style SQL against realistic relational datasets. Start with a sample query or choose a topic and solve a challenge.
+            Practice SQL online with interview-style questions and realistic relational datasets. Try a sample query, explore free SQL lessons, or choose a topic and solve a challenge.
           </p>
           <div className="hero-actions">
-            <a className="primary-link" href="/learn">Start learning <span aria-hidden="true">↗</span></a>
+            <a className="primary-link" href="/learn">Explore free SQL lessons <span aria-hidden="true">↗</span></a>
             <a className="secondary-link" href="#practice">Try a sample query <span aria-hidden="true">↘</span></a>
           </div>
           <section className="hero-start-note" aria-label="Start learning without an account">
