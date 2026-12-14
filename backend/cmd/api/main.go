@@ -21,6 +21,7 @@ import (
 	"querio/backend/internal/bookmark"
 	"querio/backend/internal/config"
 	"querio/backend/internal/database"
+	"querio/backend/internal/feedback"
 	"querio/backend/internal/presence"
 	"querio/backend/internal/problem"
 	"querio/backend/internal/progress"
@@ -55,6 +56,7 @@ func main() {
 		progressHandler = progress.NewHandler(store)
 		bookmarkHandler = bookmark.NewHandler(store)
 		presence.NewHandler(store.DB).RegisterRoutes(mux)
+		feedback.NewHandler(store.DB, cfg).RegisterRoutes(mux)
 		problem.NewHandler(store).RegisterRoutes(mux)
 		log.Printf("MongoDB connected to database %q; authentication routes enabled", cfg.MongoDatabase)
 	} else {
@@ -83,6 +85,7 @@ func main() {
 		mux.Handle("GET /api/v1/admin/analytics", authHandler.RequireRole("admin", analyticsHandler))
 	} else {
 		mux.HandleFunc("/api/v1/auth/", serviceUnavailable)
+		mux.HandleFunc("/api/v1/feedback", feedbackUnavailable)
 		mux.HandleFunc("/api/v1/users/", serviceUnavailable)
 		mux.HandleFunc("/api/v1/topics", serviceUnavailable)
 		mux.HandleFunc("/api/v1/problems", serviceUnavailable)
@@ -175,6 +178,10 @@ func securityHeadersMiddleware(next http.Handler) http.Handler {
 
 func serviceUnavailable(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "service_unavailable", "message": "Account services are not configured."})
+}
+
+func feedbackUnavailable(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "feedback_unavailable", "message": "Feedback storage is temporarily unavailable. Please try again later."})
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {

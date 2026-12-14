@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/components/theme-toggle";
+import { FeedbackLauncher } from "@/components/feedback-launcher";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
@@ -28,13 +29,14 @@ export default async function HomePage() {
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-14-4 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span>Browse SQL practice questions</span>
           </a>
+          <a className="nav-note" href="/sql-compiler"><span>SQL compiler</span></a>
           <LearnNavLink />
           <a className="nav-note" href="/dashboard">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 19v-5m5 5V9m5 10V5m5 14v-8M2 20h20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span>Progress</span>
           </a>
           <AccountActions />
-          <ThemeToggle />
+          <FeedbackLauncher /><ThemeToggle />
         </div>
         <MobileNavigation />
       </nav>

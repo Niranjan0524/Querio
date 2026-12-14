@@ -4,6 +4,7 @@ import Script from "next/script";
 import { AuthProvider } from "@/features/account/auth-context";
 import { AnalyticsProvider } from "@/features/analytics/analytics-provider";
 import { NavigationLoadingIndicator } from "@/components/navigation-loading-indicator";
+import { FeedbackLauncher } from "@/components/feedback-launcher";
 import { ProgressImportPrompt } from "@/features/progress/progress-import-prompt";
 import "./globals.css";
 import "@/features/analytics/analytics.css";
@@ -85,7 +86,7 @@ export default function RootLayout({
          inLanguage: "en",
        }} />
        <Analytics />
-      <AuthProvider><ProgressImportPrompt /><AnalyticsProvider><NavigationLoadingIndicator />{children}</AnalyticsProvider></AuthProvider></body>
+      <AuthProvider><ProgressImportPrompt /><AnalyticsProvider><NavigationLoadingIndicator /><FeedbackLauncher fallback />{children}</AnalyticsProvider></AuthProvider></body>
     </html>
   );
 }

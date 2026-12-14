@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { FeedbackLauncher } from "@/components/feedback-launcher";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { announceNavigationStart } from "@/components/navigation-loading-indicator";
@@ -40,7 +41,7 @@ export function PracticeSession({ initialQuestion, questionCount, questionIndex,
           <LearnNavLink workspace />
           <AccountActions />
           <span className="ide-progress-label">Question {String(questionIndex + 1).padStart(3, "0")} of {questionCount}</span>
-          <ThemeToggle />
+          <FeedbackLauncher /><ThemeToggle />
         </div>
         <MobileNavigation />
       </nav>

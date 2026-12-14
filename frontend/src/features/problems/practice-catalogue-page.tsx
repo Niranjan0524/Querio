@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { FeedbackLauncher } from "@/components/feedback-launcher";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { AccountActions } from "@/features/account/account-actions";
@@ -211,7 +212,7 @@ export function PracticeCataloguePage({ returnToLesson, initialBank }: { returnT
     <main className="page-shell">
       <nav className="topbar" aria-label="Main navigation">
         <a className="brand" href="/" aria-label="Querio home"><span className="brand-mark" aria-hidden="true">q</span><span>querio</span></a>
-        <div className="topbar-actions"><a className="nav-note" href="/">Sample workspace</a><a className="nav-note" href="/dashboard">Progress</a><LearnNavLink /><AccountActions /><ThemeToggle /></div><MobileNavigation />
+        <div className="topbar-actions"><a className="nav-note" href="/">Sample workspace</a><a className="nav-note" href="/dashboard">Progress</a><LearnNavLink /><AccountActions /><FeedbackLauncher /><ThemeToggle /></div><MobileNavigation />
       </nav>
       <section className="problem-section practice-catalogue-page topic-directory" aria-labelledby="questions-title">
         {returnToLesson && <a className="practice-course-return" href={`/learn/${encodeURIComponent(returnToLesson.id)}`}><span aria-hidden="true">←</span> Back to {returnToLesson.title}</a>}
