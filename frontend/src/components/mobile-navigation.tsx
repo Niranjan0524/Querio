@@ -1,5 +1,4 @@
 import { ThemeToggle } from "@/components/theme-toggle";
-import { FeedbackLauncher } from "@/components/feedback-launcher";
 import { AccountActions } from "@/features/account/account-actions";
 
 export function MobileNavigation() {
@@ -15,7 +14,7 @@ export function MobileNavigation() {
         <a href="/practice"><span className="mobile-navigation-glyph"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-12-4 16"/></svg></span><span><strong>Practice questions</strong><small>Build confidence with real challenges</small></span><b aria-hidden="true">↗</b></a>
         <a href="/sql-compiler"><span className="mobile-navigation-glyph"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-12-4 16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span><strong>SQL compiler</strong><small>Run SQL online for free</small></span><b aria-hidden="true">↗</b></a>
         <a href="/dashboard"><span className="mobile-navigation-glyph"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20v-6M10 20V9M16 20V4M22 20H2"/></svg></span><span><strong>Your progress</strong><small>Review activity saved on this device</small></span><b aria-hidden="true">↗</b></a>
-        <FeedbackLauncher compact />
+
         <div className="mobile-navigation-footer"><AccountActions /><ThemeToggle /></div>
       </nav>
     </details>

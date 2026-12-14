@@ -1,13 +1,10 @@
 package feedback
 
 import (
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"html"
 	"io"
 	"log"
 	"net"
@@ -20,7 +17,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"querio/backend/internal/config"
 )
 
 const (
@@ -30,11 +26,7 @@ const (
 
 type Handler struct {
 	db         *mongo.Database
-	toEmail    string
-	fromEmail  string
-	resendKey  string
 	trustProxy bool
-	mailClient *http.Client
 }
 
 type submission struct {
@@ -47,24 +39,18 @@ type submission struct {
 }
 
 type feedbackDocument struct {
-	Category           string    `bson:"category"`
-	Message            string    `bson:"message"`
-	Email              string    `bson:"email,omitempty"`
-	PagePath           string    `bson:"page_path"`
-	QuestionID         string    `bson:"question_id,omitempty"`
-	CreatedAt          time.Time `bson:"created_at"`
-	NotificationStatus string    `bson:"notification_status"`
-	NotificationSentAt time.Time `bson:"notification_sent_at,omitempty"`
+	Category   string    `bson:"category"`
+	Message    string    `bson:"message"`
+	Email      string    `bson:"email,omitempty"`
+	PagePath   string    `bson:"page_path"`
+	QuestionID string    `bson:"question_id,omitempty"`
+	CreatedAt  time.Time `bson:"created_at"`
 }
 
-func NewHandler(db *mongo.Database, cfg config.Config) *Handler {
+func NewHandler(db *mongo.Database, trustProxy bool) *Handler {
 	return &Handler{
 		db:         db,
-		toEmail:    cfg.FeedbackToEmail,
-		fromEmail:  cfg.FeedbackFrom,
-		resendKey:  cfg.ResendAPIKey,
-		trustProxy: cfg.TrustProxy,
-		mailClient: &http.Client{Timeout: 8 * time.Second},
+		trustProxy: trustProxy,
 	}
 }
 
@@ -86,7 +72,7 @@ func (h *Handler) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(input.Website) != "" {
-		writeJSON(w, http.StatusAccepted, map[string]any{"status": "received", "notification_status": "not_sent"})
+		writeJSON(w, http.StatusAccepted, map[string]string{"status": "received"})
 		return
 	}
 
@@ -119,45 +105,21 @@ func (h *Handler) submit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	doc := feedbackDocument{
-		Category:           input.Category,
-		Message:            input.Message,
-		Email:              input.Email,
-		PagePath:           input.PagePath,
-		QuestionID:         input.QuestionID,
-		CreatedAt:          time.Now().UTC(),
-		NotificationStatus: "not_configured",
+		Category:   input.Category,
+		Message:    input.Message,
+		Email:      input.Email,
+		PagePath:   input.PagePath,
+		QuestionID: input.QuestionID,
+		CreatedAt:  time.Now().UTC(),
 	}
-	if h.mailReady() {
-		doc.NotificationStatus = "pending"
-	}
-	result, err := h.db.Collection(collectionName).InsertOne(r.Context(), doc)
+	_, err := h.db.Collection(collectionName).InsertOne(r.Context(), doc)
 	if err != nil {
 		log.Printf("store feedback submission: %v", err)
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"message": "Feedback could not be saved right now. Please try again shortly."})
 		return
 	}
 
-	notificationStatus := doc.NotificationStatus
-	if h.mailReady() {
-		if err := h.sendNotification(context.Background(), input); err != nil {
-			notificationStatus = "failed"
-			log.Printf("send feedback notification: %v", err)
-		} else {
-			notificationStatus = "sent"
-		}
-		update := bson.M{"$set": bson.M{"notification_status": notificationStatus}}
-		if notificationStatus == "sent" {
-			update["$set"].(bson.M)["notification_sent_at"] = time.Now().UTC()
-		}
-		updateCtx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-		_, updateErr := h.db.Collection(collectionName).UpdateByID(updateCtx, result.InsertedID, update)
-		cancel()
-		if updateErr != nil {
-			log.Printf("update feedback notification status: %v", updateErr)
-		}
-	}
-
-	writeJSON(w, http.StatusCreated, map[string]any{"status": "received", "notification_status": notificationStatus})
+	writeJSON(w, http.StatusCreated, map[string]string{"status": "received"})
 }
 
 func (h *Handler) allowSubmission(w http.ResponseWriter, r *http.Request) bool {
@@ -182,61 +144,6 @@ func (h *Handler) allowSubmission(w http.ResponseWriter, r *http.Request) bool {
 		return false
 	}
 	return true
-}
-
-func (h *Handler) mailReady() bool {
-	return strings.TrimSpace(h.resendKey) != "" && strings.TrimSpace(h.fromEmail) != "" && strings.TrimSpace(h.toEmail) != ""
-}
-
-func (h *Handler) sendNotification(ctx context.Context, input submission) error {
-	category := map[string]string{"bug": "Bug report", "content": "Content feedback", "idea": "Feature idea", "other": "Other feedback"}[input.Category]
-	textBody := fmt.Sprintf("%s\n\n%s\n\nPage: %s", category, input.Message, input.PagePath)
-	if input.QuestionID != "" {
-		textBody += "\nQuestion: " + input.QuestionID
-	}
-	if input.Email != "" {
-		textBody += "\nReply to: " + input.Email
-	}
-	htmlBody := "<h2>" + html.EscapeString(category) + "</h2><p>" + strings.ReplaceAll(html.EscapeString(input.Message), "\n", "<br>") + "</p><p><strong>Page:</strong> " + html.EscapeString(input.PagePath) + "</p>"
-	if input.QuestionID != "" {
-		htmlBody += "<p><strong>Question:</strong> " + html.EscapeString(input.QuestionID) + "</p>"
-	}
-	if input.Email != "" {
-		htmlBody += "<p><strong>Reply to:</strong> " + html.EscapeString(input.Email) + "</p>"
-	}
-	providerMessage := map[string]any{
-		"from":    h.fromEmail,
-		"to":      []string{h.toEmail},
-		"subject": "Querio feedback · " + category,
-		"text":    textBody,
-		"html":    htmlBody,
-	}
-	if input.Email != "" {
-		providerMessage["reply_to"] = input.Email
-	}
-	body, err := json.Marshal(providerMessage)
-	if err != nil {
-		return fmt.Errorf("encode notification: %w", err)
-	}
-	requestCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
-	defer cancel()
-	req, err := http.NewRequestWithContext(requestCtx, http.MethodPost, "https://api.resend.com/emails", strings.NewReader(string(body)))
-	if err != nil {
-		return fmt.Errorf("build notification request: %w", err)
-	}
-	req.Header.Set("Authorization", "Bearer "+h.resendKey)
-	req.Header.Set("Content-Type", "application/json")
-	response, err := h.mailClient.Do(req)
-	if err != nil {
-		return fmt.Errorf("send notification request: %w", err)
-	}
-	defer response.Body.Close()
-	if response.StatusCode < 200 || response.StatusCode >= 300 {
-		_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 2048))
-		return fmt.Errorf("email provider returned status %d", response.StatusCode)
-	}
-	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 2048))
-	return nil
 }
 
 func validCategory(value string) bool {

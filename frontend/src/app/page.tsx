@@ -1,5 +1,4 @@
 import { ThemeToggle } from "@/components/theme-toggle";
-import { FeedbackLauncher } from "@/components/feedback-launcher";
 import { MobileNavigation } from "@/components/mobile-navigation";
 import { LearnNavLink } from "@/components/learn-nav-link";
 import { AccountActions } from "@/features/account/account-actions";
@@ -34,7 +33,7 @@ export default async function HomePage() {
             <span>Progress</span>
           </a>
           <AccountActions />
-          <FeedbackLauncher /><ThemeToggle />
+          <ThemeToggle />
         </div>
         <MobileNavigation />
       </nav>

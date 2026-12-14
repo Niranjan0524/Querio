@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteOrigin, changeFrequency: "weekly", priority: 1 },
     { url: new URL("/learn", siteOrigin).toString(), changeFrequency: "weekly", priority: 0.9 },
     { url: new URL("/practice", siteOrigin).toString(), changeFrequency: "weekly", priority: 0.9 },
+    { url: new URL("/sql-compiler", siteOrigin).toString(), changeFrequency: "monthly", priority: 0.9 },
     ...courseModules.map((module) => ({
       url: new URL(`/learn/${encodeURIComponent(module.lesson_id)}`, siteOrigin).toString(),
       changeFrequency: "monthly" as const,

@@ -14,7 +14,7 @@ const CATEGORIES: Array<{ value: Category; label: string; icon: string }> = [
   { value: "other", label: "Something else", icon: "↗" },
 ];
 
-export function FeedbackLauncher({ compact = false, fallback = false }: { compact?: boolean; fallback?: boolean }) {
+export function FeedbackLauncher() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [category, setCategory] = useState<Category | null>(null);
@@ -22,7 +22,6 @@ export function FeedbackLauncher({ compact = false, fallback = false }: { compac
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<SendState>("idle");
-  const [notificationStatus, setNotificationStatus] = useState("");
   const [error, setError] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -43,7 +42,6 @@ export function FeedbackLauncher({ compact = false, fallback = false }: { compac
     setEmail("");
     setWebsite("");
     setState("idle");
-    setNotificationStatus("");
     setError("");
     setOpen(true);
   }
@@ -69,7 +67,7 @@ export function FeedbackLauncher({ compact = false, fallback = false }: { compac
       if (segments[0] === "practice" && segments[1] && segments[1] !== "topic") {
         try { questionId = decodeURIComponent(segments[1]); } catch { questionId = segments[1]; }
       }
-      const result = await accountRequest<{ status: string; notification_status: string }>("/api/v1/feedback", {
+      await accountRequest<{ status: string }>("/api/v1/feedback", {
         category,
         message,
         email: email.trim(),
@@ -77,7 +75,6 @@ export function FeedbackLauncher({ compact = false, fallback = false }: { compac
         question_id: questionId,
         website,
       });
-      setNotificationStatus(result.notification_status);
       setState("saved");
     } catch (submitError) {
       const message = submitError instanceof Error ? submitError.message : "Your note could not be sent. Please try again.";
@@ -91,14 +88,15 @@ export function FeedbackLauncher({ compact = false, fallback = false }: { compac
   return <>
     <button
       aria-haspopup="dialog"
-      className={`feedback-trigger${compact ? " feedback-trigger-compact" : ""}${fallback ? " feedback-trigger-fallback" : ""}`}
+      aria-label="Share feedback with Querio"
+      className="feedback-trigger feedback-trigger-fallback"
       onClick={openDialog}
       ref={triggerRef}
       type="button"
     >
       <span aria-hidden="true" className="feedback-trigger-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1.5 2v-5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-8 3h5"/></svg></span>
-      <span>{compact ? "Share feedback" : "Feedback"}</span>
-      {!compact && <span aria-hidden="true" className="feedback-trigger-sparkle">✦</span>}
+      <span>Feedback</span>
+      <span aria-hidden="true" className="feedback-trigger-sparkle">✦</span>
     </button>
 
     {mounted && open && createPortal(
@@ -116,11 +114,7 @@ export function FeedbackLauncher({ compact = false, fallback = false }: { compac
               <span aria-hidden="true" className="feedback-success-mark">✦</span>
               <p className="feedback-eyebrow">NOTE RECEIVED</p>
               <h2 id="feedback-title">Thanks for making Querio better.</h2>
-              <p>{notificationStatus === "sent"
-                ? "Your note is saved, and an email notification has been sent."
-                : notificationStatus === "failed"
-                  ? "Your note is safely saved. The email notification could not be sent just now."
-                  : "Your note is safely saved. Email notifications are waiting for setup."}</p>
+              <p>Your note is saved in Querio’s feedback records. Thanks for helping us improve.</p>
               <button className="feedback-submit" onClick={closeDialog} type="button">Back to Querio <span aria-hidden="true">↗</span></button>
             </div>
           ) : (

@@ -54,7 +54,7 @@ func main() {
 		analyticsHandler = analytics.NewHandler(store, cfg)
 		progressHandler = progress.NewHandler(store)
 		bookmarkHandler = bookmark.NewHandler(store)
-		feedback.NewHandler(store.DB, cfg).RegisterRoutes(mux)
+		feedback.NewHandler(store.DB, cfg.TrustProxy).RegisterRoutes(mux)
 		problem.NewHandler(store).RegisterRoutes(mux)
 		log.Printf("MongoDB connected to database %q; authentication routes enabled", cfg.MongoDatabase)
 	} else {

@@ -20,9 +20,6 @@ type Config struct {
 	PostHogHost      string
 	PostHogProjectID string
 	PostHogAPIKey    string
-	FeedbackToEmail  string
-	FeedbackFrom     string
-	ResendAPIKey     string
 }
 
 func Load() (Config, error) {
@@ -40,9 +37,6 @@ func Load() (Config, error) {
 		PostHogHost:      envOr("POSTHOG_HOST", "https://us.posthog.com"),
 		PostHogProjectID: strings.TrimSpace(os.Getenv("POSTHOG_PROJECT_ID")),
 		PostHogAPIKey:    strings.TrimSpace(os.Getenv("POSTHOG_PERSONAL_API_KEY")),
-		FeedbackToEmail:  envOr("FEEDBACK_TO_EMAIL", "niranjanalase05@gmail.com"),
-		FeedbackFrom:     strings.TrimSpace(os.Getenv("FEEDBACK_FROM_EMAIL")),
-		ResendAPIKey:     strings.TrimSpace(os.Getenv("RESEND_API_KEY")),
 	}
 	if value := os.Getenv("SESSION_COOKIE_SECURE"); value != "" {
 		parsed, err := strconv.ParseBool(value)

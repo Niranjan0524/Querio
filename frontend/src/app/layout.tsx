@@ -86,7 +86,7 @@ export default function RootLayout({
          inLanguage: "en",
        }} />
        <Analytics />
-      <AuthProvider><ProgressImportPrompt /><AnalyticsProvider><NavigationLoadingIndicator /><FeedbackLauncher fallback />{children}</AnalyticsProvider></AuthProvider></body>
+      <AuthProvider><ProgressImportPrompt /><AnalyticsProvider><NavigationLoadingIndicator /><FeedbackLauncher />{children}</AnalyticsProvider></AuthProvider></body>
     </html>
   );
 }
