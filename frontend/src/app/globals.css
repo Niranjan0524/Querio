@@ -563,6 +563,17 @@ h2 { margin: 0; font-size: clamp(27px, 3vw, 38px); font-weight: 500; letter-spac
 .adjustable-pane-content > .ide-question-panel::-webkit-scrollbar-track { background: var(--surface-soft); }
 .question-context-content::-webkit-scrollbar-thumb,
 .adjustable-pane-content > .ide-question-panel::-webkit-scrollbar-thumb { border: 2px solid var(--surface-soft); border-radius: 999px; background: var(--muted); }
+.question-context-content[id$="-panel-description"] {
+  overflow-y: scroll;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: var(--secondary) var(--surface-soft);
+}
+.question-context-content[id$="-panel-description"]::-webkit-scrollbar { width: 12px; }
+.question-context-content[id$="-panel-description"]::-webkit-scrollbar-track { background: var(--surface-soft); }
+.question-context-content[id$="-panel-description"]::-webkit-scrollbar-thumb { border: 2px solid var(--surface-soft); border-radius: 999px; background: var(--secondary); }
+.question-context-content[id$="-panel-description"]::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 .question-context-content[hidden] { display: none; }
 .question-context-content:focus-visible { outline-offset: -4px; }
 .question-context-content > .ide-question-panel { width: 100%; }
