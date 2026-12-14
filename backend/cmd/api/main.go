@@ -22,7 +22,6 @@ import (
 	"querio/backend/internal/config"
 	"querio/backend/internal/database"
 	"querio/backend/internal/feedback"
-	"querio/backend/internal/presence"
 	"querio/backend/internal/problem"
 	"querio/backend/internal/progress"
 )
@@ -55,12 +54,10 @@ func main() {
 		analyticsHandler = analytics.NewHandler(store, cfg)
 		progressHandler = progress.NewHandler(store)
 		bookmarkHandler = bookmark.NewHandler(store)
-		presence.NewHandler(store.DB).RegisterRoutes(mux)
 		feedback.NewHandler(store.DB, cfg).RegisterRoutes(mux)
 		problem.NewHandler(store).RegisterRoutes(mux)
 		log.Printf("MongoDB connected to database %q; authentication routes enabled", cfg.MongoDatabase)
 	} else {
-		mux.HandleFunc("/api/presence/", serviceUnavailable)
 		log.Print("MONGODB_URI is unset; authentication routes will return service unavailable")
 	}
 
@@ -174,10 +171,6 @@ func securityHeadersMiddleware(next http.Handler) http.Handler {
 		w.Header().Set("Strict-Transport-Security", "max-age=31536000")
 		next.ServeHTTP(w, r)
 	})
-}
-
-func serviceUnavailable(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "service_unavailable", "message": "Account services are not configured."})
 }
 
 func feedbackUnavailable(w http.ResponseWriter, _ *http.Request) {
