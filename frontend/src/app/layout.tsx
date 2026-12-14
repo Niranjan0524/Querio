@@ -25,6 +25,15 @@ const initializeTheme = `try {
 } catch {
   document.documentElement.dataset.theme = location.pathname.startsWith("/learn") ? "light" : "dark";
 }`;
+const syncThemeIcon = `const syncThemeIcon = () => {
+  const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  document.querySelectorAll('link[rel~="icon"]').forEach((icon) => {
+    icon.href = '/querio-icon-' + theme + '.svg';
+  });
+};
+syncThemeIcon();
+new MutationObserver(syncThemeIcon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+new MutationObserver(syncThemeIcon).observe(document.head, { childList: true, subtree: true });`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
@@ -58,6 +67,11 @@ export default function RootLayout({
         <Script
           dangerouslySetInnerHTML={{ __html: initializeTheme }}
           id="querio-theme-initializer"
+          strategy="beforeInteractive"
+        />
+        <Script
+          dangerouslySetInnerHTML={{ __html: syncThemeIcon }}
+          id="querio-theme-icon-sync"
           strategy="beforeInteractive"
         />
       </head>
